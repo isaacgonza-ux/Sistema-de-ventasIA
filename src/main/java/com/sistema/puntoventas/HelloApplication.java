@@ -13,7 +13,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.IOException;
- //version prueba 3
+ //version prueba examen
 //lista
 
 public class HelloApplication extends Application {

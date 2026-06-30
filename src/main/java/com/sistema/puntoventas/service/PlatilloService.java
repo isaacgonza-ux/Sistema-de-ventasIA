@@ -297,11 +297,12 @@ public class PlatilloService {
 
         boolean asociadoVenta = platilloRepository.estaAsociadoVenta(id);
         if (asociadoVenta) {
-            boolean desactivado = platilloRepository.desactivarPlatillo(id);
+            return "Este platillo está asociado a una venta y no se puede eliminar.";
+            /*boolean desactivado = platilloRepository.desactivarPlatillo(id);
             if (!desactivado) {
-                throw new Exception("Error al desactivar el platillo asociado a una venta.");
-            }
-            return "Este platillo está asociado a una venta y fue desactivado.";
+                throw new Exception("Error al desactivar el platillo asociado a una venta.");*/
+
+           // return "Este platillo está asociado a una venta y no se puede eliminar.";
         }
 
         boolean eliminado = platilloRepository.eliminarPlatillo(id);

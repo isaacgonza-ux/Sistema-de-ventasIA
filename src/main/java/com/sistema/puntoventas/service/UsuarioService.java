@@ -147,25 +147,21 @@ public class UsuarioService {
 
     public Usuario iniciarSesion(String rut, String contraseña) throws Exception {
         if (rut == null || rut.trim().isEmpty() || contraseña == null || contraseña.trim().isEmpty()) {
-            return null;
+            throw new Exception("El rut o contraseña son obligatorios");
         }
 
         String passwordHash = Encriptador.hashPassword(contraseña);
         Usuario usuario = usuarioRepository.iniciarSesion(rut, passwordHash);
 
         if(usuario == null){
-            throw new Exception("El usuario no existe en el sistema");
+            throw new Exception("El rut o contraseña son incorrectos");
+        }
+
+        if(!usuario.getEstado()){
+            throw new Exception("El usuario se encuentra inactivo, no puede iniciar sesión");
         }
 
 
-
-        if(!usuario.getRut().equals(rut)){
-            throw new Exception("El RUT o la contraseña son incorrectos.");
-        }
-
-        if(!usuario.getContraseña().equals(passwordHash)){
-            throw new Exception("El RUT o la contraseña son incorrectos.");
-        }
 
         return usuario;
     }

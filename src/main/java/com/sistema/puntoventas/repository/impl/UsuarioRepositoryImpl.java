@@ -40,12 +40,12 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
     @Override
     public Usuario iniciarSesion(String rut, String contraseña) {
-        // Buscar por RUT únicamente; la validación del hash la hace UsuarioService
-        String sql = "SELECT * FROM Usuario WHERE rut = ?";
+        String sql = "SELECT * FROM Usuario WHERE rut = ? AND password = ?";
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
+            ps.setString(2, contraseña);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {

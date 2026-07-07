@@ -54,13 +54,9 @@ public class LoginController {
         try {
 
             Usuario usuario = usuarioService.iniciarSesion(rut, password);
-
-
+            sesionService.iniciarSesionPersistente(usuario.getId());
             usuarioLogueado = usuario;
             System.out.println("Sesión iniciada exitosamente para: " + usuarioLogueado.getNombre() + " | Rol: " + usuarioLogueado.getRol());
-
-            sesionService.iniciarSesionPersistente(usuario.getId());
-
             mostrarMensaje("Éxito", "Bienvenido " + usuario.getNombre(), Alert.AlertType.INFORMATION);
 
             // Cargar el archivo FXML del Dashboard Principal
@@ -77,7 +73,7 @@ public class LoginController {
 
         } catch (Exception e) {
 
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Inicio de Sesión", "Contraseña o Rut incorrectos " + e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de Inicio de Sesión", e.getMessage());
         }
     }
 

@@ -145,7 +145,7 @@ public class UsuarioService {
         return "Error: No se pudo actualizar el usuario.";
     }
 
-    public Usuario iniciarSesion(String rut, String contraseña) {
+    public Usuario iniciarSesion(String rut, String contraseña) throws Exception {
         if (rut == null || rut.trim().isEmpty() || contraseña == null || contraseña.trim().isEmpty()) {
             return null;
         }
@@ -153,18 +153,18 @@ public class UsuarioService {
         String passwordHash = Encriptador.hashPassword(contraseña);
         Usuario usuario = usuarioRepository.iniciarSesion(rut, passwordHash);
 
-        if (usuario != null) {
-            if (rut.equals("12.345.678-9")) {
-                usuario.setRol(Role.ADMIN);
-                System.out.println("¡Bienvenido Administrador Maestro!");
-            } else if (rut.equals("23.456.789-0")) {
-                usuario.setRol(Role.VENDEDOR);
-                System.out.println("¡Bienvenido Vendedor Maestro!");
-            } else {
-                if (usuario.getRol() == null) {
-                    usuario.setRol(Role.VENDEDOR);
-                }
-            }
+        if(usuario == null){
+            throw new Exception("El usuario no existe en el sistema");
+        }
+
+
+
+        if(!usuario.getRut().equals(rut)){
+            throw new Exception("El RUT o la contraseña son incorrectos.");
+        }
+
+        if(!usuario.getContraseña().equals(passwordHash)){
+            throw new Exception("El RUT o la contraseña son incorrectos.");
         }
 
         return usuario;

@@ -51,12 +51,11 @@ public class LoginController {
             return;
         }
 
-        Usuario usuario = usuarioService.iniciarSesion(rut, password);
+        try {
 
-        if (usuario != null) {
-            // ==============================================================================
-            // PASO CLAVE: Guardamos el usuario (con su ROL y datos) en la sesión global
-            // ==============================================================================
+            Usuario usuario = usuarioService.iniciarSesion(rut, password);
+
+
             usuarioLogueado = usuario;
             System.out.println("Sesión iniciada exitosamente para: " + usuarioLogueado.getNombre() + " | Rol: " + usuarioLogueado.getRol());
 
@@ -64,37 +63,21 @@ public class LoginController {
 
             mostrarMensaje("Éxito", "Bienvenido " + usuario.getNombre(), Alert.AlertType.INFORMATION);
 
-            try {
-                // Cargar el archivo FXML del Dashboard Principal
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/panelPrincipalVista.fxml"));
-                Parent root = loader.load();
+            // Cargar el archivo FXML del Dashboard Principal
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/panelPrincipalVista.fxml"));
+            Parent root = loader.load();
 
-                // Crear una nueva escena con la vista del Dashboard
-                Scene scene = new Scene(root);
+            Scene scene = new Scene(root);
+            Stage stageActual = (Stage) continuarButton.getScene().getWindow();
+            stageActual.setTitle("Sistema Punto de Ventas - Panel Principal");
+            stageActual.setResizable(true);
+            stageActual.setScene(scene);
+            stageActual.setMaximized(true);
+            stageActual.show();
 
-                // Obtener el Stage (ventana) actual utilizando el botón "Continuar"
-                Stage stageActual = (Stage) continuarButton.getScene().getWindow();
+        } catch (Exception e) {
 
-                // Configurar el nuevo diseño en la ventana principal
-                stageActual.setTitle("Sistema Punto de Ventas - Panel Principal");
-
-                // ==============================================================================
-                // CONFIGURACIÓN DE VENTANA: Permitir redimensionar el panel de administración
-                // ==============================================================================
-                stageActual.setResizable(true);
-                stageActual.setScene(scene);
-                stageActual.setMaximized(true);
-
-                stageActual.show();
-
-            } catch (IOException e) {
-                System.err.println(" Error al cargar panelPrincipalVista.fxml: " + e.getMessage());
-                e.printStackTrace();
-                mostrarAlerta(Alert.AlertType.ERROR, "Error de Navegación", "No se pudo cargar el Panel Principal.");
-            }
-
-        } else {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error", "RUT o contraseña incorrectos");
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de Inicio de Sesión", "Contraseña o Rut incorrectos " + e.getMessage());
         }
     }
 

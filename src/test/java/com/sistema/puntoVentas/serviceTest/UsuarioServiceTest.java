@@ -132,7 +132,7 @@ public class UsuarioServiceTest {
 
     @Test
     @DisplayName("TC-09: Login Exitoso - Administrador Maestro")
-    public void testTC09_LoginAdminMaestro() {
+    public void testTC09_LoginAdminMaestro() throws Exception {
         String rutAdmin = "12.345.678-9";
         String clave = "admin123";
         String hash = Encriptador.hashPassword(clave);
@@ -148,7 +148,7 @@ public class UsuarioServiceTest {
 
     @Test
     @DisplayName("TC-10: Login Exitoso - Vendedor Maestro")
-    public void testTC10_LoginVendedorMaestro() {
+    public void testTC10_LoginVendedorMaestro() throws Exception {
         String rutVendedor = "23.456.789-0";
         String clave = "vend123";
         String hash = Encriptador.hashPassword(clave);
@@ -164,7 +164,7 @@ public class UsuarioServiceTest {
 
     @Test
     @DisplayName("TC-11: Login con Credenciales Incorrectas")
-    public void testTC11_LoginCredencialesIncorrectas() {
+    public void testTC11_LoginCredencialesIncorrectas() throws Exception {
         String hash = Encriptador.hashPassword("wrongPass");
         when(usuarioRepository.iniciarSesion("11.111.111-1", hash)).thenReturn(null);
 
@@ -175,7 +175,7 @@ public class UsuarioServiceTest {
 
     @Test
     @DisplayName("TC-12: Login con Campos Vacíos")
-    public void testTC12_LoginCamposVacios() {
+    public void testTC12_LoginCamposVacios() throws Exception {
         assertNull(usuarioService.iniciarSesion("", "123"));
         assertNull(usuarioService.iniciarSesion("11.111.111-1", null));
         verifyNoInteractions(usuarioRepository);

@@ -323,7 +323,7 @@ public class DbManager {
 
 
     public void crearTablaHistorialPredicciones(){
-        String sql = "CREATE TABLE historial_predicciones (\n" +
+        String sql = "CREATE TABLE IF NOT EXISTS historial_predicciones (\n" +
                 "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
                 "    productoId INTEGER,\n" +
                 "    fechaPrediccion DATE,\n" +

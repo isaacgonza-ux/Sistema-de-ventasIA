@@ -9,7 +9,7 @@ import com.sistema.puntoventas.repository.impl.LLMRepositoryImpl;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-
+import com.sistema.puntoventas.util.EncriptadorApiKey;
 public class IASqlService {
 
     private static final String RUTA_IA_SQL = "src/main/java/com/sistema/puntoventas/util/ia_sql";
@@ -45,7 +45,14 @@ public class IASqlService {
                 if (apiKey == null || apiKey.isBlank()) {
                     throw new IllegalStateException("No hay una API Key configurada. Haz clic en ⚙️ para ingresarla.");
                 }
-                escribirInputJson(apiKey, consulta, "gemini", null);
+
+                String apiKeyPlana;
+                try{
+                    apiKeyPlana = EncriptadorApiKey.desencriptar(apiKey);
+                } catch (Exception e) {
+                    throw new RuntimeException("Error:No se pudo desencriptar la API KEY "+ e.getMessage());
+                }
+                escribirInputJson(apiKeyPlana, consulta, "gemini", null);
             }
 
             String respuestaIA = ejecutarPython();

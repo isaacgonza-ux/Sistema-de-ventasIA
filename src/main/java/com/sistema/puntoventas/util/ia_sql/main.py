@@ -61,7 +61,13 @@ else:
     with open("instrucciones.md", "r", encoding="utf-8") as archivo_reglas:
         reglas_sistema = archivo_reglas.read()
 
-    response = api_model_llm.ejecutarModelo(cliente, prompt, reglas_sistema, esquema_db)
+    try:
+        response = api_model_llm.ejecutarModelo(cliente, prompt, reglas_sistema, esquema_db)
+    except Exception as e:
+        with open("respuesta.json", "w", encoding="utf-8") as f:
+            json.dump({"respuesta": f"Error: {e}"}, f, ensure_ascii=False)
+        print(f"IA llm: error - {e}")
+        exit(1)
 
 # ===== RESPUESTA (común) =====
 if response is not None:

@@ -6,6 +6,8 @@ import com.sistema.puntoventas.repository.impl.ConsultaSQLRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.LLMRepositoryImpl;
 import com.sistema.puntoventas.modelo.ResultadoConsulta;
 import com.sistema.puntoventas.service.IASqlService;
+import com.sistema.puntoventas.util.EncriptadorApiKey;
+import com.sistema.puntoventas.util.MensajesAlerta;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -69,23 +71,32 @@ public class VistaIASqlController implements Initializable {
         btnConfigKey.setOnAction(e -> configurarApiKey());
     }
 
-    private void actualizarEstadoModo() {
-        boolean isGemini = "Gemini".equals(cmbModo.getValue());
-        btnConfigKey.setVisible(isGemini);
-        if (isGemini) {
-            String key = llmRepository.obtenerApiKey();
-            if (key != null && !key.isBlank()) {
-                lblEstadoApi.setText("Gemini - API Key configurada");
-                lblEstadoApi.setStyle("-fx-background-color: #d1fae5; -fx-text-fill: #065f46;");
+        private void actualizarEstadoModo() {
+            boolean isGemini = "Gemini".equals(cmbModo.getValue());
+            btnConfigKey.setVisible(isGemini);
+            if (isGemini) {
+                try {
+
+                    String keyEncriptada = llmRepository.obtenerApiKey();
+
+                    if (keyEncriptada != null && !keyEncriptada.isBlank()) {
+
+                        lblEstadoApi.setText("Gemini - API Key configurada ");
+                        lblEstadoApi.setStyle("-fx-background-color: #d1fae5; -fx-text-fill: #065f46; -fx-padding: 5; -fx-background-radius: 4;");
+                    } else {
+                        lblEstadoApi.setText("Gemini - API Key no configurada ");
+                        lblEstadoApi.setStyle("-fx-background-color: #fee2e2; -fx-text-fill: #991b1b; -fx-padding: 5; -fx-background-radius: 4;");
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error al validar el estado de la API Key en la interfaz: " + e.getMessage());
+                    lblEstadoApi.setText("Gemini - Error al leer clave");
+                    lblEstadoApi.setStyle("-fx-background-color: #ffedd5; -fx-text-fill: #9a3412; -fx-padding: 5; -fx-background-radius: 4;");
+                }
             } else {
-                lblEstadoApi.setText("Gemini - API Key no configurada");
-                lblEstadoApi.setStyle("-fx-background-color: #fee2e2; -fx-text-fill: #991b1b;");
+                lblEstadoApi.setText("Modo Local - Qwen2.5-3B (CPU)");
+                lblEstadoApi.setStyle("-fx-background-color: #dbeafe; -fx-text-fill: #1e40af; -fx-padding: 5; -fx-background-radius: 4;");
             }
-        } else {
-            lblEstadoApi.setText("Modo Local - Qwen2.5-3B (CPU)");
-            lblEstadoApi.setStyle("-fx-background-color: #dbeafe; -fx-text-fill: #1e40af;");
         }
-    }
 
     private void limpiarSqlLabel() {
         lblSqlGenerado.setVisible(false);
@@ -102,7 +113,18 @@ public class VistaIASqlController implements Initializable {
 
     private void configurarApiKey() {
         String keyActual = llmRepository.obtenerApiKey();
-        TextInputDialog dialog = new TextInputDialog(keyActual != null ? keyActual : "");
+        String keyLegible = "";
+
+        try {
+            if (keyActual != null && !keyActual.isBlank()) {
+                keyLegible = EncriptadorApiKey.desencriptar(keyActual);
+            }
+        } catch (Exception e) {
+            System.err.println("No se pudo desencriptar la clave actual para el diálogo: " + e.getMessage());
+            // Si falla (por ejemplo, porque era una clave vieja sin encriptar), mostramos el texto tal cual
+            keyLegible = keyActual;
+        }
+        TextInputDialog dialog = new TextInputDialog(keyLegible != null ? keyLegible : "");
         dialog.setTitle("Configurar API Key");
         dialog.setHeaderText("API Key de Gemini");
         dialog.setContentText("Ingresa tu API Key de Google Gemini:");
@@ -120,12 +142,18 @@ public class VistaIASqlController implements Initializable {
         Optional<String> result = dialog.showAndWait();
         if (result.isPresent()) {
             String valor = result.get().trim();
-            if (valor.isEmpty()) {
-                llmRepository.eliminarApiKey();
-            } else {
-                llmRepository.guardarApiKey(valor);
+            try {
+                if (valor.isEmpty()) {
+                    llmRepository.eliminarApiKey();
+                } else {
+                    String encriptarApiKey = EncriptadorApiKey.encriptar(valor);
+                    llmRepository.guardarApiKey(encriptarApiKey);
+                }
+                actualizarEstadoModo();
+            } catch (Exception e) {
+                System.out.println("Error al guardar la API Key: " + e.getMessage());
+                MensajesAlerta.mostrarMensaje("Error al guardar la API Key: ", "Intente de nuevo", Alert.AlertType.ERROR);
             }
-            actualizarEstadoModo();
         }
     }
 

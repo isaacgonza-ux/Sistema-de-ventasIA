@@ -8,10 +8,9 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Entorno de ejecución Web / GUI / Python
-FROM eclipse-temurin:17-jre-focal
+FROM bellsoft/liberica-openjdk-debian:17-cds
 WORKDIR /app
 
-# Desactivar diálogos interactivos de instalación
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Instalar dependencias gráficas, Python, Servidor VNC y noVNC (Navegador Web)
@@ -27,14 +26,15 @@ RUN apt-get update && apt-get install -y \
     libasound2 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copiar el JAR compilado
+# Copiar el JAR compilado y sus dependencias
 COPY --from=build /app/target/*.jar ./app.jar
+COPY --from=build /app/target/lib/ ./lib/
 
 # Copiar el módulo de Inteligencia Artificial
 COPY src/main/java/com/sistema/puntoventas/util/ia_sql ./util/ia_sql
 
 # Instalar librería de Gemini
-RUN pip3 install --no-cache-dir google-generativeai
+RUN pip3 install --no-cache-dir --break-system-packages google-generativeai
 
 # Carpeta persistente para SQLite
 RUN mkdir -p /app/db
@@ -46,8 +46,9 @@ ENV RESOLUTION=1280x720x16
 # Exponer el puerto web donde se abrirá el sistema en el navegador
 EXPOSE 8080
 
-# Comando de inicio: Arranca la pantalla, el servidor VNC, el puente Web (noVNC) y finalmente Java
-CMD Xvfb :99 -screen 0 $RESOLUTION & \
+# Comando de inicio seguro: Borra bloqueos antiguos de pantalla, arranca Xvfb, VNC, noVNC y Java
+CMD rm -f /tmp/.X99-lock && \
+    Xvfb :99 -screen 0 $RESOLUTION & \
     sleep 2 && \
     x11vnc -display :99 -nopw -forever -shared & \
     sleep 2 && \

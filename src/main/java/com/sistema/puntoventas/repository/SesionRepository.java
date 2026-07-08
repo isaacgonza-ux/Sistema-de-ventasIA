@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -8,7 +9,7 @@ import java.sql.SQLException;
 
 public class SesionRepository {
 
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     public void guardarToken(int idUsuario, String tokenHash, String fechaCreacion) {
         String sql = "INSERT INTO sesion (idUsuario, tokenHash, fechaCreacion) VALUES (?, ?, ?)";

@@ -15,13 +15,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 
 public class MovimientoRepositoryImpl implements IMovimientoRepository {
 
-    // Misma URL de conexión que tienes en tu DbManager
-    private final String url = "jdbc:sqlite:DBventasInventario.db";
+    private final String url = DatabaseConfig.getUrl();
     private IProductoRepository productoRepo;
 
     @Override

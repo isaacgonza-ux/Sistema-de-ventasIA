@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.pruebas;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.conexion.DbManager;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.TipoMovimiento;
@@ -28,7 +29,7 @@ import java.util.Random;
 
 public class GeneradorDataSet {
 
-    private static final String URL = "jdbc:sqlite:DBventasInventario.db";
+    private static final String URL = DatabaseConfig.getUrl();
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final Faker faker = new Faker(new Locale("es", "CL"));

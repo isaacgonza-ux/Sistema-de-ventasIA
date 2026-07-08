@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.repository.IAuditoriaRepository;
 
@@ -13,7 +14,7 @@ import java.util.List;
 
 public class AuditoriaRepositoryImpl implements IAuditoriaRepository {
 
-    private final String url = "jdbc:sqlite:DBventasInventario.db";
+    private final String url = DatabaseConfig.getUrl();
 
     @Override
     public List<AuditoriaEvento> obtenerUltimosEventos(int limite) {

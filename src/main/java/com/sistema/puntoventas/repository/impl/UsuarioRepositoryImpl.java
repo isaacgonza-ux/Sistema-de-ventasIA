@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.repository.IUsuarioRepository;
@@ -10,8 +11,7 @@ import java.util.List;
 
 public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
-    // URL de conexión consistente con ProductoRepositoryImpl
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     @Override
     public boolean registrarUsuario(Usuario usuario) {

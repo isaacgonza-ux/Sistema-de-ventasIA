@@ -1,10 +1,10 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
-import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -22,7 +22,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.UnidadMedida;
 import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 
 public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     public double obtenerIngresosTotales(String periodo) {
         if (periodo == null || periodo.trim().isEmpty()) {

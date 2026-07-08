@@ -1,13 +1,12 @@
 package com.sistema.puntoventas.conexion;
 
+import com.sistema.puntoventas.util.Encriptador;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class DbManager {
-    // URL de conexión consistente con el resto de los repositorios
-    private final String url = "jdbc:sqlite:DBventasInventario.db";
+    private final String url = DatabaseConfig.getUrl();
 
     public void conectarBD() {
         try (var conn = DriverManager.getConnection(this.url)) {
@@ -213,7 +212,7 @@ public class DbManager {
             pstmt.setString(1, "Vendedor");
             pstmt.setString(2, "Juan");
             pstmt.setString(3, "98765432-1"); // RUT de ejemplo para el vendedor
-            pstmt.setString(4, "vendedor123");  // Contraseña de acceso
+            pstmt.setString(4, Encriptador.hashPassword("vendedor123"));  // Contraseña de acceso
             pstmt.setString(5, "88888888");
             pstmt.setString(6, "VENDEDOR");    // Rol configurado exactamente como tu Enum (Role.VENDEDOR)
             pstmt.setInt(7, 1);                // Estado Activo (1)

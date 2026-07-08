@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.repository.IDetalleVenta;
 
 import java.sql.DriverManager;
@@ -18,7 +19,7 @@ import com.sistema.puntoventas.modelo.ventaAplicacion;
 
 public class DetalleVentaImpl implements IDetalleVenta {
 
-    String url = "jdbc:sqlite:DBventasInventario.db";
+    String url = DatabaseConfig.getUrl();
     
     public List<detalleVenta> obtenerDetalleVentasporIdVenta(int id) {  //id de la venta
         List<detalleVenta> listaDetalleVenta = new ArrayList<>();

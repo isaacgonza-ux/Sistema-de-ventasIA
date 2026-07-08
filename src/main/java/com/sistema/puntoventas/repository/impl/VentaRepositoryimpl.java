@@ -1,6 +1,7 @@
 
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
 import com.sistema.puntoventas.modelo.venta;
@@ -22,7 +23,7 @@ import java.util.Observable;
 
 public class VentaRepositoryimpl implements IventaRepository {
 
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
  
     @Override
     public Boolean registrarVentaCompleta(venta venta, List<Integer> idProductos, List<Integer> idPlatillos) {

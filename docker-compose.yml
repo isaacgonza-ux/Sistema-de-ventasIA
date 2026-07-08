@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  punto-ventas-app:
+    build: .
+    container_name: pos_sistema_ia
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persiste la base de datos SQLite vinculando la carpeta de la VM con el contenedor
+      - ./db:/app/db
+    environment:
+      - GOOGLE_API_KEY=tu_api_key_aqui_si_la_usas_por_entorno
+    network_mode: "host" # Permite que la app acceda al internet de la VM directamente
+    restart: unless-stopped

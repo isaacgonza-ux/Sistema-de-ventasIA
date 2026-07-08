@@ -35,7 +35,7 @@ public class IASqlService {
     public ResultadoConsulta ejecutarConsultaNatural(String consulta, String modo) throws Exception {
         try {
             if (consulta == null || consulta.isBlank()) {
-                return new ResultadoConsulta(List.of(), List.of());
+                throw new IllegalStateException("La consulta no puede estar vacía");
             }
 
             if ("local".equals(modo)) {
@@ -50,7 +50,9 @@ public class IASqlService {
 
             String respuestaIA = ejecutarPython();
 
-            String sql = limpiarRespuesta(respuestaIA); 
+            String sql = limpiarRespuesta(respuestaIA);
+
+            validarSqlSeguro(sql);
 
             if (sql.toUpperCase().startsWith("SELECT")) {
                 ResultadoConsulta resultado = consultaRepository.ejecutarSelect(sql);
@@ -148,5 +150,31 @@ public class IASqlService {
 
     private String limpiarRespuesta(String raw) {
         return raw.replaceAll("```sql|```|`", "").trim();
+    }
+
+
+    private void validarSqlSeguro(String sqlGenerado){
+        String sqlFormateado = sqlGenerado.toUpperCase()
+                .replaceAll("--.*", "") // Elimina comentarios de línea
+                .replaceAll("/\\*(?:.|[\\n\\r])*?\\*/", "") // Elimina comentarios de bloque
+                .replaceAll("\\s+", " ").trim();
+
+        if(!sqlFormateado.startsWith("SELECT")){
+            throw new IllegalArgumentException("Acceso denegado: Solo se permiten consultas de lectura (SELECT).");
+        }
+
+        String[] comandosProhibidos = {"DELETE", "DROP", "UPDATE", "INSERT", "ALTER", "CREATE", "TRUNCATE", "REPLACE"};
+        for (String comando : comandosProhibidos) {
+            if (sqlFormateado.matches(".*\\b" + comando + "\\b.*")) {
+                throw new SecurityException("Acceso denegado: Se detectó una operación de modificación no autorizada (" + comando + ").");
+            }
+        }
+
+        String[] tablasSensibles = { "AUDITORIA-EVENTOS", "LLM", "SESION"};
+        for (String tabla : tablasSensibles) {
+            if (sqlFormateado.matches(".*\\b" + tabla + "\\b.*")) {
+                throw new SecurityException("Acceso denegado: No tienes permisos para consultar la tabla de " + tabla.toLowerCase() + ".");
+            }
+        }
     }
 }

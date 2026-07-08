@@ -183,6 +183,7 @@ public class DbManager {
         crearTablaDetallePlatillo();
         crearTablaSesion();
         crearTablaLLM();
+        crearTablaHistorialPredicciones();
         System.out.println("Inicialización de todas las tablas completada.");
     }
 
@@ -319,5 +320,27 @@ public class DbManager {
             System.err.println("Error al crear tabla auditoria_eventos: " + e.getMessage());
         }
     }
+
+
+    public void crearTablaHistorialPredicciones(){
+        String sql = "CREATE TABLE historial_predicciones (\n" +
+                "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
+                "    productoId INTEGER,\n" +
+                "    fechaPrediccion DATE,\n" +
+                "    fechaObjetivo DATE,       -- Para qué fecha es la predicción (ej: el próximo lunes)\n" +
+                "    cantidadPredicha REAL,\n" +
+                "    cantidadReal REAL DEFAULT NULL, -- Se llena cuando llega la fecha objetivo\n" +
+                "    precision REAL DEFAULT NULL, " +
+                "    FOREIGN KEY(productoId) REFERENCES producto(id)" +
+                ");";
+        try (var conn = DriverManager.getConnection(url);
+             var stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Tabla 'historial_predicciones' verificada/creada.");
+        } catch (SQLException e) {
+            System.err.println("Error al crear tabla historial_predicciones: " + e.getMessage());
+        }
+    }
+
 
 }

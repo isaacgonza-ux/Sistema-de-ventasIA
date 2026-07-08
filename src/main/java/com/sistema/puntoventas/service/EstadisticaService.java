@@ -1,13 +1,10 @@
 package com.sistema.puntoventas.service;
 
-import com.sistema.puntoventas.modelo.BalanceFinancieroDTO;
-import com.sistema.puntoventas.modelo.PrediccionStockDTO;
-import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
+import com.sistema.puntoventas.modelo.*;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.impl.AuditoriaRepositoryImpl;
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 
 import java.io.BufferedReader;
@@ -304,10 +301,31 @@ public class EstadisticaService {
 
             System.out.println("DEBUG PREDICCION: " + predicciones.size() + " predicciones generadas con consulta batch.");
 
+            try {
+                List<EvaluarPrediccionDTO> historial = estadisticasRepository.guardarPrediccion();
+                double precision = calcularPrecisionIA(historial);
+                System.out.println("Precisión del modelo predictivo: " + precision + "%");
+            } catch (Exception e) {
+                System.err.println("Error al evaluar precisión: " + e.getMessage());
+            }
+
         } catch (Exception e) {
             System.err.println("Error en IA: " + e.getMessage());
         }
 
         return predicciones;
+    }
+
+
+    public double calcularPrecisionIA(List<EvaluarPrediccionDTO> historialEvaluado) {
+        if(historialEvaluado.isEmpty()) return 0.0;
+
+        double sumaPrecision = 0.0;
+        for(EvaluarPrediccionDTO dto : historialEvaluado){
+            sumaPrecision += dto.getPrecision();
+        }
+
+        System.out.println("Suma de precisión: " + sumaPrecision + ", Número de evaluaciones: " + historialEvaluado.size());
+        return (sumaPrecision / historialEvaluado.size());
     }
 }

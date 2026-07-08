@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository;
 
+import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
@@ -17,4 +18,5 @@ public interface IEstadisticasRepository {
     List<RankingVendedoresDTO> obtenerRankingVendedores(int limite);
     List<String> obtenerUltimasActividades(int limite);
     Map<Integer, Producto> obtenerProductosPorIds(List<Integer> ids);
+    List<EvaluarPrediccionDTO> guardarPrediccion();
 }

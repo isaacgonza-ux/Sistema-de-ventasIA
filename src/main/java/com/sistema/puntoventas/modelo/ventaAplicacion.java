@@ -49,15 +49,21 @@ public class ventaAplicacion {
         StringBuilder sb = new StringBuilder();
         
         if (detalleVentas != null) {
-            for (Producto producto : detalleVentas) {
-                sb.append(producto.getNombre()).append("- ");
+            java.util.Map<String, Integer> contados = new java.util.HashMap<>();
+            for (Producto p : detalleVentas) {
+                contados.merge(p.getNombre(), 1, Integer::sum);
             }
+            contados.forEach((nombre, count) ->
+                sb.append(nombre).append(" x").append(count).append(" - "));
         }
         
         if (detallePlatillos != null) {
-            for (Platillo platillo : detallePlatillos) {
-                sb.append(platillo.getNombre()).append("- ");
+            java.util.Map<String, Integer> contados = new java.util.HashMap<>();
+            for (Platillo pl : detallePlatillos) {
+                contados.merge(pl.getNombre(), 1, Integer::sum);
             }
+            contados.forEach((nombre, count) ->
+                sb.append(nombre).append(" x").append(count).append(" - "));
         }
         
         return sb.toString();

@@ -27,7 +27,7 @@ public class VentaRepositoryimpl implements IventaRepository {
  
     @Override
     public Boolean registrarVentaCompleta(venta venta, List<Integer> idProductos, List<Integer> idPlatillos) {
-        String sqlVenta = "INSERT INTO venta (fechaHora, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlVenta = "INSERT INTO venta (fechaHora,cantidad, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?,?)";
         String sqlDetalle = "INSERT INTO detalle_venta (idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)";
     
         try (Connection conn = DriverManager.getConnection(url)) {
@@ -36,11 +36,12 @@ public class VentaRepositoryimpl implements IventaRepository {
                  PreparedStatement pstmtDetalle = conn.prepareStatement(sqlDetalle)) {
             
                 pstmt.setString(1, venta.getFechaHora());
-                pstmt.setInt(2, venta.getIdUsuario());
-                pstmt.setDouble(3, venta.getTotalVenta());
-                pstmt.setString(4, venta.getTipoPago());
-                pstmt.setString(5, venta.getDescripcion());
-                pstmt.setInt(6, 1);
+                pstmt.setInt(2,venta.getCantidad());
+                pstmt.setInt(3, venta.getIdUsuario());
+                pstmt.setDouble(4, venta.getTotalVenta());
+                pstmt.setString(5, venta.getTipoPago());
+                pstmt.setString(6, venta.getDescripcion());
+                pstmt.setInt(7, 1);
                 pstmt.executeUpdate();
 
                 try (ResultSet keys = pstmt.getGeneratedKeys()) {
@@ -75,7 +76,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     }
 
     public boolean registrarTabladeVentaCompleta(ArrayList<ventaAplicacion> tablaVentaAplicacion) {
-        String sqlVenta = "INSERT INTO venta (fechaHora, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlVenta = "INSERT INTO venta (fechaHora,cantidad, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?,?)";
         String sqlDetalle = "INSERT INTO detalle_venta (idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(url)) {
@@ -87,11 +88,12 @@ public class VentaRepositoryimpl implements IventaRepository {
                 for (ventaAplicacion va : tablaVentaAplicacion) {
                     venta v = va.getVenta();
                     pstmtVenta.setString(1, v.getFechaHora());
-                    pstmtVenta.setInt(2, v.getIdUsuario());
-                    pstmtVenta.setDouble(3, v.getTotalVenta());
-                    pstmtVenta.setString(4, v.getTipoPago());
-                    pstmtVenta.setString(5, v.getDescripcion());
-                    pstmtVenta.setInt(6, 1); // Estado activa
+                    pstmtVenta.setInt(2, v.getCantidad());
+                    pstmtVenta.setInt(3, v.getIdUsuario());
+                    pstmtVenta.setDouble(4, v.getTotalVenta());
+                    pstmtVenta.setString(5, v.getTipoPago());
+                    pstmtVenta.setString(6, v.getDescripcion());
+                    pstmtVenta.setInt(7, 1); // Estado activa
 
                     pstmtVenta.executeUpdate();
 

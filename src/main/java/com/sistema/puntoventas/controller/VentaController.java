@@ -58,6 +58,7 @@ public class VentaController {
     @FXML private TextField textfieldFecha;
     @FXML private TextField textfieldTipoPago;
     @FXML private TextField textfieldTotal;
+    @FXML private TextField textfieldCantidad;
     @FXML private TableColumn<ventaAplicacion, Double> ColTotalUnitario;
     @FXML private Label lblTotalVenta;
 
@@ -94,10 +95,10 @@ public class VentaController {
         configurarCalculoTotal();
 
         //para la primera vez que carga la vista, marca en rojo el textfield si no hay texto
-        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha); 
+        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad); 
 
         // Configurar validación automática para los campos requeridos usando resaltarSiVacio
-        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha);
+        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad);
 
         configurarColumnasHistorial();
 
@@ -154,7 +155,7 @@ public class VentaController {
         double total = idTablaVentas.getItems().stream()
             .mapToDouble(va -> va.getVenta().getTotalVenta())
             .sum();
-        lblTotalVenta.setText(String.format("$%.2f", total));
+        lblTotalVenta.setText(String.format("%.0f", total));
     }
 
     private void inicializarFechaActual() {
@@ -188,22 +189,32 @@ public class VentaController {
         }
 
         try {
-            // Usamos un objeto temporal para que el servicio resuelva tanto productos como platillos
+            int cantidad = leerCantidad();
+
             ventaAplicacion tempVA = new ventaAplicacion();
             ventaService.resolverItemsVenta(textFieldProducto.getText(), productosDisponibles, platillosDisponibles, tempVA);
-            
+
+            List<Producto> productosMultiplicados = new ArrayList<>();
+            for (Producto p : tempVA.getDetalleVentas()) {
+                for (int i = 0; i < cantidad; i++) productosMultiplicados.add(p);
+            }
+            List<Platillo> platillosMultiplicados = new ArrayList<>();
+            for (Platillo pl : tempVA.getDetallePlatillos()) {
+                for (int i = 0; i < cantidad; i++) platillosMultiplicados.add(pl);
+            }
+
             ventaAplicacion nuevaVentaApp = ventaService.procesarNuevaVentaApp(
                 textfieldTotal.getText(),
+                cantidad,
                 textfieldFecha.getText(),
                 textfieldTipoPago.getText(),
                 textfieldDescripcion.getText(),
-                tempVA.getDetalleVentas(),
-                tempVA.getDetallePlatillos()
+                productosMultiplicados,
+                platillosMultiplicados
             );
 
             idTablaVentas.getItems().add(nuevaVentaApp);
             
-            // Guardamos en las listas de seguimiento manual
             productosAgregados.addAll(nuevaVentaApp.getDetalleVentas());
             platillosAgregados.addAll(nuevaVentaApp.getDetallePlatillos());
             
@@ -283,14 +294,27 @@ public class VentaController {
      * basándose en los precios de los productos y platillos ingresados.
      */
     private void configurarCalculoTotal() {
-        textFieldProducto.textProperty().addListener((obs, oldVal, newVal) -> {
-            try {
-                double total = ventaService.calcularTotal(newVal, productosDisponibles, platillosDisponibles);
-                textfieldTotal.setText(String.valueOf((int) total));
-            } catch (Exception e) {
-                textfieldTotal.setText("0");
-            }
-        });
+        var listener = (javafx.beans.value.ChangeListener<String>) (obs, oldVal, newVal) -> recalcularTotal();
+        textFieldProducto.textProperty().addListener(listener);
+        textfieldCantidad.textProperty().addListener(listener);
+    }
+
+    private void recalcularTotal() {
+        try {
+            double subtotal = ventaService.calcularTotal(textFieldProducto.getText(), productosDisponibles, platillosDisponibles);
+            textfieldTotal.setText(String.valueOf((int) (subtotal * leerCantidad())));
+        } catch (Exception e) {
+            textfieldTotal.setText("0");
+        }
+    }
+
+    private int leerCantidad() {
+        try {
+            int c = Integer.parseInt(textfieldCantidad.getText().trim());
+            return c < 1 ? 1 : c;
+        } catch (NumberFormatException e) {
+            return 1;
+        }
     }
 
     /**
@@ -395,6 +419,7 @@ public class VentaController {
         textfieldDescripcion.clear();
         textfieldTipoPago.clear();
         textfieldTotal.clear();
+        textfieldCantidad.clear();
     }
 
 

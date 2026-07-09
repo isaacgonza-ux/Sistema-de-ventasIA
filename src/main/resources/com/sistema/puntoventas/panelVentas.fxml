@@ -44,10 +44,16 @@
                                                             <TextField fx:id="textFieldProducto" HBox.hgrow="ALWAYS" styleClass="field" />
                                                             <Button mnemonicParsing="false" onAction="#recargarSugerenciaProductos" styleClass="btn-primary" text="↻" />
                                                          </children>
-                                                      </HBox>
-                                                      <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                                         <children>
-                                                            <Label minWidth="80.0" styleClass="field-label" text="Tipo Pago" />
+                                                       </HBox>
+                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                                          <children>
+                                                             <Label minWidth="80.0" styleClass="field-label" text="Cantidad" />
+                                                             <TextField fx:id="textfieldCantidad" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                          </children>
+                                                       </HBox>
+                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                                          <children>
+                                                             <Label minWidth="80.0" styleClass="field-label" text="Tipo Pago" />
                                                             <TextField fx:id="textfieldTipoPago" HBox.hgrow="ALWAYS" styleClass="field" />
                                                          </children>
                                                       </HBox>
@@ -89,7 +95,7 @@
                                           <HBox alignment="CENTER_RIGHT" spacing="10.0" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="10.0">
                                              <children>
                                                 <Label styleClass="summary-title" text="Total Venta:" />
-                                                <Label fx:id="lblTotalVenta" styleClass="summary-value" text="$0" />
+                                                <Label fx:id="lblTotalVenta" styleClass="summary-value" text="0" />
                                              </children>
                                           </HBox>
                                        </children>

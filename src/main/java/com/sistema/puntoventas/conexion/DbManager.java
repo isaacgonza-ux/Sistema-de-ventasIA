@@ -74,6 +74,7 @@ public class DbManager {
         String sql = "CREATE TABLE IF NOT EXISTS venta ("
                 + " idVenta INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + " fechaHora TEXT NOT NULL,"
+                + "cantidad INTEGER,"
                 + " idUsuario INTEGER,"
                 + " totalVenta REAL,"
                 + " tipoPago TEXT,"

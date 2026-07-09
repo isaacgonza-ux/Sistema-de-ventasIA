@@ -5,15 +5,17 @@ import com.sistema.puntoventas.repository.IConsultaSQLRepository;
 import com.sistema.puntoventas.repository.ILLMRepository;
 import com.sistema.puntoventas.repository.impl.ConsultaSQLRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.LLMRepositoryImpl;
+import com.sistema.puntoventas.util.IAManager;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.io.File;
 import com.sistema.puntoventas.util.EncriptadorApiKey;
 public class IASqlService {
 
-    private static final String RUTA_IA_SQL = "src/main/java/com/sistema/puntoventas/util/ia_sql";
-    private static final String MODEL_PATH_DEFAULT = "models/qwen2.5-3b-instruct-q4_k_m.gguf";
+    private static final String RUTA_IA_SQL = IAManager.getIaSqlDir();
+    private static final String MODEL_PATH_DEFAULT = IAManager.getIaSqlDir() + "/models/qwen2.5-3b-instruct-q4_k_m.gguf";
 
     private final ILLMRepository llmRepository;
     private final IConsultaSQLRepository consultaRepository;
@@ -97,16 +99,20 @@ public class IASqlService {
     }
 
     private String obtenerPythonPath() {
+        String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
+        if (new File(pythonEmbedded).exists()) {
+            return pythonEmbedded;
+        }
         if (System.getProperty("os.name").toLowerCase().contains("win")) {
             return "python";
         }
-        return System.getProperty("user.dir") + "/venv/bin/python";
+        return "python3";
     }
 
     private String ejecutarPython() throws Exception {
         File dir = new File(RUTA_IA_SQL);
 
-        ProcessBuilder pb = new ProcessBuilder(obtenerPythonPath(), "main.py");
+        ProcessBuilder pb = new ProcessBuilder(obtenerPythonPath(), "main.py", RUTA_IA_SQL);
         pb.directory(dir);
         pb.redirectErrorStream(true);
 

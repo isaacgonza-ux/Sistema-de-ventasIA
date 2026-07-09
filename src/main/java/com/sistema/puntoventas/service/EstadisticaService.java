@@ -6,8 +6,10 @@ import com.sistema.puntoventas.repository.IEstadisticasRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.impl.AuditoriaRepositoryImpl;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
+import com.sistema.puntoventas.util.IAManager;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -165,9 +167,8 @@ public class EstadisticaService {
         System.out.println("Ejecutando la IA Predictiva");
 
         try{
-            ProcessBuilder processBuilder = new ProcessBuilder("python", "src/main/java/com/sistema/puntoventas/modelo_predictivo.py");
-
-
+            ProcessBuilder processBuilder = new ProcessBuilder(obtenerPythonPath(), IAManager.getIaDir() + "/modelo_predictivo.py");
+            processBuilder.directory(new File(IAManager.getIaDir()));
             processBuilder.redirectErrorStream(true);
 
             Process procesoPython = processBuilder.start(); //Iniciamos python
@@ -204,7 +205,8 @@ public class EstadisticaService {
 
 
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder("python", "src/main/java/com/sistema/puntoventas/prediccion_stock.py");
+            ProcessBuilder processBuilder = new ProcessBuilder(obtenerPythonPath(), IAManager.getIaDir() + "/prediccion_stock.py");
+            processBuilder.directory(new File(IAManager.getIaDir()));
             processBuilder.redirectErrorStream(true);
             Process procesoPython = processBuilder.start();
 
@@ -316,6 +318,17 @@ public class EstadisticaService {
         return predicciones;
     }
 
+
+    private String obtenerPythonPath() {
+        String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
+        if (new File(pythonEmbedded).exists()) {
+            return pythonEmbedded;
+        }
+        if (System.getProperty("os.name").toLowerCase().contains("win")) {
+            return "python";
+        }
+        return "python3";
+    }
 
     public double calcularPrecisionIA(List<EvaluarPrediccionDTO> historialEvaluado) {
         if(historialEvaluado.isEmpty()) return 0.0;

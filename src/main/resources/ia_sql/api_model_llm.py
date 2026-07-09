@@ -45,5 +45,3 @@ def ejecutarModeloLocal(cliente, prompt, reglas_sistema, esquema_texto):
         max_tokens=1024
     )
     return r["choices"][0]["message"]["content"]
-
-

@@ -1,6 +1,5 @@
 package com.sistema.puntoventas.service;
 
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.modelo.moduloProducto.*;
 import com.sistema.puntoventas.repository.impl.PlatilloRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
@@ -54,17 +53,11 @@ public class PlatilloService {
            platilloRepository.registrarPlatillo(platillo);
            System.out.println("Platillo registrado exitosamente: " + platillo.getNombre());
 
-           AuditoriaEvento evento = new AuditoriaEvento();
-           evento.setModulo("PLATILLOS");
-           evento.setEntidad("PRODUCTOS");
-           evento.setAccion("NUEVO INGRESO");
-           evento.setDetalle("Se agregó el platillo: " + platillo.getNombre());
-
-           boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+           boolean auditoriaRegistrada = auditoriaService.registrar("PLATILLOS", "PRODUCTOS", "NUEVO INGRESO", "Se agregó el platillo: " + platillo.getNombre());
            if (!auditoriaRegistrada) {
                throw new Exception("El producto se registro, pero no se pudo guardar el evento de auditoria.");
            }
-           System.out.println("Evento registrado"+evento.getAccion()+" para el platillo: " + platillo.getNombre());
+           System.out.println("Evento registrado NUEVO INGRESO para el platillo: " + platillo.getNombre());
 
 
        } else {
@@ -267,17 +260,11 @@ public class PlatilloService {
             throw new Exception("No se pudo actualizar el platillo en la base de datos.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("PLATILLOS");
-        evento.setEntidad("Platillo");
-        evento.setAccion("ACTUALIZACION");
-        evento.setDetalle("Se actualizo el platillo: " + platillo.getNombre());
-
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("PLATILLOS", "Platillo", "ACTUALIZACION", "Se actualizo el platillo: " + platillo.getNombre());
         if (!auditoriaRegistrada) {
             throw new Exception("El producto se registro, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado"+evento.getAccion()+" para el platillo: " + platillo.getNombre());
+        System.out.println("Evento registrado ACTUALIZACION para el platillo: " + platillo.getNombre());
 
 
 
@@ -311,17 +298,11 @@ public class PlatilloService {
             throw new Exception("Error al eliminar el platillo.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("PLATILLOS");
-        evento.setEntidad("Platillo");
-        evento.setAccion("ELIMINACION");
-        evento.setDetalle("Se actualizó el platillo: " + platillo.getNombre());
-
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("PLATILLOS", "Platillo", "ELIMINACION", "Se actualizó el platillo: " + platillo.getNombre());
         if (!auditoriaRegistrada) {
             throw new Exception("El producto se registro, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado"+evento.getAccion()+" para el platillo: " + platillo.getNombre());
+        System.out.println("Evento registrado ELIMINACION para el platillo: " + platillo.getNombre());
 
 
         return "ELIMINADO";
@@ -342,17 +323,11 @@ public class PlatilloService {
             throw new Exception("No se pudo desactivar el platillo.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("PLATILLOS");
-        evento.setEntidad("Platillo");
-        evento.setAccion("DESACTIVACION");
-        evento.setDetalle("Se desactivo el platillo: " + platillo.getNombre());
-
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("PLATILLOS", "Platillo", "DESACTIVACION", "Se desactivo el platillo: " + platillo.getNombre());
         if (!auditoriaRegistrada) {
             throw new Exception("El platillo se desactivo, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado"+evento.getAccion()+" para el platillo: " + platillo.getNombre());
+        System.out.println("Evento registrado DESACTIVACION para el platillo: " + platillo.getNombre());
 
         return true;
     }

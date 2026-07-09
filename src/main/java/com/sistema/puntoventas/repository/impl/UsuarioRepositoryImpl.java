@@ -172,4 +172,18 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
             return false;
         }
     }
+
+    @Override
+    public boolean desactivarUsuario(int id) {
+        String sql = "UPDATE Usuario SET estado = false WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            int filasAfectadas = ps.executeUpdate();
+            return filasAfectadas > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al desactivar usuario: " + e.getMessage());
+        }
+        return false;
+    }
 }

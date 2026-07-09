@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.io.File;
 import com.sistema.puntoventas.util.EncriptadorApiKey;
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.controller.LoginController;
 public class IASqlService {
 
@@ -76,24 +75,12 @@ public class IASqlService {
                 resultado = new ResultadoConsulta(List.of(), List.of(), respuestaIA);
             }
 
-            AuditoriaEvento evento = new AuditoriaEvento();
-            evento.setModulo("IA_SQL");
-            evento.setEntidad("ConsultaSQL");
-            evento.setAccion("CONSULTA");
-            evento.setDetalle(consulta);
-            evento.setIdUsuario(LoginController.usuarioLogueado.getId());
-            auditoriaService.registrarEvento(evento);
+            auditoriaService.registrar("IA_SQL", "ConsultaSQL", "CONSULTA", consulta, LoginController.usuarioLogueado.getId());
 
             return resultado;
         } catch (Exception e) {
             try {
-                AuditoriaEvento evento = new AuditoriaEvento();
-                evento.setModulo("IA_SQL");
-                evento.setEntidad("ConsultaSQL");
-                evento.setAccion("ERROR");
-                evento.setDetalle("Consulta: " + consulta);
-                evento.setIdUsuario(LoginController.usuarioLogueado.getId());
-                auditoriaService.registrarEvento(evento);
+                auditoriaService.registrar("IA_SQL", "ConsultaSQL", "ERROR", "Consulta: " + consulta + " | Error: " + e.getMessage(), LoginController.usuarioLogueado.getId());
             } catch (Exception ignored) {}
 
             System.err.println("Error en IASqlService: " + e.getMessage());

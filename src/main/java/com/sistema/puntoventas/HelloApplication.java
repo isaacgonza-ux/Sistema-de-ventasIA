@@ -15,7 +15,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 //version examén
-//listax
+//lista
 
 public class HelloApplication extends Application {
     @Override

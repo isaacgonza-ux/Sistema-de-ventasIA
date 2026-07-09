@@ -120,6 +120,7 @@ public class DbManager {
                 + " fecha TEXT DEFAULT CURRENT_TIMESTAMP,"
                 + " motivo TEXT NOT NULL,"
                 + " idUsuario INTEGER NOT NULL,"
+                + " nombreUsuario TEXT,"
                 + " FOREIGN KEY (idProducto) REFERENCES producto(id),"
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";

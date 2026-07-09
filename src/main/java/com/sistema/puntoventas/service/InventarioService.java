@@ -35,7 +35,7 @@ public class InventarioService {
         return stockActual >= cantidadRequerida;
     }
 
-    // RN-INV-02 y RN-INV-04: Registro Obligatorio y Gestión de Mermas
+    //Registro Obligatorio y Gestión de Mermas
     public boolean procesarMovimiento(MovimientoInventario mov) {
         try {
             // 1. Si es salida o merma, validar que no quede stock negativo
@@ -78,7 +78,7 @@ public class InventarioService {
     // NUEVO: Método para crear y procesar movimiento de inventario (ENTRADA, SALIDA, MERMA, AJUSTE)
     // El controller llama SOLO a este método - el servicio hace toda la lógica
     public MovimientoInventario registrarMovimientoInventario(int idProducto, TipoMovimiento tipo,
-                                                               int cantidad, String motivo, int idUsuario) {
+                                                               int cantidad, String motivo, int idUsuario, String nombreUsuario) {
         try {
             // 1. Crear el movimiento CON LA FECHA ACTUAL (hora en vivo)
             MovimientoInventario movimiento = new MovimientoInventario();
@@ -87,6 +87,7 @@ public class InventarioService {
             movimiento.setCantidad(cantidad);
             movimiento.setMotivo(motivo);
             movimiento.setIdUsuario(idUsuario);
+            movimiento.setNombreUsuario(nombreUsuario);
             movimiento.setFecha(LocalDateTime.now());
 
             // Obtener el nombre del producto

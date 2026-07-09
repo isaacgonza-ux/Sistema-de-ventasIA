@@ -13,8 +13,8 @@
                 <font>
                    <Font size="14.0" />
                 </font></Label>
-            <TextField fx:id="TxtProductoNombre" layoutX="45.0" layoutY="130.0" prefHeight="32.0" prefWidth="218.0" />
-            <TextField fx:id="TxtCantidad" layoutX="45.0" layoutY="195.0" prefHeight="32.0" prefWidth="218.0" />
+            <TextField fx:id="TxtProductoNombre" layoutX="45.0" layoutY="130.0" prefHeight="32.0" prefWidth="218.0" styleClass="field" />
+            <TextField fx:id="TxtCantidad" layoutX="45.0" layoutY="195.0" prefHeight="32.0" prefWidth="218.0" styleClass="field" />
              <Label fx:id="lblProductoNombre" layoutX="45.0" layoutY="103.0" prefHeight="17.0" prefWidth="148.0" text="Producto (Nombre o ID )" textFill="#5D4037" />
              <Label fx:id="lblCantidad" layoutX="45.0" layoutY="170.0" text="Cantidad" textFill="#5D4037" />
             <ComboBox fx:id="CmbComboBox" layoutX="45.0" layoutY="256.0" prefHeight="25.0" prefWidth="218.0" styleClass="field" />

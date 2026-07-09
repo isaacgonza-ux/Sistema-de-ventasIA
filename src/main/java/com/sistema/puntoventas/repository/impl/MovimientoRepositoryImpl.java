@@ -26,7 +26,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
 
     @Override
     public boolean registrarMovimiento(MovimientoInventario movimiento) {
-        String sql = "INSERT INTO historial_inventario (idProducto, nombreProducto, tipoMovimiento, cantidad, motivo, idUsuario, fecha) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO historial_inventario (idProducto, nombreProducto, tipoMovimiento, cantidad, motivo, idUsuario,nombreUsuario, fecha) VALUES (?, ?, ?, ?, ?, ?, ?,?)";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -41,11 +41,12 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
             pstmt.setInt(4, movimiento.getCantidad());
             pstmt.setString(5, movimiento.getMotivo());
             pstmt.setInt(6, movimiento.getIdUsuario());
+            pstmt.setString(7, movimiento.getNombreUsuario());
             if (movimiento.getFecha() != null) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-                pstmt.setString(7, movimiento.getFecha().format(formatter));
+                pstmt.setString(8, movimiento.getFecha().format(formatter));
             } else {
-                pstmt.setNull(7, java.sql.Types.VARCHAR);
+                pstmt.setNull(8, java.sql.Types.VARCHAR);
             }
 
             int filasAfectadas = pstmt.executeUpdate();

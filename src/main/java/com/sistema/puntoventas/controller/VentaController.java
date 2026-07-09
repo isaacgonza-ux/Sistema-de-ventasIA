@@ -20,6 +20,7 @@ import com.sistema.puntoventas.util.AlertaCamposVacios;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -30,6 +31,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -56,8 +58,15 @@ public class VentaController {
     @FXML private TextField textfieldFecha;
     @FXML private TextField textfieldTipoPago;
     @FXML private TextField textfieldTotal;
+    @FXML private TableColumn<ventaAplicacion, Double> ColTotalUnitario;
+    @FXML private Label lblTotalVenta;
 
-    @FXML private MenuItem BotonNuevaVenta;
+    @FXML private TableView<ventaAplicacion> tablaHistorialVentas;
+    @FXML private TableColumn<ventaAplicacion, String> colHistFecha;
+    @FXML private TableColumn<ventaAplicacion, String> colHistProductos;
+    @FXML private TableColumn<ventaAplicacion, String> colHistTipoPago;
+    @FXML private TableColumn<ventaAplicacion, Double> colHistTotal;
+    @FXML private TableColumn<ventaAplicacion, String> colHistDescripcion;
 
     // --- Servicios y Estado del Controlador ---
     private final VentaService ventaService = new VentaService();
@@ -89,6 +98,10 @@ public class VentaController {
 
         // Configurar validación automática para los campos requeridos usando resaltarSiVacio
         AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha);
+
+        configurarColumnasHistorial();
+
+        idTablaVentas.getItems().addListener((ListChangeListener<ventaAplicacion>) c -> actualizarTotalLabel());
     }
    
     
@@ -97,15 +110,18 @@ public class VentaController {
      * Configura el mapeo de las celdas y el redimensionamiento de las columnas.
      */
     private void configurarColumnasTabla() {
-        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColProductos.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
+        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColProductos.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTotalUnitario.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
+        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
 
         ColFecha.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
         ColTotalVenta.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+        ColTotalUnitario.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
         ColProductos.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
@@ -113,6 +129,32 @@ public class VentaController {
             new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
         ColTipoPago.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
+    }
+
+    private void configurarColumnasHistorial() {
+        colHistFecha.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistProductos.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistTipoPago.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistTotal.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistDescripcion.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+
+        colHistFecha.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
+        colHistTotal.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+        colHistProductos.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
+        colHistDescripcion.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
+        colHistTipoPago.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
+    }
+
+    private void actualizarTotalLabel() {
+        double total = idTablaVentas.getItems().stream()
+            .mapToDouble(va -> va.getVenta().getTotalVenta())
+            .sum();
+        lblTotalVenta.setText(String.format("$%.2f", total));
     }
 
     private void inicializarFechaActual() {
@@ -281,8 +323,7 @@ public class VentaController {
     private void cargarVentasTableView(String fecha) {
         List<ventaAplicacion> listaVentas = ventaService.obtenerVentasporFecha(fecha);
         if (listaVentas != null) {
-            idTablaVentas.setItems(FXCollections.observableArrayList(listaVentas));
-           
+            tablaHistorialVentas.setItems(FXCollections.observableArrayList(listaVentas));
         }
     }
 

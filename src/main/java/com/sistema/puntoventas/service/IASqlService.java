@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.io.File;
 import com.sistema.puntoventas.util.EncriptadorApiKey;
+import com.sistema.puntoventas.modelo.AuditoriaEvento;
+import com.sistema.puntoventas.controller.LoginController;
 public class IASqlService {
 
     private static final String RUTA_IA_SQL = IAManager.getIaSqlDir();
@@ -19,15 +21,18 @@ public class IASqlService {
 
     private final ILLMRepository llmRepository;
     private final IConsultaSQLRepository consultaRepository;
+    private final AuditoriaService auditoriaService;
 
     public IASqlService() {
         this.llmRepository = new LLMRepositoryImpl();
         this.consultaRepository = new ConsultaSQLRepositoryImpl();
+        this.auditoriaService = new AuditoriaService();
     }
 
     public IASqlService(ILLMRepository llmRepository, IConsultaSQLRepository consultaRepository) {
         this.llmRepository = llmRepository;
         this.consultaRepository = consultaRepository;
+        this.auditoriaService = new AuditoriaService();
     }
 
     public ResultadoConsulta ejecutarConsultaNatural(String consulta) throws Exception {
@@ -63,13 +68,34 @@ public class IASqlService {
 
             validarSqlSeguro(sql);
 
+            ResultadoConsulta resultado;
             if (sql.toUpperCase().startsWith("SELECT")) {
-                ResultadoConsulta resultado = consultaRepository.ejecutarSelect(sql);
-                return new ResultadoConsulta(resultado.getColumnas(), resultado.getFilas(), sql);
+                ResultadoConsulta temp = consultaRepository.ejecutarSelect(sql);
+                resultado = new ResultadoConsulta(temp.getColumnas(), temp.getFilas(), sql);
+            } else {
+                resultado = new ResultadoConsulta(List.of(), List.of(), respuestaIA);
             }
 
-            return new ResultadoConsulta(List.of(), List.of(), respuestaIA);
+            AuditoriaEvento evento = new AuditoriaEvento();
+            evento.setModulo("IA_SQL");
+            evento.setEntidad("ConsultaSQL");
+            evento.setAccion("CONSULTA");
+            evento.setDetalle(consulta);
+            evento.setIdUsuario(LoginController.usuarioLogueado.getId());
+            auditoriaService.registrarEvento(evento);
+
+            return resultado;
         } catch (Exception e) {
+            try {
+                AuditoriaEvento evento = new AuditoriaEvento();
+                evento.setModulo("IA_SQL");
+                evento.setEntidad("ConsultaSQL");
+                evento.setAccion("ERROR");
+                evento.setDetalle("Consulta: " + consulta);
+                evento.setIdUsuario(LoginController.usuarioLogueado.getId());
+                auditoriaService.registrarEvento(evento);
+            } catch (Exception ignored) {}
+
             System.err.println("Error en IASqlService: " + e.getMessage());
             throw e;
         }

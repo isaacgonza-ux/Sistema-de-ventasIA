@@ -82,7 +82,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         List<Platillo> listaPlatillos = new ArrayList<>();
         String sql = "SELECT p.*, c.id as catId, c.nombreCategoria FROM platillo p " +
                      "LEFT JOIN categoria c ON p.idCategoria = c.id " +
-                     "WHERE p.estado = 1 ORDER BY p.id ASC";
+                     "ORDER BY p.id ASC, estado DESC";
         try(Connection conn = DriverManager.getConnection(url);
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)) {

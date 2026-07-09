@@ -96,7 +96,8 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public List<Usuario> obtenerUsuarios() {
         List<Usuario> usuarios = new ArrayList<>();
-        String sql = "SELECT * FROM Usuario";
+        String sql = "SELECT * FROM Usuario " +
+                     "ORDER BY estado DESC";
         try (Connection conn = DriverManager.getConnection(url);
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {

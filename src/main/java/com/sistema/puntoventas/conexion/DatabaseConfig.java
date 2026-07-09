@@ -12,6 +12,6 @@ public class DatabaseConfig {
         }
         String dir = appData + File.separator + "PuntoVentas";
         new File(dir).mkdirs();
-        return "jdbc:sqlite:" + dir + File.separator + DB_NAME;
+        return "jdbc:sqlite:" + dir + File.separator + DB_NAME + "?foreign_keys=on";
     }
 }

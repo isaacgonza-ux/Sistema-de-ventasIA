@@ -21,6 +21,7 @@ datos_ventas.csv
 *.csv
 AGENTS.md
 
+
 # IA SQL - datos sensibles 
 src/main/java/com/sistema/puntoventas/util/ia_sql/input.json
 src/main/java/com/sistema/puntoventas/util/ia_sql/respuesta.json

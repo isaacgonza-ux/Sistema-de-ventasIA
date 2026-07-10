@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.pruebas;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.conexion.DbManager;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.TipoMovimiento;
@@ -7,6 +8,8 @@ import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 import com.sistema.puntoventas.modelo.moduloProducto.UnidadMedida;
 import net.datafaker.Faker;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -26,7 +29,7 @@ import java.util.Random;
 
 public class GeneradorDataSet {
 
-    private static final String URL = "jdbc:sqlite:DBventasInventario.db";
+    private static final String URL = DatabaseConfig.getUrl();
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final Faker faker = new Faker(new Locale("es", "CL"));
@@ -131,7 +134,7 @@ public class GeneradorDataSet {
             ps.setString(1, "Admin");
             ps.setString(2, "Sistema");
             ps.setString(3, "12345678-9");
-            ps.setString(4, "admin");
+            ps.setString(4, hashSha256("admin"));
             ps.setString(5, "999999999");
             ps.setString(6, Role.ADMIN.name());
             ps.setInt(7, 1);
@@ -145,7 +148,7 @@ public class GeneradorDataSet {
                 ps.setString(1, faker.name().firstName());
                 ps.setString(2, faker.name().lastName());
                 ps.setString(3, rut);
-                ps.setString(4, "1234");
+                ps.setString(4, hashSha256("1234"));
                 ps.setString(5, faker.phoneNumber().cellPhone());
                 ps.setString(6, Role.VENDEDOR.name());
                 ps.setInt(7, 1);
@@ -473,6 +476,20 @@ public class GeneradorDataSet {
     private void ejecutar(Connection conn, String sql) throws SQLException {
         try (Statement st = conn.createStatement()) {
             st.execute(sql);
+        }
+    }
+
+    private String hashSha256(String password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(password.getBytes());
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                hexString.append(String.format("%02x", b));
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
         }
     }
 

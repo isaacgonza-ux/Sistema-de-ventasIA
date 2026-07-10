@@ -1,12 +1,13 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.repository.ILLMRepository;
 
 import java.sql.*;
 
 public class LLMRepositoryImpl implements ILLMRepository {
 
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     @Override
     public void guardarApiKey(String apiKey) {

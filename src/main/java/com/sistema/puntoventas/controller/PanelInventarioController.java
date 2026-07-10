@@ -2,25 +2,30 @@ package com.sistema.puntoventas.controller;
 
 import com.sistema.puntoventas.modelo.MovimientoInventario;
 import com.sistema.puntoventas.modelo.TipoMovimiento;
+import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.repository.impl.MovimientoRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.service.InventarioService;
 
+import com.sistema.puntoventas.controller.LoginController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Side;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
-import java.time.LocalDateTime; // IMPORTADO
-import java.time.format.DateTimeFormatter; // IMPORTADO
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class PanelInventarioController implements Initializable {
 
@@ -40,12 +45,15 @@ public class PanelInventarioController implements Initializable {
     @FXML private TableColumn<MovimientoInventario, String> ColTipo;
     @FXML private TableColumn<MovimientoInventario, Integer> ColCantidad;
     @FXML private TableColumn<MovimientoInventario, String> ColMotivo;
-    @FXML private TableColumn<MovimientoInventario, Integer> ColUsuario;
+    @FXML private TableColumn<MovimientoInventario, String> ColUsuario;
 
     // Tarjetas y KPIs
     @FXML private Label lblTotalProductos;
     @FXML private Label lblMovimientoHoy;
     @FXML private Label lblAlertaStock;
+
+    private final ContextMenu contextMenu = new ContextMenu();
+    private final List<Producto> productosDisponibles = new ArrayList<>();
 
     // --- VARIABLES DEL BACKEND ---
     private MovimientoRepositoryImpl movimientoRepo;
@@ -70,7 +78,7 @@ public class PanelInventarioController implements Initializable {
         ColTipo.setCellValueFactory(new PropertyValueFactory<>("tipoMovimiento"));
         ColCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
         ColMotivo.setCellValueFactory(new PropertyValueFactory<>("motivo"));
-        ColUsuario.setCellValueFactory(new PropertyValueFactory<>("idUsuario"));
+        ColUsuario.setCellValueFactory(new PropertyValueFactory<>("nombreUsuario"));
 
         // --- BLOQUE AGREGADO: Formato de fecha elegante ---
         ColFechaHora.setCellFactory(columna -> new TableCell<MovimientoInventario, LocalDateTime>() {
@@ -90,7 +98,13 @@ public class PanelInventarioController implements Initializable {
         // 4. Cargar los datos desde la BD
         cargarHistorial();
 
-        // 5. Asignar la acción al botón directamente aquí
+        // 5. Cargar productos para el autocomplete
+        cargarProductos();
+
+        // 6. Configurar autocomplete en el campo de producto
+        configurarAutoComplete();
+
+        // 7. Asignar la acción al botón directamente aquí
         BtnRegistrarMovimiento.setOnAction(this::registrarMovimientoAction);
     }
 
@@ -100,6 +114,46 @@ public class PanelInventarioController implements Initializable {
         List<MovimientoInventario> ultimosMovimientos = movimientoRepo.obtenerUltimosMovimientos();
         ObservableList<MovimientoInventario> datosTabla = FXCollections.observableArrayList(ultimosMovimientos);
         tablaMovimientos.setItems(datosTabla);
+    }
+
+    private void cargarProductos() {
+        productosDisponibles.clear();
+        productosDisponibles.addAll(productoRepo.obtenerProductos());
+    }
+
+    private void configurarAutoComplete() {
+        TxtProductoNombre.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal == null || newVal.isBlank()) {
+                contextMenu.hide();
+                return;
+            }
+
+            List<String> sugerencias = productosDisponibles.stream()
+                .map(Producto::getNombre)
+                .filter(n -> n.toLowerCase().contains(newVal.trim().toLowerCase()))
+                .collect(Collectors.toList());
+
+            if (sugerencias.isEmpty()) {
+                contextMenu.hide();
+                return;
+            }
+
+            contextMenu.getItems().clear();
+            for (String s : sugerencias) {
+                MenuItem item = new MenuItem(s);
+                item.setOnAction(e -> {
+                    TxtProductoNombre.setText(s);
+                    TxtProductoNombre.positionCaret(s.length());
+                    contextMenu.hide();
+                });
+                contextMenu.getItems().add(item);
+            }
+            contextMenu.show(TxtProductoNombre, Side.BOTTOM, 0, 0);
+        });
+
+        TxtProductoNombre.focusedProperty().addListener((obs, oldVal, isFocused) -> {
+            if (!isFocused) contextMenu.hide();
+        });
     }
 
     private void registrarMovimientoAction(ActionEvent event) {
@@ -120,11 +174,12 @@ public class PanelInventarioController implements Initializable {
             int cantidad = Integer.parseInt(TxtCantidad.getText());
             TipoMovimiento tipo = CmbComboBox.getValue();
             String motivo = TxtMotivo.getText() != null ? TxtMotivo.getText() : "Sin motivo";
-            int idUsuarioAdmin = 1;
+            int idUsuario = LoginController.usuarioLogueado.getId();
+            String nombreUsuario = LoginController.usuarioLogueado.getNombre();
 
             // LLAMAR AL SERVICIO - El servicio maneja TODO (creación, fecha, validación, BD)
             MovimientoInventario movimientoCreado = inventarioService.registrarMovimientoInventario(
-                    idProducto, tipo, cantidad, motivo, idUsuarioAdmin);
+                    idProducto, tipo, cantidad, motivo, idUsuario, nombreUsuario);
 
             // VERIFICAR RESULTADO
             if (movimientoCreado != null) {

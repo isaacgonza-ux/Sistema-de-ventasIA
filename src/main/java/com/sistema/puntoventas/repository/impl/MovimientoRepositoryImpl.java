@@ -15,18 +15,18 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 
 public class MovimientoRepositoryImpl implements IMovimientoRepository {
 
-    // Misma URL de conexión que tienes en tu DbManager
-    private final String url = "jdbc:sqlite:DBventasInventario.db";
+    private final String url = DatabaseConfig.getUrl();
     private IProductoRepository productoRepo;
 
     @Override
     public boolean registrarMovimiento(MovimientoInventario movimiento) {
-        String sql = "INSERT INTO historial_inventario (idProducto, nombreProducto, tipoMovimiento, cantidad, motivo, idUsuario, fecha) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO historial_inventario (idProducto, nombreProducto, tipoMovimiento, cantidad, motivo, idUsuario,nombreUsuario, fecha) VALUES (?, ?, ?, ?, ?, ?, ?,?)";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -41,11 +41,12 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
             pstmt.setInt(4, movimiento.getCantidad());
             pstmt.setString(5, movimiento.getMotivo());
             pstmt.setInt(6, movimiento.getIdUsuario());
+            pstmt.setString(7, movimiento.getNombreUsuario());
             if (movimiento.getFecha() != null) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-                pstmt.setString(7, movimiento.getFecha().format(formatter));
+                pstmt.setString(8, movimiento.getFecha().format(formatter));
             } else {
-                pstmt.setNull(7, java.sql.Types.VARCHAR);
+                pstmt.setNull(8, java.sql.Types.VARCHAR);
             }
 
             int filasAfectadas = pstmt.executeUpdate();

@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.moduloProducto.Categoria;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
@@ -24,7 +25,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
                     "fechaVenc, stockActual, stockMinimo, activo, unidadMedida, cantidad, tipoProducto, cantidadDefault) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
 
     @Override
@@ -60,7 +61,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         String sql = "SELECT p.*,c.nombreCategoria " +
                      "FROM producto p " +
                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
-                     "ORDER BY nombre ASC";
+                     "ORDER BY nombre ASC, activo DESC";
         try(Connection conn = DriverManager.getConnection(url);
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)){
@@ -547,16 +548,21 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
 
     @Override
     public boolean estaAsociadoVentaOPlatillo(int id) {
-        String sql = "SELECT COUNT(*) AS total FROM detalle_venta WHERE idProducto = ?";
+        String sql = "SELECT COUNT(*) AS total FROM (" +
+                "SELECT 1 FROM detalle_venta WHERE idProducto = ? " +
+                "UNION ALL " +
+                "SELECT 1 FROM detalle_platillo WHERE idProducto = ?" +
+                ")";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
+            pstmt.setInt(2, id);
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
-                return rs.getInt("total") > 0; // Si hay más de 0, está asociado
+                return rs.getInt("total") > 0;
             }
         } catch (SQLException e) {
             System.err.println("Error al verificar dependencias del producto: " + e.getMessage());

@@ -20,6 +20,7 @@ import com.sistema.puntoventas.util.AlertaCamposVacios;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -30,6 +31,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -56,8 +58,16 @@ public class VentaController {
     @FXML private TextField textfieldFecha;
     @FXML private TextField textfieldTipoPago;
     @FXML private TextField textfieldTotal;
+    @FXML private TextField textfieldCantidad;
+    @FXML private TableColumn<ventaAplicacion, Double> ColTotalUnitario;
+    @FXML private Label lblTotalVenta;
 
-    @FXML private MenuItem BotonNuevaVenta;
+    @FXML private TableView<ventaAplicacion> tablaHistorialVentas;
+    @FXML private TableColumn<ventaAplicacion, String> colHistFecha;
+    @FXML private TableColumn<ventaAplicacion, String> colHistProductos;
+    @FXML private TableColumn<ventaAplicacion, String> colHistTipoPago;
+    @FXML private TableColumn<ventaAplicacion, Double> colHistTotal;
+    @FXML private TableColumn<ventaAplicacion, String> colHistDescripcion;
 
     // --- Servicios y Estado del Controlador ---
     private final VentaService ventaService = new VentaService();
@@ -85,10 +95,14 @@ public class VentaController {
         configurarCalculoTotal();
 
         //para la primera vez que carga la vista, marca en rojo el textfield si no hay texto
-        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha); 
+        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad); 
 
         // Configurar validación automática para los campos requeridos usando resaltarSiVacio
-        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha);
+        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad);
+
+        configurarColumnasHistorial();
+
+        idTablaVentas.getItems().addListener((ListChangeListener<ventaAplicacion>) c -> actualizarTotalLabel());
     }
    
     
@@ -97,15 +111,18 @@ public class VentaController {
      * Configura el mapeo de las celdas y el redimensionamiento de las columnas.
      */
     private void configurarColumnasTabla() {
-        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColProductos.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
-        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.2));
+        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColProductos.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTotalUnitario.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
+        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
 
         ColFecha.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
         ColTotalVenta.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+        ColTotalUnitario.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
         ColProductos.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
@@ -113,6 +130,32 @@ public class VentaController {
             new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
         ColTipoPago.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
+    }
+
+    private void configurarColumnasHistorial() {
+        colHistFecha.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistProductos.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistTipoPago.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistTotal.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+        colHistDescripcion.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
+
+        colHistFecha.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
+        colHistTotal.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+        colHistProductos.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
+        colHistDescripcion.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
+        colHistTipoPago.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
+    }
+
+    private void actualizarTotalLabel() {
+        double total = idTablaVentas.getItems().stream()
+            .mapToDouble(va -> va.getVenta().getTotalVenta())
+            .sum();
+        lblTotalVenta.setText(String.format("%.0f", total));
     }
 
     private void inicializarFechaActual() {
@@ -146,22 +189,32 @@ public class VentaController {
         }
 
         try {
-            // Usamos un objeto temporal para que el servicio resuelva tanto productos como platillos
+            int cantidad = leerCantidad();
+
             ventaAplicacion tempVA = new ventaAplicacion();
             ventaService.resolverItemsVenta(textFieldProducto.getText(), productosDisponibles, platillosDisponibles, tempVA);
-            
+
+            List<Producto> productosMultiplicados = new ArrayList<>();
+            for (Producto p : tempVA.getDetalleVentas()) {
+                for (int i = 0; i < cantidad; i++) productosMultiplicados.add(p);
+            }
+            List<Platillo> platillosMultiplicados = new ArrayList<>();
+            for (Platillo pl : tempVA.getDetallePlatillos()) {
+                for (int i = 0; i < cantidad; i++) platillosMultiplicados.add(pl);
+            }
+
             ventaAplicacion nuevaVentaApp = ventaService.procesarNuevaVentaApp(
                 textfieldTotal.getText(),
+                cantidad,
                 textfieldFecha.getText(),
                 textfieldTipoPago.getText(),
                 textfieldDescripcion.getText(),
-                tempVA.getDetalleVentas(),
-                tempVA.getDetallePlatillos()
+                productosMultiplicados,
+                platillosMultiplicados
             );
 
             idTablaVentas.getItems().add(nuevaVentaApp);
             
-            // Guardamos en las listas de seguimiento manual
             productosAgregados.addAll(nuevaVentaApp.getDetalleVentas());
             platillosAgregados.addAll(nuevaVentaApp.getDetallePlatillos());
             
@@ -241,14 +294,27 @@ public class VentaController {
      * basándose en los precios de los productos y platillos ingresados.
      */
     private void configurarCalculoTotal() {
-        textFieldProducto.textProperty().addListener((obs, oldVal, newVal) -> {
-            try {
-                double total = ventaService.calcularTotal(newVal, productosDisponibles, platillosDisponibles);
-                textfieldTotal.setText(String.valueOf((int) total));
-            } catch (Exception e) {
-                textfieldTotal.setText("0");
-            }
-        });
+        var listener = (javafx.beans.value.ChangeListener<String>) (obs, oldVal, newVal) -> recalcularTotal();
+        textFieldProducto.textProperty().addListener(listener);
+        textfieldCantidad.textProperty().addListener(listener);
+    }
+
+    private void recalcularTotal() {
+        try {
+            double subtotal = ventaService.calcularTotal(textFieldProducto.getText(), productosDisponibles, platillosDisponibles);
+            textfieldTotal.setText(String.valueOf((int) (subtotal * leerCantidad())));
+        } catch (Exception e) {
+            textfieldTotal.setText("0");
+        }
+    }
+
+    private int leerCantidad() {
+        try {
+            int c = Integer.parseInt(textfieldCantidad.getText().trim());
+            return c < 1 ? 1 : c;
+        } catch (NumberFormatException e) {
+            return 1;
+        }
     }
 
     /**
@@ -281,8 +347,7 @@ public class VentaController {
     private void cargarVentasTableView(String fecha) {
         List<ventaAplicacion> listaVentas = ventaService.obtenerVentasporFecha(fecha);
         if (listaVentas != null) {
-            idTablaVentas.setItems(FXCollections.observableArrayList(listaVentas));
-           
+            tablaHistorialVentas.setItems(FXCollections.observableArrayList(listaVentas));
         }
     }
 
@@ -354,6 +419,7 @@ public class VentaController {
         textfieldDescripcion.clear();
         textfieldTipoPago.clear();
         textfieldTotal.clear();
+        textfieldCantidad.clear();
     }
 
 

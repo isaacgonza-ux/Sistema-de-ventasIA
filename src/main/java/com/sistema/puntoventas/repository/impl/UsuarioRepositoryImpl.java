@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.repository.IUsuarioRepository;
@@ -10,8 +11,7 @@ import java.util.List;
 
 public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
-    // URL de conexión consistente con ProductoRepositoryImpl
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     @Override
     public boolean registrarUsuario(Usuario usuario) {
@@ -40,12 +40,12 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
     @Override
     public Usuario iniciarSesion(String rut, String contraseña) {
-        // Buscar por RUT únicamente; la validación del hash la hace UsuarioService
-        String sql = "SELECT * FROM Usuario WHERE rut = ?";
+        String sql = "SELECT * FROM Usuario WHERE rut = ? AND password = ?";
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
+            ps.setString(2, contraseña);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -96,7 +96,8 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public List<Usuario> obtenerUsuarios() {
         List<Usuario> usuarios = new ArrayList<>();
-        String sql = "SELECT * FROM Usuario";
+        String sql = "SELECT * FROM Usuario " +
+                     "ORDER BY estado DESC";
         try (Connection conn = DriverManager.getConnection(url);
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -171,5 +172,19 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
             System.err.println("Error al actualizar usuario: " + e.getMessage());
             return false;
         }
+    }
+
+    @Override
+    public boolean desactivarUsuario(int id) {
+        String sql = "UPDATE Usuario SET estado = false WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            int filasAfectadas = ps.executeUpdate();
+            return filasAfectadas > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al desactivar usuario: " + e.getMessage());
+        }
+        return false;
     }
 }

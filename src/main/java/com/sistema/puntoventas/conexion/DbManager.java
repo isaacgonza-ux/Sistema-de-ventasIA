@@ -1,13 +1,12 @@
 package com.sistema.puntoventas.conexion;
 
+import com.sistema.puntoventas.util.Encriptador;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class DbManager {
-    // URL de conexión consistente con el resto de los repositorios
-    private final String url = "jdbc:sqlite:DBventasInventario.db";
+    private final String url = DatabaseConfig.getUrl();
 
     public void conectarBD() {
         try (var conn = DriverManager.getConnection(this.url)) {
@@ -75,6 +74,7 @@ public class DbManager {
         String sql = "CREATE TABLE IF NOT EXISTS venta ("
                 + " idVenta INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + " fechaHora TEXT NOT NULL,"
+                + "cantidad INTEGER,"
                 + " idUsuario INTEGER,"
                 + " totalVenta REAL,"
                 + " tipoPago TEXT,"
@@ -120,6 +120,7 @@ public class DbManager {
                 + " fecha TEXT DEFAULT CURRENT_TIMESTAMP,"
                 + " motivo TEXT NOT NULL,"
                 + " idUsuario INTEGER NOT NULL,"
+                + " nombreUsuario TEXT,"
                 + " FOREIGN KEY (idProducto) REFERENCES producto(id),"
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
@@ -183,6 +184,7 @@ public class DbManager {
         crearTablaDetallePlatillo();
         crearTablaSesion();
         crearTablaLLM();
+        crearTablaHistorialPredicciones();
         System.out.println("Inicialización de todas las tablas completada.");
     }
 
@@ -212,7 +214,7 @@ public class DbManager {
             pstmt.setString(1, "Vendedor");
             pstmt.setString(2, "Juan");
             pstmt.setString(3, "98765432-1"); // RUT de ejemplo para el vendedor
-            pstmt.setString(4, "vendedor123");  // Contraseña de acceso
+            pstmt.setString(4, Encriptador.hashPassword("vendedor123"));  // Contraseña de acceso
             pstmt.setString(5, "88888888");
             pstmt.setString(6, "VENDEDOR");    // Rol configurado exactamente como tu Enum (Role.VENDEDOR)
             pstmt.setInt(7, 1);                // Estado Activo (1)
@@ -319,5 +321,27 @@ public class DbManager {
             System.err.println("Error al crear tabla auditoria_eventos: " + e.getMessage());
         }
     }
+
+
+    public void crearTablaHistorialPredicciones(){
+        String sql = "CREATE TABLE IF NOT EXISTS historial_predicciones (\n" +
+                "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
+                "    productoId INTEGER,\n" +
+                "    fechaPrediccion DATE,\n" +
+                "    fechaObjetivo DATE,       -- Para qué fecha es la predicción (ej: el próximo lunes)\n" +
+                "    cantidadPredicha REAL,\n" +
+                "    cantidadReal REAL DEFAULT NULL, -- Se llena cuando llega la fecha objetivo\n" +
+                "    precision REAL DEFAULT NULL, " +
+                "    FOREIGN KEY(productoId) REFERENCES producto(id)" +
+                ");";
+        try (var conn = DriverManager.getConnection(url);
+             var stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Tabla 'historial_predicciones' verificada/creada.");
+        } catch (SQLException e) {
+            System.err.println("Error al crear tabla historial_predicciones: " + e.getMessage());
+        }
+    }
+
 
 }

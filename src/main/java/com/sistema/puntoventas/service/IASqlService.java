@@ -5,27 +5,33 @@ import com.sistema.puntoventas.repository.IConsultaSQLRepository;
 import com.sistema.puntoventas.repository.ILLMRepository;
 import com.sistema.puntoventas.repository.impl.ConsultaSQLRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.LLMRepositoryImpl;
+import com.sistema.puntoventas.util.IAManager;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-
+import java.io.File;
+import com.sistema.puntoventas.util.EncriptadorApiKey;
+import com.sistema.puntoventas.controller.LoginController;
 public class IASqlService {
 
-    private static final String RUTA_IA_SQL = "src/main/java/com/sistema/puntoventas/util/ia_sql";
-    private static final String MODEL_PATH_DEFAULT = "models/qwen2.5-3b-instruct-q4_k_m.gguf";
+    private static final String RUTA_IA_SQL = IAManager.getIaSqlDir();
+    private static final String MODEL_PATH_DEFAULT = IAManager.getIaSqlDir() + "/models/qwen2.5-3b-instruct-q4_k_m.gguf";
 
     private final ILLMRepository llmRepository;
     private final IConsultaSQLRepository consultaRepository;
+    private final AuditoriaService auditoriaService;
 
     public IASqlService() {
         this.llmRepository = new LLMRepositoryImpl();
         this.consultaRepository = new ConsultaSQLRepositoryImpl();
+        this.auditoriaService = new AuditoriaService();
     }
 
     public IASqlService(ILLMRepository llmRepository, IConsultaSQLRepository consultaRepository) {
         this.llmRepository = llmRepository;
         this.consultaRepository = consultaRepository;
+        this.auditoriaService = new AuditoriaService();
     }
 
     public ResultadoConsulta ejecutarConsultaNatural(String consulta) throws Exception {
@@ -35,7 +41,7 @@ public class IASqlService {
     public ResultadoConsulta ejecutarConsultaNatural(String consulta, String modo) throws Exception {
         try {
             if (consulta == null || consulta.isBlank()) {
-                return new ResultadoConsulta(List.of(), List.of());
+                throw new IllegalStateException("La consulta no puede estar vacía");
             }
 
             if ("local".equals(modo)) {
@@ -45,20 +51,38 @@ public class IASqlService {
                 if (apiKey == null || apiKey.isBlank()) {
                     throw new IllegalStateException("No hay una API Key configurada. Haz clic en ⚙️ para ingresarla.");
                 }
-                escribirInputJson(apiKey, consulta, "gemini", null);
+
+                String apiKeyPlana;
+                try{
+                    apiKeyPlana = EncriptadorApiKey.desencriptar(apiKey);
+                } catch (Exception e) {
+                    throw new RuntimeException("Error:No se pudo desencriptar la API KEY "+ e.getMessage());
+                }
+                escribirInputJson(apiKeyPlana, consulta, "gemini", null);
             }
 
             String respuestaIA = ejecutarPython();
 
-            String sql = limpiarRespuesta(respuestaIA); 
+            String sql = limpiarRespuesta(respuestaIA);
 
+            validarSqlSeguro(sql);
+
+            ResultadoConsulta resultado;
             if (sql.toUpperCase().startsWith("SELECT")) {
-                ResultadoConsulta resultado = consultaRepository.ejecutarSelect(sql);
-                return new ResultadoConsulta(resultado.getColumnas(), resultado.getFilas(), sql);
+                ResultadoConsulta temp = consultaRepository.ejecutarSelect(sql);
+                resultado = new ResultadoConsulta(temp.getColumnas(), temp.getFilas(), sql);
+            } else {
+                resultado = new ResultadoConsulta(List.of(), List.of(), respuestaIA);
             }
 
-            return new ResultadoConsulta(List.of(), List.of(), respuestaIA);
+            auditoriaService.registrar("IA_SQL", "ConsultaSQL", "CONSULTA", consulta, LoginController.usuarioLogueado.getId());
+
+            return resultado;
         } catch (Exception e) {
+            try {
+                auditoriaService.registrar("IA_SQL", "ConsultaSQL", "ERROR", "Consulta: " + consulta + " | Error: " + e.getMessage(), LoginController.usuarioLogueado.getId());
+            } catch (Exception ignored) {}
+
             System.err.println("Error en IASqlService: " + e.getMessage());
             throw e;
         }
@@ -88,16 +112,20 @@ public class IASqlService {
     }
 
     private String obtenerPythonPath() {
+        String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
+        if (new File(pythonEmbedded).exists()) {
+            return pythonEmbedded;
+        }
         if (System.getProperty("os.name").toLowerCase().contains("win")) {
             return "python";
         }
-        return System.getProperty("user.dir") + "/venv/bin/python";
+        return "python3";
     }
 
     private String ejecutarPython() throws Exception {
         File dir = new File(RUTA_IA_SQL);
 
-        ProcessBuilder pb = new ProcessBuilder(obtenerPythonPath(), "main.py");
+        ProcessBuilder pb = new ProcessBuilder(obtenerPythonPath(), "main.py", RUTA_IA_SQL);
         pb.directory(dir);
         pb.redirectErrorStream(true);
 
@@ -148,5 +176,31 @@ public class IASqlService {
 
     private String limpiarRespuesta(String raw) {
         return raw.replaceAll("```sql|```|`", "").trim();
+    }
+
+
+    private void validarSqlSeguro(String sqlGenerado){
+        String sqlFormateado = sqlGenerado.toUpperCase()
+                .replaceAll("--.*", "") // Elimina comentarios de línea
+                .replaceAll("/\\*(?:.|[\\n\\r])*?\\*/", "") // Elimina comentarios de bloque
+                .replaceAll("\\s+", " ").trim();
+
+        if(!sqlFormateado.startsWith("SELECT")){
+            throw new IllegalArgumentException("Acceso denegado: Solo se permiten consultas de lectura (SELECT).");
+        }
+
+        String[] comandosProhibidos = {"DELETE", "DROP", "UPDATE", "INSERT", "ALTER", "CREATE", "TRUNCATE", "REPLACE"};
+        for (String comando : comandosProhibidos) {
+            if (sqlFormateado.matches(".*\\b" + comando + "\\b.*")) {
+                throw new SecurityException("Acceso denegado: Se detectó una operación de modificación no autorizada (" + comando + ").");
+            }
+        }
+
+        String[] tablasSensibles = { "AUDITORIA-EVENTOS", "LLM", "SESION"};
+        for (String tabla : tablasSensibles) {
+            if (sqlFormateado.matches(".*\\b" + tabla + "\\b.*")) {
+                throw new SecurityException("Acceso denegado: No tienes permisos para consultar la tabla de " + tabla.toLowerCase() + ".");
+            }
+        }
     }
 }

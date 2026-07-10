@@ -4,6 +4,7 @@ import com.sistema.puntoventas.conexion.DbManager;
 import com.sistema.puntoventas.controller.LoginController;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.service.SesionService;
+import com.sistema.puntoventas.util.IAManager;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -19,6 +20,8 @@ import java.io.IOException;
 public class HelloApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
+        IAManager.extraerScripts();
+
         DbManager dbManager = new DbManager();
         dbManager.conectarBD();
         dbManager.crearTodasLasTablas();

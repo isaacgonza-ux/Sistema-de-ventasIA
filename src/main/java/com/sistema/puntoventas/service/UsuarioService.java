@@ -1,6 +1,5 @@
 package com.sistema.puntoventas.service;
 
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.modelo.venta;
@@ -9,16 +8,12 @@ import com.sistema.puntoventas.repository.impl.UsuarioRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.VentaRepositoryimpl;
 import com.sistema.puntoventas.util.Encriptador;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class UsuarioService {
     private IUsuarioRepository usuarioRepository;
     private AuditoriaService auditoriaService;
     private VentaRepositoryimpl ventaRepository;
-
-    private static final DateTimeFormatter formateadorTiempoReal = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
     public UsuarioService(){
         this.usuarioRepository = new UsuarioRepositoryImpl();
@@ -92,15 +87,7 @@ public class UsuarioService {
         boolean registrado = usuarioRepository.registrarUsuario(usuario);
 
         if (registrado) {
-            AuditoriaEvento evento = new AuditoriaEvento();
-            evento.setModulo("Usuarios");
-            evento.setEntidad("Usuario");
-            evento.setAccion("Registro");
-
-            String horaEnVivo = LocalDateTime.now().format(formateadorTiempoReal);
-            evento.setDetalle("Se registró un nuevo usuario: " + usuario.getNombre() + " a las " + horaEnVivo);
-
-            boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+            boolean auditoriaRegistrada = auditoriaService.registrar("Usuarios", "Usuario", "Registro", "Se registró un nuevo usuario: " + usuario.getNombre());
             if (!auditoriaRegistrada) {
                 System.out.println("El usuario se registró, pero no se pudo guardar el evento de auditoria.");
             }
@@ -130,42 +117,30 @@ public class UsuarioService {
         boolean actualizado = usuarioRepository.actualizarUsuario(usuario);
 
         if (actualizado) {
-            AuditoriaEvento evento = new AuditoriaEvento();
-            evento.setModulo("Usuarios");
-            evento.setEntidad("Usuario");
-            evento.setAccion("Actualización");
-
-            String horaEnVivo = LocalDateTime.now().format(formateadorTiempoReal);
-            evento.setDetalle("Se actualizó el usuario con RUT: " + usuario.getRut() + " a las " + horaEnVivo);
-
-            auditoriaService.registrarEvento(evento);
+            auditoriaService.registrar("Usuarios", "Usuario", "Actualización", "Se actualizó el usuario con RUT: " + usuario.getRut());
             return "Usuario actualizado exitosamente";
         }
 
         return "Error: No se pudo actualizar el usuario.";
     }
 
-    public Usuario iniciarSesion(String rut, String contraseña) {
+    public Usuario iniciarSesion(String rut, String contraseña) throws Exception {
         if (rut == null || rut.trim().isEmpty() || contraseña == null || contraseña.trim().isEmpty()) {
-            return null;
+            throw new Exception("El rut o contraseña son obligatorios");
         }
 
         String passwordHash = Encriptador.hashPassword(contraseña);
         Usuario usuario = usuarioRepository.iniciarSesion(rut, passwordHash);
 
-        if (usuario != null) {
-            if (rut.equals("12.345.678-9")) {
-                usuario.setRol(Role.ADMIN);
-                System.out.println("¡Bienvenido Administrador Maestro!");
-            } else if (rut.equals("23.456.789-0")) {
-                usuario.setRol(Role.VENDEDOR);
-                System.out.println("¡Bienvenido Vendedor Maestro!");
-            } else {
-                if (usuario.getRol() == null) {
-                    usuario.setRol(Role.VENDEDOR);
-                }
-            }
+        if(usuario == null){
+            throw new Exception("El rut o contraseña son incorrectos");
         }
+
+        if(!usuario.getEstado()){
+            throw new Exception("El usuario se encuentra inactivo, no puede iniciar sesión");
+        }
+
+
 
         return usuario;
     }
@@ -205,19 +180,20 @@ public class UsuarioService {
 
         Usuario usuarioEliminado = usuarioRepository.eliminarUsuario(rut);
         if (usuarioEliminado != null) {
-            AuditoriaEvento evento = new AuditoriaEvento();
-            evento.setModulo("Usuarios");
-            evento.setEntidad("Usuario");
-            evento.setAccion("Eliminación");
-            evento.setDetalle("Se eliminó un nuevo usuario: " + usuarioEliminado.getNombre());
-
-            boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+            boolean auditoriaRegistrada = auditoriaService.registrar("Usuarios", "Usuario", "Eliminación", "Se eliminó un nuevo usuario: " + usuarioEliminado.getNombre());
             if (!auditoriaRegistrada) {
                 System.out.println("El usuario se eliminó, pero no se pudo guardar el evento de auditoria.");
             }
-            System.out.println("Evento registrado " + evento.getAccion() + " para el usuario.");
+            System.out.println("Evento registrado Eliminación para el usuario.");
         }
         return usuarioEliminado;
+    }
+
+    public boolean desactivarUsuario(int id) throws Exception{
+        if(id == 0){
+            throw new Exception("El ID del usuario es obligatorio");
+        }
+        return usuarioRepository.desactivarUsuario(id);
     }
 
     // Métodos setters añadidos para inyección de Mocks en las pruebas de software

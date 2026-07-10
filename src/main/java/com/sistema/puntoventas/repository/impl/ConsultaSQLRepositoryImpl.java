@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.ResultadoConsulta;
 import com.sistema.puntoventas.repository.IConsultaSQLRepository;
 
@@ -10,7 +11,7 @@ import java.util.Properties;
 
 public class ConsultaSQLRepositoryImpl implements IConsultaSQLRepository {
 
-    private static final String URL_BD = "jdbc:sqlite:DBventasInventario.db";
+    private static final String URL_BD = DatabaseConfig.getUrl();
 
     @Override
     public ResultadoConsulta ejecutarSelect(String sql) {

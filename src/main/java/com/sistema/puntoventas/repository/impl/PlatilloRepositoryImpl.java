@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.moduloProducto.Categoria;
 import com.sistema.puntoventas.modelo.moduloProducto.DetallePlatillo;
 import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
@@ -14,7 +15,7 @@ import java.util.List;
 
 public class PlatilloRepositoryImpl implements IPlatilloRepository {
 
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     @Override
     public boolean registrarPlatillo(Platillo platillo) {
@@ -81,7 +82,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         List<Platillo> listaPlatillos = new ArrayList<>();
         String sql = "SELECT p.*, c.id as catId, c.nombreCategoria FROM platillo p " +
                      "LEFT JOIN categoria c ON p.idCategoria = c.id " +
-                     "WHERE p.estado = 1 ORDER BY p.id ASC";
+                     "ORDER BY p.id ASC, estado DESC";
         try(Connection conn = DriverManager.getConnection(url);
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)) {

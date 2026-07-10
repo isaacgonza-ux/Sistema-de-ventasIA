@@ -7,6 +7,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -79,6 +80,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
     @FXML
     private TableColumn<PrediccionStockDTO, Integer> colSugerenciaCompra;
 
+    @FXML
+    private Button btnEjecutarPrediccion;
+
     private EstadisticaService estadisticaService;
     private Timeline actualizacionAutomatica;
     private static final int INTERVALO_ACTUALIZACION = 30; // segundos
@@ -94,7 +98,6 @@ public class PanelPrincipalEstadisticasController implements Initializable {
 
         // Cargar datos iniciales
         cargarReporteFinanciero();
-        cargarPrediccionStock();
         cargarRankingProductos();
         cargarVentasUsuarios();
         cargarHistorialActividad();
@@ -107,7 +110,6 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         // Crear Timeline que se ejecuta cada 30 segundos
         actualizacionAutomatica = new Timeline(new KeyFrame(Duration.seconds(INTERVALO_ACTUALIZACION), event -> {
             cargarReporteFinanciero();
-            cargarPrediccionStock();
             cargarRankingProductos();
             cargarVentasUsuarios();
             cargarHistorialActividad();
@@ -183,34 +185,30 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         }
     }
 
-    private void cargarPrediccionStock() {
-        // Ejecutar la predicción en background para no bloquear el hilo de la UI
+    @FXML
+    private void handleEjecutarPrediccion() {
+        btnEjecutarPrediccion.setDisable(true);
         Task<List<PrediccionStockDTO>> task = new Task<>() {
             @Override
-            protected List<PrediccionStockDTO> call() throws Exception {
+            protected List<PrediccionStockDTO> call() {
                 return estadisticaService.ejecutarPrediccionStock();
             }
         };
-
         task.setOnSucceeded(evt -> {
             List<PrediccionStockDTO> predicciones = task.getValue();
             Platform.runLater(() -> {
-                if (predicciones != null && !predicciones.isEmpty()) {
+                if (predicciones != null && !predicciones.isEmpty())
                     tablePrediccionStock.getItems().setAll(predicciones);
-                } else {
+                else
                     tablePrediccionStock.getItems().clear();
-                }
+                btnEjecutarPrediccion.setDisable(false);
             });
         });
-
         task.setOnFailed(evt -> {
-            Throwable ex = task.getException();
-            System.err.println("Error al cargar predicción de stock: " + (ex != null ? ex.getMessage() : "unknown"));
+            System.err.println("Error en predicción: " + task.getException().getMessage());
+            Platform.runLater(() -> btnEjecutarPrediccion.setDisable(false));
         });
-
-        Thread th = new Thread(task, "Prediccion-Worker");
-        th.setDaemon(true);
-        th.start();
+        new Thread(task, "Prediccion-Worker").start();
     }
 
     private void cargarVentasUsuarios() {

@@ -3,6 +3,7 @@ package com.sistema.puntoventas.controller;
 import com.sistema.puntoventas.modelo.Role;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.service.UsuarioService;
+import com.sistema.puntoventas.util.MensajesAlerta;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,6 +33,7 @@ public class PanelPrincipalUsuariosController implements Initializable {
     @FXML private Button btnAgregarUsuario;
     @FXML private Button btnEditarUsuario;
     @FXML private Button btnEliminarUsuario;
+    @FXML private Button btnDesactivarUsuario;
 
     @FXML private Label lblUsuariosActivos;
     @FXML private Label lblUsuariosAdmin;
@@ -110,6 +112,7 @@ public class PanelPrincipalUsuariosController implements Initializable {
 
         // 4. Asignar acciones a los botones
         btnEliminarUsuario.setOnAction(this::eliminarUsuarioSeleccionado);
+        btnDesactivarUsuario.setOnAction(this::desactivarUsuarioSeleccionado);
         btnAgregarUsuario.setOnAction(event -> abrirVentanaUsuario(null));
         btnEditarUsuario.setOnAction(event -> {
             Usuario usuarioSeleccionado = tableUsuarios.getSelectionModel().getSelectedItem();
@@ -135,6 +138,9 @@ public class PanelPrincipalUsuariosController implements Initializable {
 
             btnEliminarUsuario.setVisible(false);
             btnEliminarUsuario.setManaged(false);
+
+            btnDesactivarUsuario.setVisible(false);
+            btnDesactivarUsuario.setManaged(false);
 
             // Oculta la tarjeta informativa de cantidad de Administradores
             if (CardUsuariosAdmin != null) {
@@ -222,6 +228,30 @@ public class PanelPrincipalUsuariosController implements Initializable {
                 }
             }
         });
+    }
+
+    private void desactivarUsuarioSeleccionado(ActionEvent event) {
+        Usuario usuario = tableUsuarios.getSelectionModel().getSelectedItem();
+        if (usuario == null) {
+            MensajesAlerta.mostrarMensaje("Atención", "Selecciona un usuario de la tabla para desactivar.", Alert.AlertType.WARNING);
+            return;
+        }
+
+        boolean confirmado = MensajesAlerta.mostrarConfirmacion("Confirmar Desactivación", "¿Estás seguro de que deseas desactivar a " + usuario.getNombre() + "?", Alert.AlertType.CONFIRMATION);
+
+        if (confirmado) {
+            try {
+                boolean ok = usuarioService.desactivarUsuario(usuario.getId());
+                if (ok) {
+                    MensajesAlerta.mostrarMensaje("Éxito", "Usuario desactivado correctamente.", Alert.AlertType.INFORMATION);
+                    cargarUsuarios();
+                } else {
+                    MensajesAlerta.mostrarMensaje("Error", "No se pudo desactivar el usuario.", Alert.AlertType.ERROR);
+                }
+            } catch (Exception e) {
+                MensajesAlerta.mostrarMensaje("Error", "Error al desactivar: " + e.getMessage(), Alert.AlertType.ERROR);
+            }
+        }
     }
 
     private void mostrarAlerta(String titulo, String encabezado, String contenido, Alert.AlertType tipo) {

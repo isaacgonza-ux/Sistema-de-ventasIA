@@ -194,7 +194,7 @@ public class VentaService {
         return total;
     }
 
-    public ventaAplicacion procesarNuevaVentaApp(String totalStr, String fecha, String pago, String desc, List<Producto> productos, List<Platillo> platillos) throws Exception {
+    public ventaAplicacion procesarNuevaVentaApp(String totalStr, int cantidad, String fecha, String pago, String desc, List<Producto> productos, List<Platillo> platillos) throws Exception {
         double total;
         try {
             total = Double.parseDouble(totalStr);
@@ -205,6 +205,7 @@ public class VentaService {
         venta v = new venta();
         v.setTotalVenta(total);
         v.setFechaHora(fecha);
+        v.setCantidad(cantidad);
         v.setTipoPago(pago);
         v.setDescripcion(desc);
         v.setIdUsuario(LoginController.usuarioLogueado.getId());

@@ -1,0 +1,43 @@
+# Excluir control de versiones
+.git
+.gitignore
+
+# Excluir archivos de configuración de IDEs (NetBeans, IntelliJ, Eclipse)
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.nbworkspace/
+.nb-gradle/
+nbactions.xml
+
+# Excluir temporales y binarios de compilación de Java (Maven)
+target/
+*.jar
+*.war
+
+# Excluir basura y temporales de Python (Módulo de IA)
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.venv/
+venv/
+env/
+
+# Excluir archivos de intercambio de la IA (Para que no se suban consultas viejas)
+src/main/java/com/sistema/puntoventas/util/ia_sql/input.json
+src/main/java/com/sistema/puntoventas/util/ia_sql/respuesta.json
+
+# Excluir la base de datos SQLite local
+# (Queremos que la base de datos en la VM sea independiente)
+db/
+*.db
+*.sqlite
+
+# Excluir archivos del propio Docker e historiales
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.log

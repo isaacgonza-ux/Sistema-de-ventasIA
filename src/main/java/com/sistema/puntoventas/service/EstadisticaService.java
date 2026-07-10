@@ -1,16 +1,15 @@
 package com.sistema.puntoventas.service;
 
-import com.sistema.puntoventas.modelo.BalanceFinancieroDTO;
-import com.sistema.puntoventas.modelo.PrediccionStockDTO;
-import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
+import com.sistema.puntoventas.modelo.*;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.impl.AuditoriaRepositoryImpl;
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
+import com.sistema.puntoventas.util.IAManager;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -168,9 +167,8 @@ public class EstadisticaService {
         System.out.println("Ejecutando la IA Predictiva");
 
         try{
-            ProcessBuilder processBuilder = new ProcessBuilder("python", "src/main/java/com/sistema/puntoventas/modelo_predictivo.py");
-
-
+            ProcessBuilder processBuilder = new ProcessBuilder(obtenerPythonPath(), IAManager.getIaDir() + "/modelo_predictivo.py");
+            processBuilder.directory(new File(IAManager.getIaDir()));
             processBuilder.redirectErrorStream(true);
 
             Process procesoPython = processBuilder.start(); //Iniciamos python
@@ -207,7 +205,8 @@ public class EstadisticaService {
 
 
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder("python", "src/main/java/com/sistema/puntoventas/prediccion_stock.py");
+            ProcessBuilder processBuilder = new ProcessBuilder(obtenerPythonPath(), IAManager.getIaDir() + "/prediccion_stock.py");
+            processBuilder.directory(new File(IAManager.getIaDir()));
             processBuilder.redirectErrorStream(true);
             Process procesoPython = processBuilder.start();
 
@@ -304,10 +303,42 @@ public class EstadisticaService {
 
             System.out.println("DEBUG PREDICCION: " + predicciones.size() + " predicciones generadas con consulta batch.");
 
+            try {
+                List<EvaluarPrediccionDTO> historial = estadisticasRepository.guardarPrediccion();
+                double precision = calcularPrecisionIA(historial);
+                System.out.println("Precisión del modelo predictivo: " + precision + "%");
+            } catch (Exception e) {
+                System.err.println("Error al evaluar precisión: " + e.getMessage());
+            }
+
         } catch (Exception e) {
             System.err.println("Error en IA: " + e.getMessage());
         }
 
         return predicciones;
+    }
+
+
+    private String obtenerPythonPath() {
+        String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
+        if (new File(pythonEmbedded).exists()) {
+            return pythonEmbedded;
+        }
+        if (System.getProperty("os.name").toLowerCase().contains("win")) {
+            return "python";
+        }
+        return "python3";
+    }
+
+    public double calcularPrecisionIA(List<EvaluarPrediccionDTO> historialEvaluado) {
+        if(historialEvaluado.isEmpty()) return 0.0;
+
+        double sumaPrecision = 0.0;
+        for(EvaluarPrediccionDTO dto : historialEvaluado){
+            sumaPrecision += dto.getPrecision();
+        }
+
+        System.out.println("Suma de precisión: " + sumaPrecision + ", Número de evaluaciones: " + historialEvaluado.size());
+        return (sumaPrecision / historialEvaluado.size());
     }
 }

@@ -12,16 +12,18 @@ def cargarModelo(api_key):
         return None
 
 def ejecutarModelo(cliente, prompt, reglas_sistema, esquema_db):
-    
-    response = cliente.models.generate_content(
-        model = "gemini-3.5-flash",
-        contents=[esquema_db, prompt],
-        config=types.GenerateContentConfig(
-        system_instruction=reglas_sistema,
-        temperature=0.0 
-    )
-    )
-    return response
+    try:
+        response = cliente.models._generate_content(
+            model="gemini-3.5-flash",
+            contents=[esquema_db, prompt],
+            config=types.GenerateContentConfig(
+                system_instruction=reglas_sistema,
+                temperature=0.0
+            )
+        )
+        return response
+    except Exception as e:
+        raise Exception(f"Gemini API error: {e}")
 
 
 def cargarModeloLocal(model_path):
@@ -43,5 +45,3 @@ def ejecutarModeloLocal(cliente, prompt, reglas_sistema, esquema_texto):
         max_tokens=1024
     )
     return r["choices"][0]["message"]["content"]
-
-

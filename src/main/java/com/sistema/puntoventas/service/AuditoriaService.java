@@ -24,4 +24,18 @@ public class AuditoriaService {
 			return false;
 		}
 	}
+
+	public boolean registrar(String modulo, String entidad, String accion, String detalle) {
+		return registrar(modulo, entidad, accion, detalle, null);
+	}
+
+	public boolean registrar(String modulo, String entidad, String accion, String detalle, Integer idUsuario) {
+		AuditoriaEvento evento = new AuditoriaEvento();
+		evento.setModulo(modulo);
+		evento.setEntidad(entidad);
+		evento.setAccion(accion);
+		evento.setDetalle(detalle);
+		evento.setIdUsuario(idUsuario);
+		return registrarEvento(evento);
+	}
 }

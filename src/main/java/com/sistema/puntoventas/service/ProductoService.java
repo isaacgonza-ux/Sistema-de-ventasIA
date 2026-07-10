@@ -1,6 +1,5 @@
 package com.sistema.puntoventas.service;
 
-import com.sistema.puntoventas.modelo.AuditoriaEvento;
 import com.sistema.puntoventas.modelo.moduloProducto.*;
 import com.sistema.puntoventas.repository.moduloProductos.ICategoriaRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
@@ -104,16 +103,11 @@ public class ProductoService {
             throw new Exception("Error interno: No se pudo guardar el producto en la base de datos.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("PRODUCTOS");
-        evento.setEntidad("Producto");
-        evento.setAccion("NUEVO INGRESO");
-        evento.setDetalle("Se agregó el producto: " + producto.getNombre());
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("PRODUCTOS", "Producto", "NUEVO INGRESO", "Se agregó el producto: " + producto.getNombre());
         if (!auditoriaRegistrada) {
             System.err.println("El producto se registro, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado"+evento.getAccion()+" para el producto: " + producto.getNombre());
+        System.out.println("Evento registrado NUEVO INGRESO para el producto: " + producto.getNombre());
 
     }
 
@@ -164,16 +158,11 @@ public class ProductoService {
         if(!actualizar){
             throw new Exception("Error al actualizar el producto. Verifique que el producto exista y que los datos sean correctos.");
         }
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("PRODUCTOS");
-        evento.setEntidad("Producto");
-        evento.setAccion("ACTUALIZACION");
-        evento.setDetalle("Se actualizo el producto: " + producto.getNombre());
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("PRODUCTOS", "Producto", "ACTUALIZACION", "Se actualizo el producto: " + producto.getNombre());
         if (!auditoriaRegistrada) {
             throw new Exception("El producto se actualizo, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado"+evento.getAccion()+" para el producto: " + producto.getNombre());
+        System.out.println("Evento registrado ACTUALIZACION para el producto: " + producto.getNombre());
 
         return actualizar;
     }
@@ -207,16 +196,11 @@ public class ProductoService {
                 throw new Exception("Error al intentar eliminar el producto permanentemente.");
             }
 
-            AuditoriaEvento evento = new AuditoriaEvento();
-            evento.setModulo("PRODUCTOS");
-            evento.setEntidad("Producto");
-            evento.setAccion("ELIMINACION");
-            evento.setDetalle("Se eliminó el producto: " + producto.getNombre());
-            boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+            boolean auditoriaRegistrada = auditoriaService.registrar("PRODUCTOS", "Producto", "ELIMINACION", "Se eliminó el producto: " + producto.getNombre());
             if (!auditoriaRegistrada) {
                 throw new Exception("El producto se elimino, pero no se pudo guardar el evento de auditoria.");
             }
-            System.out.println("Evento registrado"+evento.getAccion()+" para el producto: " + producto.getNombre());
+            System.out.println("Evento registrado ELIMINACION para el producto: " + producto.getNombre());
 
             System.out.println("El producto no tenía asociaciones y fue ELIMINADO de la base de datos.");
             return "ELIMINADO";
@@ -300,17 +284,11 @@ public class ProductoService {
             throw new Exception("No se pudo registrar la categoría.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("CATEGORIAS");
-        evento.setEntidad("Categoria");
-        evento.setAccion("NUEVO INGRESO");
-        evento.setDetalle("Se ingreso la categoria: " + categoria.getNombreCategoria());
-
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("CATEGORIAS", "Categoria", "NUEVO INGRESO", "Se ingreso la categoria: " + categoria.getNombreCategoria());
         if (!auditoriaRegistrada) {
             throw new Exception("La categoria se registro, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado " + evento.getAccion() + " para la categoria: " + categoria.getNombreCategoria());
+        System.out.println("Evento registrado NUEVO INGRESO para la categoria: " + categoria.getNombreCategoria());
     }
 
 
@@ -337,16 +315,11 @@ public class ProductoService {
             throw new Exception("No se pudo actualizar la categoria.");
         }
 
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("CATEGORIAS");
-        evento.setEntidad("Categoria");
-        evento.setAccion("ACTUALIZACION");
-        evento.setDetalle("Se actualizo la categoria: " + categoria.getNombreCategoria());
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("CATEGORIAS", "Categoria", "ACTUALIZACION", "Se actualizo la categoria: " + categoria.getNombreCategoria());
         if (!auditoriaRegistrada) {
             throw new Exception("La categoria se actualizo, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado " + evento.getAccion() + " para la categoria: " + categoria.getNombreCategoria());
+        System.out.println("Evento registrado ACTUALIZACION para la categoria: " + categoria.getNombreCategoria());
 
         return true;
     }
@@ -381,16 +354,11 @@ public class ProductoService {
         if (!eliminada) {
             throw new Exception("No se pudo eliminar la categoría porque está asociada a un producto o platillo, no existe o hubo un error.");
         }
-        AuditoriaEvento evento = new AuditoriaEvento();
-        evento.setModulo("CATEGORIAS");
-        evento.setEntidad("Categoria");
-        evento.setAccion("ELIMINACION");
-        evento.setDetalle("Se elimino la categoria: " + idCategoria);
-        boolean auditoriaRegistrada = auditoriaService.registrarEvento(evento);
+        boolean auditoriaRegistrada = auditoriaService.registrar("CATEGORIAS", "Categoria", "ELIMINACION", "Se elimino la categoria: " + idCategoria);
         if (!auditoriaRegistrada) {
             throw new Exception("La categoria se elimino, pero no se pudo guardar el evento de auditoria.");
         }
-        System.out.println("Evento registrado " + evento.getAccion() + " para la categoria: " + idCategoria);
+        System.out.println("Evento registrado ELIMINACION para la categoria: " + idCategoria);
 
 
 

@@ -1,9 +1,10 @@
 package com.sistema.puntoventas.repository.impl;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
+import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
-
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -21,7 +22,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.UnidadMedida;
 import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 
 public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
-    private static final String url = "jdbc:sqlite:DBventasInventario.db";
+    private static final String url = DatabaseConfig.getUrl();
 
     public double obtenerIngresosTotales(String periodo) {
         if (periodo == null || periodo.trim().isEmpty()) {
@@ -369,6 +370,66 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
         }
 
         return resultado;
+    }
+
+    @Override
+    public List<EvaluarPrediccionDTO> guardarPrediccion() {
+        List<EvaluarPrediccionDTO> lista = new ArrayList<>();
+
+        String sql = "SELECT h.id, h.productoId, p.nombre AS producto, " +
+                     "h.fechaPrediccion, h.fechaObjetivo, h.cantidadPredicha, " +
+                     "COALESCE(COUNT(dv.idDetalle), 0) AS cantidadReal, " +
+                     "CASE WHEN h.cantidadPredicha > 0 " +
+                     "THEN ROUND(ABS(1.0 - ABS(COALESCE(COUNT(dv.idDetalle), 0) - h.cantidadPredicha) / h.cantidadPredicha) * 100, 2) " +
+                     "ELSE 0 END AS precision " +
+                     "FROM historial_predicciones h " +
+                     "JOIN producto p ON h.productoId = p.id " +
+                     "LEFT JOIN venta v ON v.fechaHora >= h.fechaPrediccion || ' 00:00:00' " +
+                     "AND v.fechaHora <= h.fechaObjetivo || ' 23:59:59' " +
+                     "AND v.estado = 1 " +
+                     "LEFT JOIN detalle_venta dv ON dv.idVenta = v.idVenta AND dv.idProducto = h.productoId " +
+                     "WHERE h.fechaObjetivo <= DATE('now', 'localtime') " +
+                     "GROUP BY h.id, h.productoId, p.nombre, h.fechaPrediccion, h.fechaObjetivo, h.cantidadPredicha " +
+                     "ORDER BY h.fechaObjetivo DESC";
+
+        String updateSql = "UPDATE historial_predicciones SET cantidadReal = ?, precision = ? WHERE id = ?";
+
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                int idProducto = rs.getInt("productoId");
+                String fechaPrediccion = rs.getString("fechaPrediccion");
+                String fechaObjetivo = rs.getString("fechaObjetivo");
+                int cantidadPredicha = rs.getInt("cantidadPredicha");
+                int cantidadReal = rs.getInt("cantidadReal");
+                int precision = rs.getInt("precision");
+
+                EvaluarPrediccionDTO dto = EvaluarPrediccionDTO.builder()
+                        .id(id)
+                        .idProducto(idProducto)
+                        .fechaPrediccion(fechaPrediccion)
+                        .fechaObjetivo(fechaObjetivo)
+                        .cantidadPredicha(cantidadPredicha)
+                        .cantidadReal(cantidadReal)
+                        .precision(precision)
+                        .build();
+                lista.add(dto);
+
+                try (PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
+                    updateStmt.setInt(1, cantidadReal);
+                    updateStmt.setDouble(2, Math.abs(cantidadPredicha - cantidadReal));
+                    updateStmt.setInt(3, id);
+                    updateStmt.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al evaluar predicciones: " + e.getMessage());
+        }
+
+        return lista;
     }
 
     /**

@@ -7,6 +7,7 @@ import com.sistema.puntoventas.repository.impl.LLMRepositoryImpl;
 import com.sistema.puntoventas.modelo.ResultadoConsulta;
 import com.sistema.puntoventas.service.IASqlService;
 import com.sistema.puntoventas.util.EncriptadorApiKey;
+import com.sistema.puntoventas.util.ExportadorCSV;
 import com.sistema.puntoventas.util.MensajesAlerta;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -18,11 +19,10 @@ import javafx.scene.control.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.stage.Stage;
 
 import java.net.URL;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class VistaIASqlController implements Initializable {
 
@@ -39,6 +39,9 @@ public class VistaIASqlController implements Initializable {
     private Button btnConfigKey;
 
     @FXML
+    private Button btnReporte;
+
+    @FXML
     private Label lblEstadoApi;
 
     @FXML
@@ -46,6 +49,10 @@ public class VistaIASqlController implements Initializable {
 
     @FXML
     private TableView<ObservableList<String>> tableResultados;
+
+    @FXML
+    private List<Map<String, String>> DatosConsultados = new ArrayList();
+
 
     private IASqlService iaSqlService;
     private ILLMRepository llmRepository;
@@ -69,6 +76,8 @@ public class VistaIASqlController implements Initializable {
         txtPrompt.setOnAction(e -> ejecutarConsulta());
         btnEjecutar.setOnAction(e -> ejecutarConsulta());
         btnConfigKey.setOnAction(e -> configurarApiKey());
+        btnReporte.setOnAction(e -> exportarReporte());
+        btnReporte.setDisable(true);
     }
 
         private void actualizarEstadoModo() {
@@ -194,14 +203,33 @@ public class VistaIASqlController implements Initializable {
 
         task.setOnSucceeded(evt -> {
             ResultadoConsulta resultado = task.getValue();
+            this.DatosConsultados.clear();
             if (resultado == null || resultado.getColumnas().isEmpty()) {
                 tableResultados.getColumns().clear();
                 tableResultados.getItems().clear();
                 tableResultados.setPlaceholder(new Label("No se encontraron resultados para tu consulta."));
+                btnReporte.setDisable(true);
             } else {
                 generarColumnasDinamicas(resultado.getColumnas());
                 cargarFilas(resultado.getColumnas().size(), resultado.getFilas());
                 autoAjustarColumnas(tableResultados);
+
+                List<String> columnas = resultado.getColumnas();
+                List<List<String>> filas = resultado.getFilas();
+
+                if (filas != null) {
+                    for (List<String> fila : filas) {
+                        Map<String, String> mapaFila = new java.util.LinkedHashMap<>();
+                        for (int i = 0; i < columnas.size(); i++) {
+                            // Si por seguridad una fila es más corta que las columnas, evitamos un desbordamiento
+                            String valor = (i < fila.size()) ? fila.get(i) : "";
+                            mapaFila.put(columnas.get(i), valor);
+                        }
+                        this.DatosConsultados.add(mapaFila);
+                    }
+                }
+
+                btnReporte.setDisable(false);
             }
             String sqlGen = resultado.getSqlGenerado();
             if (sqlGen != null && !sqlGen.isBlank()) {
@@ -298,5 +326,21 @@ public class VistaIASqlController implements Initializable {
         }
 
         return Math.min(ancho, 400);
+    }
+
+
+    private void exportarReporte(){
+        if(DatosConsultados == null || DatosConsultados.isEmpty()) return;
+
+        Stage stageActual = (Stage) btnReporte.getScene().getWindow();
+
+         boolean exito = ExportadorCSV.exportarResultadosIA(DatosConsultados, stageActual);
+
+         if(exito){
+             MensajesAlerta.mostrarMensaje("Reporte exportado exitosamente", "El archivo CSV se ha generado correctamente.", Alert.AlertType.INFORMATION);
+         }else{
+             MensajesAlerta.mostrarMensaje("Error al exportar reporte", "Ocurrió un error al generar el archivo CSV.", Alert.AlertType.ERROR);
+         }
+
     }
 }

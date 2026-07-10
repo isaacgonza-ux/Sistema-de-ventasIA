@@ -55,7 +55,8 @@
                       </children>
                    </HBox>
                     <Label fx:id="lblEstadoApi" styleClass="status" text="⚙️ API Key no configurada" />
-                    <Label fx:id="lblSqlGenerado" styleClass="status" text="" visible="false" managed="false" wrapText="true" />
+                    <Label fx:id="lblSqlGenerado" managed="false" styleClass="status" text="" visible="false" wrapText="true" />
+                  <Button fx:id="btnReporte" mnemonicParsing="false" style="-fx-background-color: green;" styleClass="btn-primary" text="Generar Reporte " />
 
                    <VBox spacing="10.0" styleClass="card" stylesheets="@css/panel-productos.css" VBox.vgrow="ALWAYS">
                      <padding>

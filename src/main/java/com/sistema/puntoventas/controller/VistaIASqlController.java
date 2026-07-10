@@ -65,7 +65,7 @@ public class VistaIASqlController implements Initializable {
         this.iaSqlService = new IASqlService(llmRepository, consultaRepository);
 
         cmbModo.getItems().addAll("Gemini", "Local (Qwen2.5-3B)");
-        cmbModo.setValue("Local (Qwen2.5-3B)");
+        cmbModo.setValue("Gemini");
         cmbModo.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> actualizarEstadoModo());
 
         actualizarEstadoModo();

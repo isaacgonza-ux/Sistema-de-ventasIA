@@ -1,6 +1,7 @@
 package com.sistema.puntoventas;
 
 import com.sistema.puntoventas.conexion.DbManager;
+import com.sistema.puntoventas.conexion.RespaldoDb;
 import com.sistema.puntoventas.controller.LoginController;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.service.SesionService;
@@ -27,6 +28,8 @@ public class HelloApplication extends Application {
         dbManager.crearTodasLasTablas();
         dbManager.crearUsuarioAdmin();
         dbManager.crearUsuarioVendedor();
+
+        RespaldoDb.respaldoSegundoPlano();
 
         SesionService sesionService = new SesionService();
         Usuario usuario = sesionService.verificarSesionPersistente();

@@ -69,20 +69,65 @@ public class RespaldoDb {
         }
     }
 
-    public static CompletableFuture<Boolean> respaldoSegundoPlano() {
-        return CompletableFuture.supplyAsync(() -> {
-            System.out.println("Iniciando respaldo de la base de datos en segundo plano...");
-            File carpetaDestino = getDirectorioRespaldos();
-            File respaldo = realizarRespaldo(carpetaDestino);
 
-            if (respaldo != null) {
-                limpiarRespaldosAntiguos(carpetaDestino, MAX_RESPALDOS);
-                System.out.println("Respaldo de la base de datos completado exitosamente.");
-                return true;
-            } else {
-                System.err.println("Fallo el respaldo de la base de datos.");
+
+
+    public static CompletableFuture<Boolean> restaurarRespaldo(String nombreArchivoRespaldo){
+        return CompletableFuture.supplyAsync(() ->{
+            System.out.println("Iniciando restauración de la base de datos en segundo plano...");
+
+            File carpetaDestino = getDirectorioRespaldos();
+            File archivoRespaldo = new File(carpetaDestino, nombreArchivoRespaldo);
+            File bdActiva = DatabaseConfig.getDbFile();
+
+            if(!archivoRespaldo.exists()){
+                System.out.println("No existe base de datos de respaldo en la ruta" + archivoRespaldo.getAbsolutePath());
+                return false;
+            }
+
+            if(!archivoRespaldo.getName().startsWith("respaldo_db") || !archivoRespaldo.getName().endsWith(".db")){
+                System.out.println("Error: Archivo de respaldo no válido" + archivoRespaldo.getName());
+                return false;
+            }
+
+            // Creamos la abstracción para nuestro archivo de seguridad temporal (.bak)
+            File bdTemporalBak = new File(bdActiva.getParent(), bdActiva.getName() + ".bak");
+
+            try {
+                // Renombrar la base de datos actual en lugar de borrarla de inmediato.
+                // Esto nos protege si el archivo de respaldo seleccionado está corrupto por dentro.
+                if (bdActiva.exists()) {
+                    java.nio.file.Files.move(bdActiva.toPath(), bdTemporalBak.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    System.out.println("[Restaurador] Base de datos activa resguardada en archivo temporal.");
+                }
+
+                try {
+
+                    java.nio.file.Files.copy(archivoRespaldo.toPath(), bdActiva.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+                    // Si la copia  se realiza con éxito, eliminamos el paracaídas de forma segura
+                    if (bdTemporalBak.exists()) {
+                        bdTemporalBak.delete();
+                    }
+
+                    System.out.println("Restauración física completada con éxito desde: " + archivoRespaldo.getName());
+                    return true;
+
+                } catch (Exception e) {
+                    System.err.println("Error durante la copia del respaldo. Activando plan de evacuación...");
+                    // Si algo falló al copiar el respaldo, restauramos la versión original activa
+                    if (bdTemporalBak.exists()) {
+                        java.nio.file.Files.move(bdTemporalBak.toPath(), bdActiva.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        System.out.println("[Restaurador] Sistema revertido a su estado original para evitar pérdida total.");
+                    }
+                    throw e; // Relanzar para procesar en el bloque catch externo
+                }
+
+            } catch (Exception e) {
+                System.err.println(" Falló crítico en la restauración: " + e.getMessage());
                 return false;
             }
         });
+
     }
 }

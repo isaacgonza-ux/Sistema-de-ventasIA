@@ -73,10 +73,10 @@ public class GeneradorDataSet {
             List<Integer> categorias = insertarCategorias(conn);
             List<Integer> usuarios = insertarUsuarios(conn);
             List<ProductoSeed> productos = insertarProductos(conn, categorias);
-            List<Integer> platillos = insertarPlatillos(conn, categorias);
+            List<ProductoSeed> platillos = insertarPlatillos(conn, categorias);
             insertarDetallePlatillo(conn, platillos, productos);
 
-            generarActividad30Dias(conn, usuarios, productos, platillos);
+            generarActividad6Meses(conn, usuarios, productos, platillos);
 
             conn.commit();
             System.out.println("Dataset generado correctamente");
@@ -166,10 +166,16 @@ public class GeneradorDataSet {
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         List<String> nombres = Arrays.asList(
+                // SOLO_INVENTARIO — Ingredientes para platillos (0-21)
                 "Harina Panadera", "Azucar Blanca", "Aceite Vegetal", "Leche Entera", "Cafe Molido",
-                "Bebida Cola", "Agua Mineral", "Jugo Naranja", "Pan Hamburguesa", "Pan HotDog",
-                "Pollo Desmenuzado", "Carne Molida", "Queso Mozzarella", "Lechuga Fresca", "Tomate",
-                "Salsa Tomate", "Papas Fritas Bolsa"
+                "Mantequilla", "Cacao en Polvo", "Crema de Leche", "Huevos", "Queso Rallado",
+                "Cebolla", "Ajo", "Salsa de Tomate", "Vinagre", "Pan Rallado",
+                "Sal", "Pimienta", "Miel", "Chocolate en Polvo", "Vainilla",
+                "Levadura", "Oregano",
+                // DIRECTO — Productos para reventa (22-33)
+                "Coca Cola 350ml", "Sprite 350ml", "Agua Mineral 500ml", "Jugo Natural Naranja",
+                "Chocolate Barra", "Galletas Surtidas", "Pan de Molde", "Papas Fritas Bolsa",
+                "Barrita Cereal", "Helado Vainilla", "Sandwich Empaquetado", "Ensalada Lista"
         );
 
         for (int i = 0; i < nombres.size(); i++) {
@@ -177,11 +183,12 @@ public class GeneradorDataSet {
             double precioVenta;
             double cantidadDefault;
             
-            if (i < 5) {
-                // Primeros 5: SOLO_INVENTARIO
+            if (i < 22) {
+                // Primeros 22: SOLO_INVENTARIO
                 tipo = TipoProducto.SOLO_INVENTARIO;
                 precioVenta = 1; // Sin precio de venta
-                cantidadDefault = 1000; // Gramos por default
+                // Huevos (8) y Cebolla (10) son UNIDAD, el resto GRAMOS/MILILITROS con 1000 por default
+                cantidadDefault = (i == 8 || i == 10) ? 1 : 1000;
             } else {
                 // Resto: DIRECTO
                 tipo = TipoProducto.DIRECTO;
@@ -190,7 +197,16 @@ public class GeneradorDataSet {
                 cantidadDefault = 1; // Cantidad default = 1
             }
 
-            UnidadMedida unidad = (i % 3 == 0) ? UnidadMedida.UNIDAD : (i % 3 == 1 ? UnidadMedida.GRAMOS : UnidadMedida.MILILITROS);
+            UnidadMedida unidad;
+            if (i >= 22) {
+                unidad = UnidadMedida.UNIDAD; // Todos los DIRECTO son UNIDAD
+            } else if (i == 8 || i == 10) {
+                unidad = UnidadMedida.UNIDAD; // Huevos, Cebolla
+            } else if (i == 2 || i == 3 || i == 7 || i == 12 || i == 13 || i == 17 || i == 19) {
+                unidad = UnidadMedida.MILILITROS; // Aceite, Leche, Crema, Salsa, Vinagre, Miel, Vainilla
+            } else {
+                unidad = UnidadMedida.GRAMOS; // Resto
+            }
             int stock = 60 + random.nextInt(180);
             int stockMin = 15 + random.nextInt(30);
             double compra = 700 + random.nextInt(5500);
@@ -220,8 +236,8 @@ public class GeneradorDataSet {
         return list;
     }
 
-    private List<Integer> insertarPlatillos(Connection conn, List<Integer> categorias) throws SQLException {
-        List<Integer> ids = new ArrayList<>();
+    private List<ProductoSeed> insertarPlatillos(Connection conn, List<Integer> categorias) throws SQLException {
+        List<ProductoSeed> list = new ArrayList<>();
 
         boolean tieneFabricables = existeColumna(conn, "platillo", "fabricables");
         boolean tieneStockActual = existeColumna(conn, "platillo", "stockActual");
@@ -236,8 +252,10 @@ public class GeneradorDataSet {
         }
 
         String[] nombres = {
-                "Empanada de pollo", "Hamburguesa clasica", "Pizza familiar", "Ensalada cesar",
-                "Cafe latte", "Torta de chocolate"
+                "Empanada de Pollo", "Hamburguesa Clasica", "Pizza Familiar", "Ensalada Cesar",
+                "Cafe Latte", "Torta de Chocolate", "Panqueque de Miel", "Sandwich de Queso",
+                "Pasta con Salsa", "Pollo a la Plancha", "Tostada Francesa", "Brownie de Chocolate",
+                "Smoothie de Frutas", "Omelette de Queso", "Pizza Margarita"
         };
 
         for (int i = 0; i < nombres.length; i++) {
@@ -260,14 +278,15 @@ public class GeneradorDataSet {
                 }
 
                 ps.executeUpdate();
-                ids.add(leerGeneratedKey(ps));
+                int id = leerGeneratedKey(ps);
+                list.add(new ProductoSeed(id, nombres[i], redondear(costo), redondear(precio), TipoProducto.PLATILLO, 0));
             }
         }
 
-        return ids;
+        return list;
     }
 
-    private void insertarDetallePlatillo(Connection conn, List<Integer> platillos, List<ProductoSeed> productos) throws SQLException {
+    private void insertarDetallePlatillo(Connection conn, List<ProductoSeed> platillos, List<ProductoSeed> productos) throws SQLException {
         String sql = "INSERT INTO detalle_platillo(idPlatillo, idProducto, cantidadIngrediente) VALUES (?, ?, ?)";
 
         List<ProductoSeed> ingredientes = new ArrayList<>();
@@ -277,14 +296,22 @@ public class GeneradorDataSet {
             }
         }
 
-        for (Integer idPlatillo : platillos) {
-            int cantidadIngredientes = 3 + random.nextInt(2);
-            for (int i = 0; i < cantidadIngredientes; i++) {
-                ProductoSeed ing = ingredientes.get(random.nextInt(ingredientes.size()));
+        for (ProductoSeed platillo : platillos) {
+            int cantidadIngredientes = 4 + random.nextInt(3); // 4 a 6 ingredientes
+            List<Integer> usados = new ArrayList<>();
+
+            for (int i = 0; i < cantidadIngredientes && i < ingredientes.size(); i++) {
+                int idxIngrediente;
+                do {
+                    idxIngrediente = random.nextInt(ingredientes.size());
+                } while (usados.contains(idxIngrediente));
+                usados.add(idxIngrediente);
+
+                ProductoSeed ing = ingredientes.get(idxIngrediente);
                 double cantidad = 50 + random.nextInt(300);
 
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                    ps.setInt(1, idPlatillo);
+                    ps.setInt(1, platillo.id);
                     ps.setInt(2, ing.id);
                     ps.setDouble(3, cantidad);
                     ps.executeUpdate();
@@ -293,7 +320,7 @@ public class GeneradorDataSet {
         }
     }
 
-    private void generarActividad30Dias(Connection conn, List<Integer> usuarios, List<ProductoSeed> productos, List<Integer> platillos) throws SQLException {
+    private void generarActividad6Meses(Connection conn, List<Integer> usuarios, List<ProductoSeed> productos, List<ProductoSeed> platillos) throws SQLException {
         List<ProductoSeed> vendibles = new ArrayList<>();
         for (ProductoSeed p : productos) {
             if (p.tipo != TipoProducto.SOLO_INVENTARIO) {
@@ -301,59 +328,66 @@ public class GeneradorDataSet {
             }
         }
         boolean detalleTienePlatillo = existeColumna(conn, "detalle_venta", "idPlatillo");
-        LocalDate inicio = LocalDate.now().minusDays(59); // 60 días de historial
+        LocalDate inicio = LocalDate.now().minusDays(179);
         int idUsuario = usuarios.get(0);
 
-        System.out.println("Generando 60 días de ventas constantes para TODOS los productos...");
+        System.out.println("Generando 180 días de ventas (6 meses) para la IA predictiva...");
 
-        // 1. FORZAR VENTAS DIARIAS: Todos los días vendemos entre 3 y 6 unidades de cada producto
-        // Esto le enseña a la IA que la demanda diaria promedio es de ~4.5 unidades.
-        for (int d = 0; d < 60; d++) {
-            LocalDateTime fecha = inicio.plusDays(d).atTime(12 + random.nextInt(8), random.nextInt(60));
-            double totalVenta = 0;
-            List<ProductoSeed> itemsVenta = new ArrayList<>();
+        for (int d = 0; d < 180; d++) {
+            LocalDate fecha = inicio.plusDays(d);
+            int ventasDelDia = 5 + random.nextInt(11);
 
-            for (ProductoSeed p : vendibles) {
-                int cantidadComprada = 3 + random.nextInt(4); // 3 a 6 unidades
-                for (int c = 0; c < cantidadComprada; c++) {
-                    itemsVenta.add(p);
-                    totalVenta += p.precioVenta;
+            for (int v = 0; v < ventasDelDia; v++) {
+                int hora = 8 + random.nextInt(12);
+                int minuto = random.nextInt(60);
+                LocalDateTime fechaHora = fecha.atTime(hora, minuto);
+
+                int cantidadItems = 1 + random.nextInt(5);
+                List<ProductoSeed> itemsVenta = new ArrayList<>();
+                double totalVenta = 0;
+
+                for (int c = 0; c < cantidadItems; c++) {
+                    if (random.nextInt(10) < 7 && !vendibles.isEmpty()) {
+                        ProductoSeed p = vendibles.get(random.nextInt(vendibles.size()));
+                        itemsVenta.add(p);
+                        totalVenta += p.precioVenta;
+                    } else if (!platillos.isEmpty()) {
+                        ProductoSeed pl = platillos.get(random.nextInt(platillos.size()));
+                        itemsVenta.add(pl);
+                        totalVenta += pl.precioVenta;
+                    }
                 }
-            }
 
-            int idVenta = insertarVenta(conn, fecha, idUsuario, totalVenta);
-            insertarDetalleVenta(conn, idVenta, itemsVenta, platillos, detalleTienePlatillo);
-
-            // Registrar salidas
-            for (ProductoSeed p : itemsVenta) {
-                insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fecha, "Venta IA", idUsuario);
+                if (!itemsVenta.isEmpty()) {
+                    int idVenta = insertarVenta(conn, fechaHora, idUsuario, totalVenta);
+                    insertarDetalleVenta(conn, idVenta, itemsVenta, platillos, detalleTienePlatillo);
+                    for (ProductoSeed p : itemsVenta) {
+                        insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fechaHora, "Venta IA", idUsuario);
+                    }
+                }
             }
         }
 
         System.out.println("Ajustando stock final para mostrar todos los niveles de riesgo...");
 
-        // 2. TRUCO FINAL: Sabiendo que la IA predecirá una demanda de ~5 diarias,
-        // manipulamos el stock actual de los productos para forzar los resultados.
         for (int i = 0; i < vendibles.size(); i++) {
             ProductoSeed p = vendibles.get(i);
             int stockMagico;
 
-            // Dividimos los productos en 5 grupos según su posición en la lista
             if (i % 5 == 0) {
-                stockMagico = 0; // CRÍTICO: 0 stock
+                stockMagico = 0;
             } else if (i % 5 == 1) {
-                stockMagico = 10; // ALTO: 10 stock / 5 diarios = 2 días restantes
+                stockMagico = 10;
             } else if (i % 5 == 2) {
-                stockMagico = 25; // MEDIO: 25 stock / 5 diarios = 5 días restantes
+                stockMagico = 25;
             } else if (i % 5 == 3) {
-                stockMagico = 50; // PREVENTIVO: 50 stock / 5 diarios = 10 días restantes
+                stockMagico = 50;
             } else {
-                stockMagico = 150; // BAJO: 150 stock / 5 diarios = 30 días restantes
+                stockMagico = 150;
             }
 
-            // Actualizar directo a la BD para engañar a la IA
             actualizarStockProducto(conn, p.id, stockMagico);
-            LocalDateTime fechaFin = inicio.plusDays(59).atTime(23, 59);
+            LocalDateTime fechaFin = inicio.plusDays(179).atTime(23, 59);
             insertarMovimiento(conn, p.id, TipoMovimiento.ENTRADA, stockMagico, fechaFin, "Ajuste IA", idUsuario);
         }
     }
@@ -373,7 +407,7 @@ public class GeneradorDataSet {
         }
     }
 
-    private void insertarDetalleVenta(Connection conn, int idVenta, List<ProductoSeed> items, List<Integer> platillos, boolean tieneIdPlatillo) throws SQLException {
+    private void insertarDetalleVenta(Connection conn, int idVenta, List<ProductoSeed> items, List<ProductoSeed> platillos, boolean tieneIdPlatillo) throws SQLException {
         String sql = tieneIdPlatillo
                 ? "INSERT INTO detalle_venta(idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)"
                 : "INSERT INTO detalle_venta(idVenta, idProducto) VALUES (?, ?)";
@@ -384,7 +418,7 @@ public class GeneradorDataSet {
                 ps.setInt(2, item.id);
                 if (tieneIdPlatillo) {
                     if (item.tipo == TipoProducto.PLATILLO && !platillos.isEmpty()) {
-                        ps.setInt(3, platillos.get(random.nextInt(platillos.size())));
+                        ps.setInt(3, platillos.get(random.nextInt(platillos.size())).id);
                     } else {
                         ps.setNull(3, java.sql.Types.INTEGER);
                     }

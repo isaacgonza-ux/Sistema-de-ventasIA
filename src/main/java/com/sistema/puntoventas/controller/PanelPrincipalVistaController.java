@@ -31,6 +31,7 @@ public class PanelPrincipalVistaController {
     @FXML private Button btnEstadisticas;
     @FXML private Button btnCategorias;
     @FXML private Button btnIASql;
+    @FXML private Button btnConfiguracion;
 
     // ==============================================================================
     // BOTÓN DE CERRAR SESIÓN
@@ -65,6 +66,9 @@ public class PanelPrincipalVistaController {
         }
         if (btnIASql != null) {
             btnIASql.setOnAction(e -> cargarVistaModulo("vistaIASql.fxml", btnIASql));
+        }
+        if (btnConfiguracion != null) {
+            btnConfiguracion.setOnAction(e -> cargarVistaModulo("PanelConfiguracion.fxml", btnConfiguracion));
         }
 
         // ==============================================================================
@@ -186,7 +190,7 @@ public class PanelPrincipalVistaController {
         List<Button> botones = Arrays.asList(
                 btnDashboard, btnUsuarios, btnProductos, btnVentas,
                 btnInventario, btnPlatillos, btnEstadisticas, btnCategorias,
-                btnIASql, btnCerrarSesion
+                btnIASql, btnConfiguracion, btnCerrarSesion
         );
 
         for (Button btn : botones) {

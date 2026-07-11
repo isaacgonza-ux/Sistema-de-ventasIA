@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane maxHeight="Infinity" maxWidth="Infinity" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sistema.puntoventas.controller.ConfiguracionController">
+   <children>
+      <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-padding: 0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <content>
+            <VBox spacing="20.0" styleClass="panel-root" stylesheets="@css/panel-productos.css">
+               <padding>
+                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+               </padding>
+               <children>
+
+                  <VBox spacing="5.0">
+                     <Label styleClass="title" text="Configuración">
+                        <font>
+                           <Font name="Arial" size="28.0" />
+                        </font>
+                     </Label>
+                     <Label styleClass="subtitle" text="Ajustes del sistema" />
+                  </VBox>
+
+                  <HBox spacing="25.0">
+                     <children>
+
+                        <VBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-pref-width: 350; -fx-pref-height: 250;" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="💾" />
+                              <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Respaldo base de datos" />
+                              <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Crear y gestionar respaldos del sistema." textAlignment="CENTER" wrapText="true" />
+                              <Button fx:id="btnCrearRespaldo" maxWidth="Infinity" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Crear Respaldo">
+                                 <VBox.margin>
+                                    <Insets top="10.0" />
+                                 </VBox.margin>
+                              </Button>
+                           </children>
+                        </VBox>
+
+                        <VBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-pref-width: 350; -fx-pref-height: 250;" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="🔄" />
+                              <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Restaurar base de datos" />
+                              <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Restaurar el sistema desde un respaldo anterior." textAlignment="CENTER" wrapText="true" />
+                              <Button fx:id="btnRestaurarRespaldo" maxWidth="Infinity" disable="true" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Restaurar">
+                                 <VBox.margin>
+                                    <Insets top="10.0" />
+                                 </VBox.margin>
+                              </Button>
+                           </children>
+                        </VBox>
+
+                     </children>
+                  </HBox>
+
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </children>
+</AnchorPane>

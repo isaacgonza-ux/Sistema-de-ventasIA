@@ -79,6 +79,12 @@
 
                         <Region VBox.vgrow="ALWAYS" />
 
+                        <Button fx:id="btnConfiguracion" maxWidth="Infinity" styleClass="menu-button" text="Configuración">
+                            <graphic>
+                                <Label style="-fx-background-color: #5D4037;" styleClass="icon-circle" text="⚙" />
+                            </graphic>
+                        </Button>
+
                         <Button fx:id="btnCerrarSesion" maxWidth="Infinity" styleClass="menu-button" text="Cerrar Sesión">
                             <graphic>
                                 <Label style="-fx-background-color: #922B21;" styleClass="icon-circle" text="↩" />

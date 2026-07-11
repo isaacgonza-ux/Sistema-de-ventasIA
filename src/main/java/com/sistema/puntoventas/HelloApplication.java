@@ -29,7 +29,7 @@ public class HelloApplication extends Application {
         dbManager.crearUsuarioAdmin();
         dbManager.crearUsuarioVendedor();
 
-        RespaldoDb.respaldoSegundoPlano();
+
 
         SesionService sesionService = new SesionService();
         Usuario usuario = sesionService.verificarSesionPersistente();

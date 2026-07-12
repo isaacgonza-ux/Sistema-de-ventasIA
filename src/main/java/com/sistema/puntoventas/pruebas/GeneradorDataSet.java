@@ -362,7 +362,9 @@ public class GeneradorDataSet {
                     int idVenta = insertarVenta(conn, fechaHora, idUsuario, totalVenta);
                     insertarDetalleVenta(conn, idVenta, itemsVenta, platillos, detalleTienePlatillo);
                     for (ProductoSeed p : itemsVenta) {
-                        insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fechaHora, "Venta IA", idUsuario);
+                        if (p.tipo != TipoProducto.PLATILLO) {
+                            insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fechaHora, "Venta IA", idUsuario);
+                        }
                     }
                 }
             }
@@ -415,17 +417,34 @@ public class GeneradorDataSet {
         for (ProductoSeed item : items) {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, idVenta);
-                ps.setInt(2, item.id);
-                if (tieneIdPlatillo) {
-                    if (item.tipo == TipoProducto.PLATILLO && !platillos.isEmpty()) {
-                        ps.setInt(3, platillos.get(random.nextInt(platillos.size())).id);
-                    } else {
+
+                if (tieneIdPlatillo && item.tipo == TipoProducto.PLATILLO) {
+                    int idIngrediente = buscarIngredientePlatillo(conn, item.id);
+                    ps.setInt(2, idIngrediente);
+                    ps.setInt(3, item.id);
+                } else {
+                    ps.setInt(2, item.id);
+                    if (tieneIdPlatillo) {
                         ps.setNull(3, java.sql.Types.INTEGER);
                     }
                 }
+
                 ps.executeUpdate();
             }
         }
+    }
+
+    private int buscarIngredientePlatillo(Connection conn, int idPlatillo) throws SQLException {
+        String sql = "SELECT idProducto FROM detalle_platillo WHERE idPlatillo = ? ORDER BY RANDOM() LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPlatillo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("idProducto");
+                }
+            }
+        }
+        throw new SQLException("No se encontro ingrediente para el platillo ID " + idPlatillo);
     }
 
     private void insertarMovimiento(Connection conn, int idProducto, TipoMovimiento tipo, int cantidad,

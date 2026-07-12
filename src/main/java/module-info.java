@@ -17,7 +17,7 @@ module com.sistema.puntoventas {
 
     // Otros
     requires jdk.jdi;
-    requires static net.datafaker;
+    requires net.datafaker;
     requires static lombok;
 
     // --- CONFIGURACIÓN DE ACCESOS Y PERMISOS ---

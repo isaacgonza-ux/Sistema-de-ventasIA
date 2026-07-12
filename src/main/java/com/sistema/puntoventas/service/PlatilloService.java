@@ -152,11 +152,11 @@ public class PlatilloService {
                                  ? ingrediente.getStockActual() 
                                  : ingrediente.getCantidad();
 
-        if(totalRequerido > stockDisponible){
+       /* if(totalRequerido > stockDisponible){
             throw new Exception("No hay suficiente stock del ingrediente '"
                     + ingrediente.getNombre() + "'. Stock actual: "
                     + stockDisponible + ", cantidad requerida: " + totalRequerido);
-        }
+        }*/
 
     }
 
@@ -204,9 +204,18 @@ public class PlatilloService {
             }
 
             // Stock real basado en la unidad de medida
-            double stockDisponible = (ingrediente.getUnidadMedida() == UnidadMedida.UNIDAD) 
-                                     ? ingrediente.getStockActual() 
-                                     : ingrediente.getCantidad();
+            double stockDisponible;
+            if (ingrediente.getUnidadMedida() == UnidadMedida.UNIDAD) {
+                stockDisponible = ingrediente.getStockActual();
+            } else {
+                // Gramos/Mililitros: stock total = paquete abierto + paquetes cerrados
+                if (ingrediente.getStockActual() <= 0) {
+                    stockDisponible = ingrediente.getCantidad();
+                } else {
+                    stockDisponible = ingrediente.getCantidad()
+                            + (ingrediente.getStockActual() - 1) * ingrediente.getCantidadDefault();
+                }
+            }
 
             if (stockDisponible < 0) {
                 throw new Exception("El stock del ingrediente '" + ingrediente.getNombre() + "' no puede ser negativo.");

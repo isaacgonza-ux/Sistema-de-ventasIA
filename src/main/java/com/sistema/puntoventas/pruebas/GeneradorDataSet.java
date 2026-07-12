@@ -41,15 +41,22 @@ public class GeneradorDataSet {
         double precioCompra;
         double precioVenta;
         TipoProducto tipo;
+        UnidadMedida unidadMedida;
         int stock;
+        double capacidadPaquete;
+        double cantidadRestante;
 
-        ProductoSeed(int id, String nombre, double precioCompra, double precioVenta, TipoProducto tipo, int stock) {
+        ProductoSeed(int id, String nombre, double precioCompra, double precioVenta,
+                     TipoProducto tipo, UnidadMedida unidadMedida, int stock, double capacidadPaquete) {
             this.id = id;
             this.nombre = nombre;
             this.precioCompra = precioCompra;
             this.precioVenta = precioVenta;
             this.tipo = tipo;
+            this.unidadMedida = unidadMedida;
             this.stock = stock;
+            this.capacidadPaquete = capacidadPaquete;
+            this.cantidadRestante = capacidadPaquete;
         }
     }
 
@@ -228,8 +235,9 @@ public class GeneradorDataSet {
                 ps.executeUpdate();
 
                 int id = leerGeneratedKey(ps);
-                list.add(new ProductoSeed(id, nombres.get(i), redondear(compra), 
-                        tipo == TipoProducto.SOLO_INVENTARIO ? 0 : redondear(precioVenta), tipo, stock));
+                list.add(new ProductoSeed(id, nombres.get(i), redondear(compra),
+                        tipo == TipoProducto.SOLO_INVENTARIO ? 0 : redondear(precioVenta),
+                        tipo, unidad, stock, cantidadDefault));
             }
         }
 
@@ -279,7 +287,8 @@ public class GeneradorDataSet {
 
                 ps.executeUpdate();
                 int id = leerGeneratedKey(ps);
-                list.add(new ProductoSeed(id, nombres[i], redondear(costo), redondear(precio), TipoProducto.PLATILLO, 0));
+                list.add(new ProductoSeed(id, nombres[i], redondear(costo), redondear(precio),
+                        TipoProducto.PLATILLO, null, 0, 0));
             }
         }
 
@@ -308,7 +317,12 @@ public class GeneradorDataSet {
                 usados.add(idxIngrediente);
 
                 ProductoSeed ing = ingredientes.get(idxIngrediente);
-                double cantidad = 50 + random.nextInt(300);
+                double cantidad;
+                if (ing.unidadMedida == UnidadMedida.UNIDAD) {
+                    cantidad = 1 + random.nextInt(6);
+                } else {
+                    cantidad = 50 + random.nextInt(300);
+                }
 
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
                     ps.setInt(1, platillo.id);
@@ -353,16 +367,24 @@ public class GeneradorDataSet {
                         totalVenta += p.precioVenta;
                     } else if (!platillos.isEmpty()) {
                         ProductoSeed pl = platillos.get(random.nextInt(platillos.size()));
-                        itemsVenta.add(pl);
-                        totalVenta += pl.precioVenta;
+                        if (tieneIngredientesSuficientes(conn, pl.id, productos)) {
+                            itemsVenta.add(pl);
+                            totalVenta += pl.precioVenta;
+                        } else if (!vendibles.isEmpty()) {
+                            ProductoSeed p = vendibles.get(random.nextInt(vendibles.size()));
+                            itemsVenta.add(p);
+                            totalVenta += p.precioVenta;
+                        }
                     }
                 }
 
                 if (!itemsVenta.isEmpty()) {
                     int idVenta = insertarVenta(conn, fechaHora, idUsuario, totalVenta);
-                    insertarDetalleVenta(conn, idVenta, itemsVenta, platillos, detalleTienePlatillo);
+                    insertarDetalleVenta(conn, idVenta, itemsVenta, detalleTienePlatillo);
                     for (ProductoSeed p : itemsVenta) {
-                        if (p.tipo != TipoProducto.PLATILLO) {
+                        if (p.tipo == TipoProducto.PLATILLO) {
+                            descontarIngredientesPlatillo(conn, p.id, productos, fechaHora, idUsuario);
+                        } else {
                             insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fechaHora, "Venta IA", idUsuario);
                         }
                     }
@@ -409,7 +431,7 @@ public class GeneradorDataSet {
         }
     }
 
-    private void insertarDetalleVenta(Connection conn, int idVenta, List<ProductoSeed> items, List<ProductoSeed> platillos, boolean tieneIdPlatillo) throws SQLException {
+    private void insertarDetalleVenta(Connection conn, int idVenta, List<ProductoSeed> items, boolean tieneIdPlatillo) throws SQLException {
         String sql = tieneIdPlatillo
                 ? "INSERT INTO detalle_venta(idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)"
                 : "INSERT INTO detalle_venta(idVenta, idProducto) VALUES (?, ?)";
@@ -419,8 +441,7 @@ public class GeneradorDataSet {
                 ps.setInt(1, idVenta);
 
                 if (tieneIdPlatillo && item.tipo == TipoProducto.PLATILLO) {
-                    int idIngrediente = buscarIngredientePlatillo(conn, item.id);
-                    ps.setInt(2, idIngrediente);
+                    ps.setNull(2, java.sql.Types.INTEGER);
                     ps.setInt(3, item.id);
                 } else {
                     ps.setInt(2, item.id);
@@ -434,17 +455,81 @@ public class GeneradorDataSet {
         }
     }
 
-    private int buscarIngredientePlatillo(Connection conn, int idPlatillo) throws SQLException {
-        String sql = "SELECT idProducto FROM detalle_platillo WHERE idPlatillo = ? ORDER BY RANDOM() LIMIT 1";
+    private boolean tieneIngredientesSuficientes(Connection conn, int idPlatillo,
+            List<ProductoSeed> productos) throws SQLException {
+        String sql = "SELECT dp.idProducto, dp.cantidadIngrediente, p.unidadMedida "
+                + "FROM detalle_platillo dp "
+                + "INNER JOIN producto p ON p.id = dp.idProducto "
+                + "WHERE dp.idPlatillo = ?";
+
+        Map<Integer, ProductoSeed> mapaProductos = new java.util.HashMap<>();
+        for (ProductoSeed p : productos) {
+            mapaProductos.put(p.id, p);
+        }
+
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idPlatillo);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("idProducto");
+                while (rs.next()) {
+                    int idProducto = rs.getInt("idProducto");
+                    double cantidadRequerida = rs.getDouble("cantidadIngrediente");
+
+                    ProductoSeed prod = mapaProductos.get(idProducto);
+                    if (prod == null) return false;
+
+                    if (prod.unidadMedida == UnidadMedida.UNIDAD) {
+                        if (prod.stock < cantidadRequerida) return false;
+                    } else {
+                        if (prod.stock <= 0) return false;
+                        if (prod.cantidadRestante < cantidadRequerida) {
+                            if (prod.stock < 2) return false;
+                        }
+                    }
                 }
             }
         }
-        throw new SQLException("No se encontro ingrediente para el platillo ID " + idPlatillo);
+        return true;
+    }
+
+    private void descontarIngredientesPlatillo(Connection conn, int idPlatillo,
+            List<ProductoSeed> productos, LocalDateTime fecha, int idUsuario) throws SQLException {
+        String sql = "SELECT idProducto, cantidadIngrediente FROM detalle_platillo WHERE idPlatillo = ?";
+
+        Map<Integer, ProductoSeed> mapaProductos = new java.util.HashMap<>();
+        for (ProductoSeed p : productos) {
+            mapaProductos.put(p.id, p);
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPlatillo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int idProducto = rs.getInt("idProducto");
+                    double cantidadRequerida = rs.getDouble("cantidadIngrediente");
+
+                    ProductoSeed prod = mapaProductos.get(idProducto);
+                    if (prod == null) continue;
+
+                    if (prod.unidadMedida == UnidadMedida.UNIDAD) {
+                        prod.stock -= (int) cantidadRequerida;
+                        actualizarStockProducto(conn, idProducto, prod.stock);
+                        insertarMovimiento(conn, idProducto, TipoMovimiento.SALIDA_VENTA,
+                                (int) cantidadRequerida, fecha, "Venta IA", idUsuario);
+                    } else {
+                        if (prod.cantidadRestante >= cantidadRequerida) {
+                            prod.cantidadRestante -= cantidadRequerida;
+                        } else {
+                            double deficit = cantidadRequerida - prod.cantidadRestante;
+                            prod.stock -= 1;
+                            prod.cantidadRestante = prod.capacidadPaquete - deficit;
+                        }
+                        actualizarCantidadProducto(conn, idProducto, prod.cantidadRestante, prod.stock);
+                        insertarMovimiento(conn, idProducto, TipoMovimiento.SALIDA_VENTA,
+                                (int) cantidadRequerida, fecha, "Venta IA", idUsuario);
+                    }
+                }
+            }
+        }
     }
 
     private void insertarMovimiento(Connection conn, int idProducto, TipoMovimiento tipo, int cantidad,
@@ -491,6 +576,16 @@ public class GeneradorDataSet {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, nuevoStock);
             ps.setInt(2, idProducto);
+            ps.executeUpdate();
+        }
+    }
+
+    private void actualizarCantidadProducto(Connection conn, int idProducto, double nuevaCantidad, int nuevoStock) throws SQLException {
+        String sql = "UPDATE producto SET cantidad = ?, stockActual = ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDouble(1, nuevaCantidad);
+            ps.setInt(2, nuevoStock);
+            ps.setInt(3, idProducto);
             ps.executeUpdate();
         }
     }

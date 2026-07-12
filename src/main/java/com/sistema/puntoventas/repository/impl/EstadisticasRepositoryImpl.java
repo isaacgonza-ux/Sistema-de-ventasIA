@@ -20,6 +20,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.modelo.moduloProducto.Categoria;
 import com.sistema.puntoventas.modelo.moduloProducto.UnidadMedida;
 import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
+import com.sistema.puntoventas.util.IAManager;
 
 public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
     private static final String url = DatabaseConfig.getUrl();
@@ -154,7 +155,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
 
     public int prepararDatosStockParaIA() {
         int filasExportadas = 0;
-        String rutaArchivo = "datos_stock.csv";
+        String rutaArchivo = IAManager.getIaDir() + "/datos_stock.csv";
 
         // Extraemos: Fecha, Cantidad Vendida, ID del Producto
         String sql = "SELECT idProducto, ds, SUM(cantidad_total) AS y " +

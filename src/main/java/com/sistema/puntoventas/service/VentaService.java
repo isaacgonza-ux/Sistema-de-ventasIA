@@ -13,6 +13,7 @@ import com.sistema.puntoventas.modelo.detalleVenta;
 import com.sistema.puntoventas.repository.impl.DetalleVentaImpl;
 import com.sistema.puntoventas.repository.impl.MovimientoRepositoryImpl;
 
+import com.sistema.puntoventas.repository.impl.PlatilloRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.VentaRepositoryimpl;
 
 import javafx.collections.FXCollections;
@@ -196,6 +197,8 @@ public class VentaService {
 
     public ventaAplicacion procesarNuevaVentaApp(String totalStr, int cantidad, String fecha, String pago, String desc, List<Producto> productos, List<Platillo> platillos) throws Exception {
         double total;
+
+
         try {
             total = Double.parseDouble(totalStr);
         } catch (NumberFormatException e) {

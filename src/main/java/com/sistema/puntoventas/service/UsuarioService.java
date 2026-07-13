@@ -10,18 +10,35 @@ import com.sistema.puntoventas.util.Encriptador;
 
 import java.util.List;
 
+/**
+ * Servicio de negocio para la gestión de usuarios del sistema.
+ * <p>
+ * Coordina operaciones CRUD de usuarios, validación de campos obligatorios (RUT chileno,
+ * teléfono), encriptación de contraseñas, inicio de sesión y control de acceso.
+ * Registra eventos de auditoría en cada operación relevante.
+ * </p>
+ */
 public class UsuarioService {
     private IUsuarioRepository usuarioRepository;
     private AuditoriaService auditoriaService;
     private VentaRepositoryimpl ventaRepository;
 
+    /**
+     * Inicializa el servicio con las implementaciones por defecto.
+     */
     public UsuarioService(){
         this.usuarioRepository = new UsuarioRepositoryImpl();
         this.auditoriaService = new AuditoriaService();
         this.ventaRepository = new VentaRepositoryimpl();
     }
 
-    // Constructor adicional para permitir inyección de mocks en pruebas (cambio mínimo)
+    /**
+     * Constructor para inyección de dependencias en pruebas unitarias.
+     *
+     * @param usuarioRepository Repositorio de usuarios.
+     * @param auditoriaService  Servicio de auditoría.
+     * @param ventaRepository   Repositorio de ventas.
+     */
     public UsuarioService(IUsuarioRepository usuarioRepository, AuditoriaService auditoriaService, VentaRepositoryimpl ventaRepository) {
         this.usuarioRepository = usuarioRepository;
         this.auditoriaService = auditoriaService;
@@ -31,6 +48,14 @@ public class UsuarioService {
     // ==============================================================================
     // VALIDACIÓN ESTRICTA: Fuerza a que todos los campos tengan texto real y formato válido
     // ==============================================================================
+
+    /**
+     * Valida todos los campos obligatorios de un usuario: nombre, apellido, RUT (formato chileno),
+     * contraseña y teléfono (opcional, pero si se ingresa debe tener 9 dígitos).
+     *
+     * @param usuario Usuario a validar.
+     * @return {@code "OK"} si la validación es exitosa, o un mensaje descriptivo del error.
+     */
     private String validarCamposObligatorios(Usuario usuario) {
         if (usuario == null) {
             return "El usuario no puede ser nulo.";
@@ -69,6 +94,16 @@ public class UsuarioService {
         return "OK";
     }
 
+    /**
+     * Registra un nuevo usuario en el sistema.
+     * <p>
+     * Valida campos obligatorios, verifica que el RUT no exista previamente,
+     * encripta la contraseña y registra evento de auditoría {@code Registro}.
+     * </p>
+     *
+     * @param usuario Usuario a registrar. No debe ser nulo.
+     * @return Mensaje descriptivo del resultado de la operación.
+     */
     public String registrarNuevoUsuario(Usuario usuario) {
         String validacion = validarCamposObligatorios(usuario);
         if (!validacion.equals("OK")) {
@@ -97,6 +132,16 @@ public class UsuarioService {
         return "Error: No se pudo registrar el usuario en el Repositorio.";
     }
 
+    /**
+     * Actualiza los datos de un usuario existente.
+     * <p>
+     * Valida RUT único (excluyendo el usuario actual), encripta la contraseña solo si cambió,
+     * y registra evento de auditoría {@code Actualización}.
+     * </p>
+     *
+     * @param usuario Usuario con los datos actualizados.
+     * @return Mensaje descriptivo del resultado de la operación.
+     */
     public String actualizarUsuario(Usuario usuario) {
         if (usuario == null || usuario.getRut() == null || usuario.getRut().trim().isEmpty()) {
             return "El RUT es obligatorio para actualizar";
@@ -124,6 +169,18 @@ public class UsuarioService {
         return "Error: No se pudo actualizar el usuario.";
     }
 
+    /**
+     * Valida las credenciales de un usuario y permite el inicio de sesión.
+     * <p>
+     * Encripta la contraseña proporcionada y la compara con la almacenada.
+     * Verifica que el usuario esté activo antes de permitir el acceso.
+     * </p>
+     *
+     * @param rut        RUT del usuario.
+     * @param contraseña Contraseña en texto plano.
+     * @return El usuario autenticado si las credenciales son correctas.
+     * @throws Exception si las credenciales son incorrectas o el usuario está inactivo.
+     */
     public Usuario iniciarSesion(String rut, String contraseña) throws Exception {
         if (rut == null || rut.trim().isEmpty() || contraseña == null || contraseña.trim().isEmpty()) {
             throw new Exception("El rut o contraseña son obligatorios");
@@ -145,14 +202,31 @@ public class UsuarioService {
         return usuario;
     }
 
+    /**
+     * Obtiene la lista completa de usuarios registrados en el sistema.
+     *
+     * @return Lista de usuarios. Nunca es nula.
+     */
     public List<Usuario> obtenerUsuarios() {
         return usuarioRepository.obtenerUsuarios();
     }
 
+    /**
+     * Obtiene un usuario por su identificador único.
+     *
+     * @param id ID del usuario a buscar.
+     * @return El usuario encontrado, o {@code null} si no existe.
+     */
     public Usuario obtenerUsuarioPorId(int id) {
         return usuarioRepository.obtenerUsuarioPorId(id);
     }
 
+    /**
+     * Obtiene un usuario por su RUT.
+     *
+     * @param rut RUT del usuario a buscar. No debe ser nulo ni vacío.
+     * @return El usuario encontrado, o {@code null} si no existe o el RUT es inválido.
+     */
     public Usuario obtenerUsuarioPorRut(String rut) {
         if (rut == null || rut.isEmpty()) {
             return null;
@@ -160,6 +234,17 @@ public class UsuarioService {
         return usuarioRepository.obtenerUsuarioPorRut(rut);
     }
 
+    /**
+     * Elimina permanentemente un usuario del sistema si no tiene ventas asociadas.
+     * <p>
+     * Verifica que el usuario no tenga ventas registradas antes de eliminarlo.
+     * Registra evento de auditoría {@code Eliminación} al completarse exitosamente.
+     * </p>
+     *
+     * @param rut RUT del usuario a eliminar.
+     * @return El usuario eliminado, o {@code null} si no existe, tiene ventas asociadas,
+     *         o el RUT es inválido.
+     */
     public Usuario eliminarUsuario(String rut) {
         if (rut == null || rut.isEmpty()) {
             return null;
@@ -189,6 +274,16 @@ public class UsuarioService {
         return usuarioEliminado;
     }
 
+    /**
+     * Desactiva un usuario sin eliminarlo del sistema.
+     * <p>
+     * Un usuario desactivado no puede iniciar sesión pero mantiene su historial de ventas.
+     * </p>
+     *
+     * @param id ID del usuario a desactivar. Debe ser mayor a 0.
+     * @return {@code true} si la desactivación fue exitosa.
+     * @throws Exception si el ID es 0.
+     */
     public boolean desactivarUsuario(int id) throws Exception{
         if(id == 0){
             throw new Exception("El ID del usuario es obligatorio");
@@ -196,11 +291,20 @@ public class UsuarioService {
         return usuarioRepository.desactivarUsuario(id);
     }
 
-    // Métodos setters añadidos para inyección de Mocks en las pruebas de software
+    /**
+     * Asigna un repositorio de usuarios personalizado (para pruebas).
+     *
+     * @param usuarioRepository Repositorio a utilizar.
+     */
     public void setUsuarioRepository(IUsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
     }
 
+    /**
+     * Asigna un servicio de auditoría personalizado (para pruebas).
+     *
+     * @param auditoriaService Servicio de auditoría a utilizar.
+     */
     public void setAuditoriaService(AuditoriaService auditoriaService) {
         this.auditoriaService = auditoriaService;
     }

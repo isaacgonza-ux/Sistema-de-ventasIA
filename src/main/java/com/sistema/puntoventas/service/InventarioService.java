@@ -8,34 +8,65 @@ import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IstockRepository;
 import java.time.LocalDateTime;
 
+/**
+ * Servicio de negocio para la gestión de movimientos de inventario.
+ * <p>
+ * Coordina el registro de entradas, salidas, mermas y ajustes de stock.
+ * Valida disponibilidad antes de procesar salidas, ajusta el signo de las cantidades
+ * según el tipo de movimiento y genera alertas de stock crítico.
+ * </p>
+ */
 public class InventarioService {
 
     private final IMovimientoRepository movimientoRepo;
     private final IProductoRepository productoRepo;
     private IstockRepository stockRepo;
 
+    /**
+     * Inicializa el servicio con los repositorios necesarios.
+     *
+     * @param movimientoRepo Repositorio de movimientos de inventario.
+     * @param productoRepo   Repositorio de productos.
+     */
     public InventarioService(IMovimientoRepository movimientoRepo, IProductoRepository productoRepo) {
         this.movimientoRepo = movimientoRepo;
         this.productoRepo = productoRepo;
     }
 
+    /**
+     * Asigna el repositorio de stock (para inyección de dependencias).
+     *
+     * @param stockRepo Repositorio de stock a utilizar.
+     */
     public void setStockRepo(IstockRepository stockRepo) {
         this.stockRepo = stockRepo;
     }
 
-    // RN-INV-01: Validación de Disponibilidad (Pre-Check)
+    /**
+     * Valida si hay stock suficiente de un producto para una cantidad requerida.
+     *
+     * @param idProducto       ID del producto a validar.
+     * @param cantidadRequerida Cantidad que se necesita.
+     * @return {@code true} si el stock actual es mayor o igual a la cantidad requerida.
+     */
     public boolean validarDisponibilidad(int idProducto, int cantidadRequerida) {
-        // TODO: Si implementas lógica de "Platillos", aquí deberías verificar el tipo de producto
-        // y hacer la "Explosión de Receta" para verificar los insumos.
-
         // Obtenemos el stock real desde la base de datos
-        // (Asegúrate de tener un método similar a 'obtenerStockActual' en tu IProductoRepository)
         int stockActual = stockRepo.obtenerStockActual(idProducto);
 
         return stockActual >= cantidadRequerida;
     }
 
-    //Registro Obligatorio y Gestión de Mermas
+    /**
+     * Procesa un movimiento de inventario verificando stock antes de salidas y mermas.
+     * <p>
+     * Si el tipo de movimiento es {@code SALIDA_VENTA} o {@code MERMA}, valida disponibilidad
+     * y convierte la cantidad a negativa. Actualiza el stock físico y registra el movimiento
+     * en el historial.
+     * </p>
+     *
+     * @param mov Movimiento a procesar. La cantidad se ajustará automáticamente según el tipo.
+     * @return {@code true} si el movimiento se procesó exitosamente.
+     */
     public boolean procesarMovimiento(MovimientoInventario mov) {
         try {
             // 1. Si es salida o merma, validar que no quede stock negativo
@@ -46,9 +77,6 @@ public class InventarioService {
                     System.out.println("Error: Stock insuficiente para procesar la salida/merma.");
                     return false; // Evitar stock negativo
                 }
-
-                // RN-INV-04: Si necesitas el costo de la merma para reportes,
-                // podrías obtenerlo aquí: double costo = productoRepo.obtenerPrecioCosto(mov.getIdProducto());
 
                 // Si es salida, la cantidad a sumar al stock debe ser negativa
                 mov.setCantidad(mov.getCantidad() * -1);
@@ -61,8 +89,7 @@ public class InventarioService {
             if (stockActualizado) {
                 movimientoRepo.registrarMovimiento(mov);
 
-                // RN-INV-03: Lógica de Alertas
-                // Después de mover el stock, disparamos la verificación
+                // Lógica de Alertas: Después de mover el stock, se verifica si hay stock crítico
                 movimientoRepo.generarAlertaStock();
 
                 return true;
@@ -75,8 +102,22 @@ public class InventarioService {
         }
     }
 
-    // NUEVO: Método para crear y procesar movimiento de inventario (ENTRADA, SALIDA, MERMA, AJUSTE)
-    // El controller llama SOLO a este método - el servicio hace toda la lógica
+    /**
+     * Registra un movimiento de inventario completo con toda la lógica de negocio.
+     * <p>
+     * Crea el objeto {@link MovimientoInventario}, ajusta el signo de la cantidad según
+     * el tipo (ENTRADA suma, SALIDA/MERMA/AJUSTE restan), actualiza el stock físico,
+     * registra en el historial y genera alertas si es necesario.
+     * </p>
+     *
+     * @param idProducto    ID del producto afectado.
+     * @param tipo          Tipo de movimiento (ENTRADA, SALIDA_VENTA, MERMA, AJUSTE).
+     * @param cantidad      Cantidad a mover (siempre positiva, el servicio ajusta el signo).
+     * @param motivo        Razón del movimiento.
+     * @param idUsuario     ID del usuario que realiza la acción.
+     * @param nombreUsuario Nombre del usuario (para mostrar en el historial).
+     * @return El movimiento registrado con la fecha asignada, o {@code null} si falla.
+     */
     public MovimientoInventario registrarMovimientoInventario(int idProducto, TipoMovimiento tipo,
                                                                int cantidad, String motivo, int idUsuario, String nombreUsuario) {
         try {

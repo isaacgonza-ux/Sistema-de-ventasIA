@@ -46,7 +46,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
                 pstmt.setString(8, movimiento.getFecha().format(formatter));
             } else {
-                pstmt.setNull(8, java.sql.Types.VARCHAR);
+                pstmt.setNull(8, java.sql.Types.VARCHAR);   
             }
 
             int filasAfectadas = pstmt.executeUpdate();

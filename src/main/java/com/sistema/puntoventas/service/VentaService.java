@@ -25,6 +25,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/**
+ * Servicio de negocio para la gestión de ventas del sistema.
+ * <p>
+ * Coordina el registro de ventas, resolución de productos/platillos desde texto,
+ * cálculo de totales, descuento de inventario y consulta de historial de ventas.
+ * </p>
+ */
 public class VentaService {
     
     DetalleVentaImpl detalleVentaImpl;
@@ -32,7 +39,14 @@ public class VentaService {
     ProductoService productoService;
     MovimientoRepositoryImpl movimientoRepo;
 
-    // Constructor para inyeccion de dependencias (usado en tests unitarios)
+    /**
+     * Constructor para inyección de dependencias (usado en tests unitarios).
+     *
+     * @param detalleVentaImpl  Repositorio de detalles de venta.
+     * @param ventaRepositoryimpl Repositorio de ventas.
+     * @param productoService   Servicio de productos.
+     * @param movimientoRepo    Repositorio de movimientos de inventario.
+     */
     public VentaService(DetalleVentaImpl detalleVentaImpl, VentaRepositoryimpl ventaRepositoryimpl,
                         ProductoService productoService, MovimientoRepositoryImpl movimientoRepo) {
         this.detalleVentaImpl = detalleVentaImpl;
@@ -41,6 +55,9 @@ public class VentaService {
         this.movimientoRepo = movimientoRepo;
     }
 
+    /**
+     * Inicializa el servicio con las implementaciones por defecto.
+     */
     public VentaService() {
         this.detalleVentaImpl = new DetalleVentaImpl();
         this.ventaRepositoryimpl = new VentaRepositoryimpl();
@@ -48,14 +65,20 @@ public class VentaService {
         this.movimientoRepo = new MovimientoRepositoryImpl();
     }
 
-    
-
-
+    /**
+     * Obtiene todas las ventas registradas con sus detalles (productos y platillos).
+     *
+     * @return Lista de ventas en formato {@link ventaAplicacion}.
+     */
     public List<ventaAplicacion> traerTodasLasVentas(){
         return detalleVentaImpl.obtenerTodasLasVentas();
     }
     
-        
+    /**
+     * Obtiene las fechas únicas de ventas registradas, ordenadas de más reciente a más antigua.
+     *
+     * @return Lista observable de fechas en formato "yyyy-MM-dd", o {@code null} si ocurre un error.
+     */
     public ObservableList<String> obtenerFechasTableView(){
         try {
             List<String> listaFechas = ventaRepositoryimpl.obtenerTodasLasFechas();
@@ -77,6 +100,12 @@ public class VentaService {
 
     }
 
+    /**
+     * Obtiene las ventas filtradas por fecha específica.
+     *
+     * @param fecha Fecha en formato "yyyy-MM-dd" para filtrar.
+     * @return Lista observable de ventas de la fecha especificada, o {@code null} si ocurre un error.
+     */
     public ObservableList<ventaAplicacion> obtenerVentasporFecha(String fecha){
 
         //formatear string fecha para solo obtener la fecha y no la hora ej: 2025-04-01 09:15:00 a 2025-04-01
@@ -95,6 +124,12 @@ public class VentaService {
     }
         
 
+    /**
+     * Registra una tabla completa de ventas en la base de datos (transacción batch).
+     *
+     * @param tablaVentaAplicacion Lista de ventas a registrar.
+     * @return {@code true} si todas las ventas se registraron exitosamente.
+     */
     public Boolean subirTablaBD(ArrayList<ventaAplicacion> tablaVentaAplicacion){
         return ventaRepositoryimpl.registrarTabladeVentaCompleta(tablaVentaAplicacion);
     }
@@ -102,6 +137,10 @@ public class VentaService {
     /**
      * Registra una venta individual con su lista de productos asociados.
      * Utilizado principalmente por las suites de pruebas y lógica legacy.
+     *
+     * @param v          Venta a registrar.
+     * @param idProductos Lista de IDs de productos vendidos.
+     * @return {@code true} si el registro fue exitoso.
      */
     public Boolean guardarVenta(venta v, List<Integer> idProductos) {
         // Delegamos al repositorio pasando una lista vacía para platillos
@@ -111,6 +150,16 @@ public class VentaService {
     /**
      * Resuelve una cadena de texto buscando coincidencias tanto en el catálogo de productos
      * como en el de platillos.
+     * <p>
+     * La cadena de entrada debe contener nombres separados por comas. Cada nombre se busca
+     * primero en productos y luego en platillos. Si algún nombre no se encuentra, se lanza una excepción.
+     * </p>
+     *
+     * @param input       Cadena con nombres separados por comas (ej: "Café,Sandwich").
+     * @param catalogoProd Lista de productos disponibles.
+     * @param catalogoPlat Lista de platillos disponibles.
+     * @param ventaApp    Objeto donde se almacenan los productos y platillos encontrados.
+     * @throws Exception si algún nombre no se encuentra en ningún catálogo.
      */
     public void resolverItemsVenta(String input, List<Producto> catalogoProd, List<Platillo> catalogoPlat, ventaAplicacion ventaApp) throws Exception {
         if (input == null || input.isBlank()) {
@@ -160,6 +209,11 @@ public class VentaService {
     /**
      * Calcula la suma total de los precios basándose en los nombres de productos o platillos
      * proporcionados en una cadena separada por comas.
+     *
+     * @param input       Cadena con nombres separados por comas.
+     * @param catalogoProd Lista de productos disponibles. Puede ser {@code null}.
+     * @param catalogoPlat Lista de platillos disponibles. Puede ser {@code null}.
+     * @return Suma total de precios. Retorna 0.0 si la entrada está vacía.
      */
     public double calcularTotal(String input, List<Producto> catalogoProd, List<Platillo> catalogoPlat) {
         if (input == null || input.isBlank()) {
@@ -195,6 +249,23 @@ public class VentaService {
         return total;
     }
 
+    /**
+     * Procesa y construye una nueva venta con toda la información necesaria.
+     * <p>
+     * Crea los objetos {@link venta} y {@link ventaAplicacion} con los datos proporcionados,
+     * asociando la venta al usuario logueado actualmente.
+     * </p>
+     *
+     * @param totalStr  Total de la venta en formato texto.
+     * @param cantidad  Cantidad de items.
+     * @param fecha     Fecha y hora de la venta.
+     * @param pago      Tipo de pago.
+     * @param desc      Descripción de la venta.
+     * @param productos Lista de productos vendidos.
+     * @param platillos Lista de platillos vendidos.
+     * @return Objeto {@link ventaAplicacion} listo para persistir.
+     * @throws Exception si el total no tiene un formato numérico válido.
+     */
     public ventaAplicacion procesarNuevaVentaApp(String totalStr, int cantidad, String fecha, String pago, String desc, List<Producto> productos, List<Platillo> platillos) throws Exception {
         double total;
 
@@ -222,8 +293,14 @@ public class VentaService {
 
     /**
      * Descuenta el stock de productos y los ingredientes de los platillos vendidos.
-     * 
-     * @param productos Lista de productos vendidos (descuenta 1 unidad).
+     * <p>
+     * Para productos: descuenta 1 unidad del stock actual.
+     * Para platillos: primero verifica si hay fabricados disponibles. Si los hay, descuenta 1 de fabricados.
+     * Si no hay, descuenta ingredientes según su unidad de medida (UNIDAD descuenta de stockActual,
+     * GRAMOS/MILILITROS descuenta de cantidad con rollover a nuevo paquete si se agota).
+     * </p>
+     *
+     * @param productos Lista de productos vendidos (descuenta 1 unidad cada uno).
      * @param platillos Lista de platillos vendidos (descuenta según la receta).
      */
     public void descontarProductoyPlatillo(List<Producto> productos, List<Platillo> platillos) {

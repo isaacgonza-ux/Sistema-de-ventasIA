@@ -13,6 +13,15 @@ import java.util.List;
 import java.io.File;
 import com.sistema.puntoventas.util.EncriptadorApiKey;
 import com.sistema.puntoventas.controller.LoginController;
+
+/**
+ * Servicio de consulta SQL natural mediante inteligencia artificial.
+ * <p>
+ * Convierte preguntas en lenguaje natural a consultas SQL seguras utilizando
+/// Gemini (cloud) o Qwen2.5-3B (local). Valida que las consultas sean solo SELECT
+/// y bloquea acceso a tablas sensibles. Registra cada consulta en auditoría.
+ * </p>
+ */
 public class IASqlService {
 
     private static final String RUTA_IA_SQL = IAManager.getIaSqlDir();
@@ -22,22 +31,51 @@ public class IASqlService {
     private final IConsultaSQLRepository consultaRepository;
     private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa el servicio con las implementaciones por defecto.
+     */
     public IASqlService() {
         this.llmRepository = new LLMRepositoryImpl();
         this.consultaRepository = new ConsultaSQLRepositoryImpl();
         this.auditoriaService = new AuditoriaService();
     }
 
+    /**
+     * Constructor para inyección de dependencias.
+     *
+     * @param llmRepository      Repositorio de llaves API LLM.
+     * @param consultaRepository Repositorio de ejecución de consultas SQL.
+     */
     public IASqlService(ILLMRepository llmRepository, IConsultaSQLRepository consultaRepository) {
         this.llmRepository = llmRepository;
         this.consultaRepository = consultaRepository;
         this.auditoriaService = new AuditoriaService();
     }
 
+    /**
+     * Ejecuta una consulta en lenguaje natural usando Gemini como motor por defecto.
+     *
+     * @param consulta Pregunta en lenguaje natural.
+     * @return Resultado de la consulta con columnas, filas y SQL generado.
+     * @throws Exception si la consulta está vacía, falla la IA, o el SQL es inseguro.
+     */
     public ResultadoConsulta ejecutarConsultaNatural(String consulta) throws Exception {
         return ejecutarConsultaNatural(consulta, "gemini");
     }
 
+    /**
+     * Ejecuta una consulta en lenguaje natural con el motor especificado.
+     * <p>
+     * Flujo: escribe JSON de entrada → ejecuta script Python → lee respuesta JSON →
+     * limpia y valida el SQL → ejecuta si es SELECT → registra en auditoría.
+     * </p>
+     *
+     * @param consulta Pregunta en lenguaje natural.
+     * @param modo     Motor a utilizar: "gemini" (cloud) o "local" (Qwen2.5-3B).
+     * @return Resultado de la consulta con columnas, filas y SQL generado.
+     * @throws Exception si la consulta está vacía, no hay API key configurada,
+     *                   el SQL es inseguro, o falla la ejecución.
+     */
     public ResultadoConsulta ejecutarConsultaNatural(String consulta, String modo) throws Exception {
         try {
             if (consulta == null || consulta.isBlank()) {
@@ -88,6 +126,15 @@ public class IASqlService {
         }
     }
 
+    /**
+     * Escribe el archivo JSON de entrada para el script de Python con la consulta y configuración.
+     *
+     * @param apiKey    API key de Gemini (nullable si es modo local).
+     * @param prompt    Pregunta en lenguaje natural.
+     * @param modo      Modo de operación: "gemini" o "local".
+     * @param modelPath Ruta al modelo local (nullable si es modo Gemini).
+     * @throws IOException si no se puede escribir el archivo.
+     */
     private void escribirInputJson(String apiKey, String prompt, String modo, String modelPath) throws IOException {
         File dir = new File(RUTA_IA_SQL);
         dir.mkdirs();
@@ -111,6 +158,12 @@ public class IASqlService {
         System.out.println("Input JSON: " + json);
     }
 
+    /**
+     * Obtiene la ruta del ejecutable de Python, buscando primero la versión embebida
+     * y luego el Python del sistema.
+     *
+     * @return Ruta completa al ejecutable de Python.
+     */
     private String obtenerPythonPath() {
         String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
         if (new File(pythonEmbedded).exists()) {
@@ -122,6 +175,12 @@ public class IASqlService {
         return "python3";
     }
 
+    /**
+     * Ejecuta el script principal de Python para IA SQL y retorna la respuesta cruda.
+     *
+     * @return Respuesta JSON cruda del script de Python.
+     * @throws Exception si no se recibe respuesta o el formato es inválido.
+     */
     private String ejecutarPython() throws Exception {
         File dir = new File(RUTA_IA_SQL);
 
@@ -174,11 +233,27 @@ public class IASqlService {
                 .trim();
     }
 
+    /**
+     * Limpia la respuesta de la IA eliminando bloques de código markdown y backticks.
+     *
+     * @param raw Respuesta cruda de la IA.
+     * @return SQL limpio sin formato markdown.
+     */
     private String limpiarRespuesta(String raw) {
         return raw.replaceAll("```sql|```|`", "").trim();
     }
 
-
+    /**
+     * Valida que el SQL generado sea seguro antes de ejecutarlo.
+     * <p>
+     * Verifica que sea un SELECT, bloquea comandos de modificación (DELETE, DROP, UPDATE, etc.)
+     * y prohíbe acceso a tablas sensibles (auditoria_eventos, llm, sesion).
+     * </p>
+     *
+     * @param sqlGenerado SQL a validar.
+     * @throws IllegalArgumentException si no es un SELECT.
+     * @throws SecurityException         si contiene comandos prohibidos o accede a tablas sensibles.
+     */
     private void validarSqlSeguro(String sqlGenerado){
         String sqlFormateado = sqlGenerado.toUpperCase()
                 .replaceAll("--.*", "") // Elimina comentarios de línea

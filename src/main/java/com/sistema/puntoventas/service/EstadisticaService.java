@@ -16,23 +16,48 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Servicio de estadísticas, reportes y predicción de stock con inteligencia artificial.
+ * <p>
+ * Proporciona métricas financieras (ingresos, pérdidas, balance), rankings de productos
+ * y vendedores, actividad reciente del sistema, y ejecuta modelos de predicción
+/// Prophet para el análisis de demanda y stock.
+ * </p>
+ */
 public class EstadisticaService {
 
     private final IEstadisticasRepository estadisticasRepository;
     private final IProductoRepository productoRepository;
     private final AuditoriaRepositoryImpl auditoriaRepository;
 
+    /**
+     * Inicializa el servicio con los repositorios necesarios.
+     *
+     * @param estadisticasRepository Repositorio de estadísticas y métricas.
+     * @param productoRepository     Repositorio de productos.
+     */
     public EstadisticaService(IEstadisticasRepository estadisticasRepository, IProductoRepository productoRepository) {
         this.estadisticasRepository = estadisticasRepository;
         this.productoRepository = productoRepository;
         this.auditoriaRepository = new AuditoriaRepositoryImpl();
     }
 
-
+    /**
+     * Obtiene el total de ingresos del sistema para un periodo específico.
+     *
+     * @param periodo Periodo a consultar (formato según la consulta SQL).
+     * @return Suma total de ingresos.
+     */
     public double obtenerIngresosTotales(String periodo) {
         return estadisticasRepository.obtenerIngresosTotales(periodo);
     }
 
+    /**
+     * Obtiene el ranking de productos más vendidos, ordenados de mayor a menor.
+     *
+     * @param limite Cantidad máxima de productos a retornar (máximo 50).
+     * @return Lista de productos rankeados por cantidad vendida.
+     */
     public List<RankingProductosDTO> obtenerRankingProductos(int limite){
         if(limite <= 0){
             System.err.println("El límite debe ser mayor cero");
@@ -46,6 +71,12 @@ public class EstadisticaService {
         return estadisticasRepository.obtenerRankingProductos(limite);
     }
 
+    /**
+     * Obtiene el total de pérdidas (mermas) del sistema para un periodo específico.
+     *
+     * @param periodo Periodo a consultar.
+     * @return Suma total de pérdidas. Retorna 0.0 si no hay pérdidas registradas.
+     */
     public double obtenerPerdidasTotales(String periodo){
 
         if(estadisticasRepository.obtenerPerdidasTotales(periodo) == 0){
@@ -60,7 +91,12 @@ public class EstadisticaService {
         return estadisticasRepository.obtenerPerdidasTotales(periodo);
     }
 
-
+    /**
+     * Calcula el balance financiero (ingresos - pérdidas) para un periodo específico.
+     *
+     * @param periodo Periodo a consultar. Si es nulo o vacío, retorna un balance en ceros.
+     * @return DTO con el periodo, ingresos, pérdidas y balance.
+     */
     public BalanceFinancieroDTO obtenerBalance(String periodo){
         if(periodo == null || periodo.trim().isEmpty()){
             return new BalanceFinancieroDTO(periodo, 0.0, 0.0, 0.0);
@@ -74,8 +110,12 @@ public class EstadisticaService {
         return new BalanceFinancieroDTO(periodo, ingreso, perdida, balance);
     }
 
-
-
+    /**
+     * Obtiene la cantidad de ventas realizadas por un usuario específico.
+     *
+     * @param id ID del usuario. Debe ser mayor a 0.
+     * @return Cantidad de ventas del usuario. Retorna 0 si el ID es inválido.
+     */
     public int obtenerVentasPorUsuarios(int id){
         if(id == 0 || id < 0){
             System.err.println("ID de usuario no valido");
@@ -86,11 +126,24 @@ public class EstadisticaService {
         return ventas;
     }
 
+    /**
+     * Obtiene el ranking de vendedores con más ventas, ordenados de mayor a menor.
+     *
+     * @param limite Cantidad máxima de vendedores a retornar.
+     * @return Lista de vendedores rankeados.
+     */
     public List<RankingVendedoresDTO> obtenerRankingVendedores(int limite) {
         if (limite <= 0) return new ArrayList<>();
         return estadisticasRepository.obtenerRankingVendedores(limite);
     }
 
+    /**
+     * Obtiene las últimas actividades del sistema combinando historial de ventas/inventario
+     * y eventos de auditoría, ordenadas por fecha descendente.
+     *
+     * @param limite Cantidad máxima de actividades a retornar (máximo 50).
+     * @return Lista de descripciones de actividades.
+     */
     public List<String> obtenerUltimasActividades(int limite) {
         if (limite <= 0) {
             return new ArrayList<>();
@@ -129,7 +182,15 @@ public class EstadisticaService {
         return res;
     }
 
-
+    /**
+     * Prepara los datos de ventas para el modelo predictivo de Prophet.
+     * <p>
+     * Exporta los datos a un archivo CSV que será utilizado por el script de Python.
+     * Se requieren al menos 7 días de historial para entrenar el modelo.
+     * </p>
+     *
+     * @return {@code true} si hay suficientes datos (mínimo 7 días).
+     */
     public boolean prepararDatosParaIA(){
         int filasExportadas = estadisticasRepository.prepararDatosParaIA();
 
@@ -140,8 +201,15 @@ public class EstadisticaService {
         return true;
     }
 
-
-
+    /**
+     * Prepara los datos de stock para el modelo predictivo de Prophet.
+     * <p>
+     * Exporta los datos de movimientos de inventario a un archivo CSV.
+     * Se requieren al menos 7 días de historial para entrenar el modelo.
+     * </p>
+     *
+     * @return {@code true} si hay suficientes datos (mínimo 7 días).
+     */
     public boolean prepararDatosStockParaIA() {
 
         int filasExportadas = estadisticasRepository.prepararDatosStockParaIA();
@@ -156,7 +224,13 @@ public class EstadisticaService {
         return true;
     }
 
-
+    /**
+     * Ejecuta el modelo predictivo de Prophet para ventas.
+     * <p>
+     * Prepara los datos, ejecuta el script de Python {@code modelo_predictivo.py}
+     * y muestra la salida por consola.
+     * </p>
+     */
     public void ejecutarPrediccionProphet(){
         boolean datosListos = prepararDatosParaIA();
 
@@ -194,8 +268,16 @@ public class EstadisticaService {
 
     }
 
-
-
+    /**
+     * Ejecuta el modelo predictivo de stock y retorna una lista de predicciones.
+     * <p>
+     * Prepara los datos, ejecuta {@code prediccion_stock.py}, obtiene la demanda diaria
+     * estimada por producto, calcula días para agotarse, índice de riesgo y cantidad
+     * sugerida de compra. Evalúa la precisión del modelo contra datos históricos.
+     * </p>
+     *
+     * @return Lista de predicciones de stock. Vacía si no hay datos suficientes o falla la IA.
+     */
     public List<PrediccionStockDTO> ejecutarPrediccionStock() {
         List<PrediccionStockDTO> predicciones = new ArrayList<>();
 
@@ -318,7 +400,12 @@ public class EstadisticaService {
         return predicciones;
     }
 
-
+    /**
+     * Obtiene la ruta del ejecutable de Python, buscando primero la versión embebida
+     * y luego el Python del sistema.
+     *
+     * @return Ruta completa al ejecutable de Python.
+     */
     private String obtenerPythonPath() {
         String pythonEmbedded = IAManager.getIaDir() + "/python/python.exe";
         if (new File(pythonEmbedded).exists()) {
@@ -330,6 +417,12 @@ public class EstadisticaService {
         return "python3";
     }
 
+    /**
+     * Calcula la precisión promedio del modelo predictivo comparando predicciones con valores reales.
+     *
+     * @param historialEvaluado Lista de evaluaciones con precisión calculada.
+     * @return Precisión promedio como porcentaje. Retorna 0.0 si la lista está vacía.
+     */
     public double calcularPrecisionIA(List<EvaluarPrediccionDTO> historialEvaluado) {
         if(historialEvaluado.isEmpty()) return 0.0;
 

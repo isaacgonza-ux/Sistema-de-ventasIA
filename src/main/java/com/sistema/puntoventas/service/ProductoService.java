@@ -10,6 +10,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Servicio de negocio para la gestión de productos y categorías.
+ * <p>
+ * Coordina las operaciones CRUD de productos y categorías, valida reglas de negocio
+ * (margen mínimo de ganancia, unicidad de nombre, stock mínimo) y registra cada
+ * evento relevante en el sistema de auditoría.
+ * </p>
+ */
 public class ProductoService {
 
     private IProductoRepository productoRepository;
@@ -18,7 +26,9 @@ public class ProductoService {
     private AuditoriaService auditoriaService;
     private ProductoRepositoryImpl productoRepositoryImpl;
 
-
+    /**
+     * Inicializa el servicio con las implementaciones por defecto de los repositorios y auditoría.
+     */
     public ProductoService() {
         this.productoRepository = new ProductoRepositoryImpl();
         this.categoriaRepository = new ProductoRepositoryImpl();
@@ -26,8 +36,18 @@ public class ProductoService {
         this.auditoriaService = new AuditoriaService();
     }
 
-    //-----------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Registra un nuevo producto en el sistema después de validar todas las reglas de negocio.
+     * <p>
+     * Valida campos obligatorios, stock, categoría, nombre único, margen mínimo de ganancia
+     * (10%) y unidad de medida. Si el tipo es {@code SOLO_INVENTARIO}, fuerza precio de venta a 0.
+     * Registra evento de auditoría {@code NUEVO INGRESO} al completarse exitosamente.
+     * </p>
+     *
+     * @param producto Producto a registrar. No debe ser nulo.
+     * @throws Exception si el producto es nulo, tiene campos inválidos, el nombre ya existe,
+     *                   el margen de ganancia es menor al 10%, o falla el guardado en base de datos.
+     */
     public void registrarProducto(Producto producto) throws Exception{
 
         if (producto == null){
@@ -112,15 +132,22 @@ public class ProductoService {
     }
 
 
-    //--------------------------------------------------------------------------------------------------------------------
-
-
+    /**
+     * Obtiene la lista completa de productos registrados en el sistema.
+     *
+     * @return Lista de productos. Nunca es nula.
+     */
     public List<Producto> obtenerProductos() {
         return productoRepository.obtenerProductos();
     }
 
-    //--------------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Busca productos filtrados por su tipo (DIRECTO, PLATILLO o SOLO_INVENTARIO).
+     *
+     * @param tipoProducto Tipo de producto a filtrar. No debe ser nulo.
+     * @return Lista de productos que coinciden con el tipo especificado.
+     * @throws Exception si el tipo de producto es nulo.
+     */
     public List<Producto> buscarPorTipoProducto(TipoProducto tipoProducto) throws Exception {
         if (tipoProducto == null) {
             throw new Exception("Debe seleccionar un tipo de producto.");
@@ -129,8 +156,18 @@ public class ProductoService {
         return productoRepository.buscarPorTipoProducto(tipoProducto);
     }
 
-    //-----------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Actualiza los datos de un producto existente en el sistema.
+     * <p>
+     * Valida nombre único, precio de compra y unidad de medida antes de persistir.
+     * Registra evento de auditoría {@code ACTUALIZACION} al completarse exitosamente.
+     * </p>
+     *
+     * @param producto Producto con los datos actualizados. No debe ser nulo.
+     * @return {@code true} si la actualización fue exitosa.
+     * @throws Exception si el producto es nulo, tiene campos inválidos, el nombre ya existe
+     *                   en otro registro, o falla la operación en base de datos.
+     */
     public boolean actualizarProducto(Producto producto) throws Exception{
         if (producto == null){
             throw new Exception("El producto no puede ser nulo");
@@ -167,9 +204,18 @@ public class ProductoService {
         return actualizar;
     }
 
-    //------------------------------------------------------------------------------------------------------------------
-
-
+    /**
+     * Elimina o desactiva un producto según sus asociaciones en el sistema.
+     * <p>
+     * Si el producto está asociado a ventas o platillos, se desactiva en lugar de eliminarse
+     * para mantener la integridad referencial. Si no tiene asociaciones, se elimina permanentemente.
+     * Registra evento de auditoría {@code ELIMINACION} en caso de eliminación física.
+     * </p>
+     *
+     * @param id ID del producto a eliminar. Debe ser mayor a 0.
+     * @return Mensaje descriptivo del resultado: "ELIMINADO" o indicando que fue desactivado.
+     * @throws Exception si el ID es inválido, el producto no existe, o falla la operación.
+     */
     public String  eliminarProducto(int id) throws Exception{
 
         if (id <= 0) {
@@ -209,13 +255,22 @@ public class ProductoService {
     }
 
 
-    //------------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Verifica si ya existe un producto con el nombre especificado, excluyendo un ID dado.
+     *
+     * @param nombre Nombre a validar. Se compara sin considerar mayúsculas/minúsculas.
+     * @param id      ID del producto a excluir de la búsqueda (para edición). Usar 0 para registro nuevo.
+     * @return {@code true} si el nombre ya está registrado en otro producto.
+     */
     public boolean existeNombre(String nombre, int id){
         return productoRepository.existeNombre(nombre, id);
     }
 
-
+    /**
+     * Obtiene los productos con stock por debajo del mínimo configurado, ordenados de menor a mayor.
+     *
+     * @return Lista de productos en estado crítico. Nunca es nula.
+     */
     public List<Producto>obtenerStockCritico(){
         List<Producto> stockCritico = stockRepository.obtenerStockCritico();
 
@@ -229,8 +284,13 @@ public class ProductoService {
     }
 
 
-    //------------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Obtiene el stock actual de un producto por su ID.
+     *
+     * @param id ID del producto. Debe ser mayor a 0.
+     * @return Cantidad actual en stock del producto.
+     * @throws Exception si el ID es inválido.
+     */
     public int obtenerStockActual(int id) throws Exception {
         if (id <= 0) {
             throw new Exception("ID de producto no válido.");
@@ -240,17 +300,23 @@ public class ProductoService {
     }
 
     /**
-     * Obtiene un producto por su ID.
-     * @param id El ID del producto a buscar.
-     * @return El objeto Producto si se encuentra, o null si no existe.
+     * Obtiene un producto por su identificador único.
+     *
+     * @param id ID del producto a buscar.
+     * @return El producto encontrado, o {@code null} si no existe.
      */
     public Producto obtenerProductoPorId(int id) {
         return productoRepository.obtenerProductoPorId(id);
     }
 
 
-    //------------------------------------------------------------------------------------------------------------------
-
+    /**
+     * Verifica si existe una categoría con el nombre especificado.
+     *
+     * @param nombreCategoria Nombre de la categoría a buscar. No debe ser nulo ni vacío.
+     * @return {@code true} si la categoría existe en el sistema.
+     * @throws Exception si el nombre es nulo o está vacío.
+     */
     public boolean existeCategoria(String nombreCategoria) throws Exception {
         if (nombreCategoria == null || nombreCategoria.trim().isEmpty()) {
             throw new Exception("No existe categoria");
@@ -259,6 +325,16 @@ public class ProductoService {
         return categoriaRepository.existeCategoria(nombreCategoria.trim());
     }
 
+    /**
+     * Registra una nueva categoría en el sistema después de validar campos obligatorios.
+     * <p>
+     * Valida nombre único y no vacío. Registra evento de auditoría {@code NUEVO INGRESO}
+     * al completarse exitosamente.
+     * </p>
+     *
+     * @param categoria Categoría a registrar. No debe ser nula.
+     * @throws Exception si la categoría es nula, el nombre es vacío, ya existe, o falla el guardado.
+     */
     public void registrarCategoria(Categoria categoria) throws Exception {
         if (categoria == null) {
             throw new Exception("La categoría no puede ser nula.");
@@ -295,6 +371,17 @@ public class ProductoService {
     //-----------------------------------------------------------------------------------------------------------------
 
 
+    /**
+     * Actualiza los datos de una categoría existente.
+     * <p>
+     * Valida ID y nombre obligatorio. Registra evento de auditoría {@code ACTUALIZACION}
+     * al completarse exitosamente.
+     * </p>
+     *
+     * @param categoria Categoría con los datos actualizados. ID y nombre son obligatorios.
+     * @return {@code true} si la actualización fue exitosa.
+     * @throws Exception si la categoría es inválida, el nombre es vacío, o falla la operación.
+     */
     public boolean actualizarCategoria(Categoria categoria) throws Exception {
         if (categoria == null || categoria.getId() <= 0) {
             throw new Exception("Categoria no valida.");
@@ -324,6 +411,12 @@ public class ProductoService {
         return true;
     }
 
+    /**
+     * Obtiene la lista completa de categorías registradas en el sistema.
+     *
+     * @return Lista de categorías. Nunca es nula (retorna lista vacía si no hay registros).
+     * @throws Exception si ocurre un error al acceder a la base de datos.
+     */
     public List<Categoria> obtenerCategorias() throws Exception {
         List<Categoria> categorias = categoriaRepository.obtenerCategorias();
 
@@ -336,6 +429,17 @@ public class ProductoService {
         return categorias;
     }
 
+    /**
+     * Elimina una categoría del sistema si no tiene productos o platillos asociados.
+     * <p>
+     * Registra evento de auditoría {@code ELIMINACION} al completarse exitosamente.
+     * </p>
+     *
+     * @param id ID de la categoría a eliminar. Debe ser mayor a 0.
+     * @return {@code true} si la eliminación fue exitosa.
+     * @throws Exception si el ID es inválido, la categoría tiene productos asociados,
+     *                   no existe, o falla la operación.
+     */
     public boolean eliminarCategoria(int id) throws Exception {
         String idCategoria = "ID " + id;
         if (id <= 0) {
@@ -367,6 +471,16 @@ public class ProductoService {
     }
 
 
+    /**
+     * Calcula las métricas generales del inventario de productos.
+     * <p>
+     * Retorna un {@link MetricasDTO} con: total de productos, productos en stock crítico,
+     * productos por tipo y cantidad de categorías con al menos un producto asociado.
+     * </p>
+     *
+     * @return DTO con las métricas calculadas.
+     * @throws Exception si ocurre un error al obtener los productos.
+     */
     public MetricasDTO calcularMetricas() throws Exception {
         List<Producto> lista = obtenerProductos();
 
@@ -383,10 +497,20 @@ public class ProductoService {
     }
 
 
+    /**
+     * Obtiene los nombres de los productos que se encuentran en estado de stock crítico.
+     *
+     * @return Lista de nombres de productos con stock bajo el mínimo.
+     */
     public List<String> obtenerNombreStockCritico(){
         return stockRepository.obtenerNombreStockCritico();
     }
 
+    /**
+     * Cuenta la cantidad de productos que se encuentran por debajo del stock mínimo.
+     *
+     * @return Número de productos en estado crítico.
+     */
     public int contarProductosStockMinimo(){
         List<String> nombres = stockRepository.obtenerNombreStockCritico();
         return nombres.size();

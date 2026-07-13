@@ -12,6 +12,14 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 
+/**
+ * Servicio de gestión de sesiones persistentes para el sistema.
+ * <p>
+ * Administra tokens de sesión en disco para mantener al usuario autenticado
+ * entre ejecuciones de la aplicación. Utiliza SHA-256 para hashear los tokens
+ * y los almacena tanto en la base de datos como en un archivo local.
+ * </p>
+ */
 public class SesionService {
 
     private static final String TOKEN_FILE = System.getProperty("user.home") + "/.eluney-session.token";
@@ -20,6 +28,12 @@ public class SesionService {
     private final SesionRepository sesionRepository = new SesionRepository();
     private final UsuarioService usuarioService = new UsuarioService();
 
+    /**
+     * Inicia una sesión persistente generando un token aleatorio, hasheándolo con SHA-256
+     * y guardándolo tanto en la base de datos como en un archivo local en el directorio del usuario.
+     *
+     * @param idUsuario ID del usuario que inicia sesión.
+     */
     public void iniciarSesionPersistente(int idUsuario) {
         try {
             byte[] tokenBytes = new byte[TOKEN_BYTES];
@@ -39,6 +53,16 @@ public class SesionService {
         }
     }
 
+    /**
+     * Verifica si existe una sesión persistente válida en el disco local.
+     * <p>
+     * Lee el token del archivo, lo hashea y busca coincidencia en la base de datos.
+     * Si el token no es válido o el usuario está inactivo, elimina el archivo de sesión.
+     * </p>
+     *
+     * @return El usuario autenticado si la sesión es válida, o {@code null} si no hay sesión
+     *         o esta es inválida.
+     */
     public Usuario verificarSesionPersistente() {
         try {
             Path path = Paths.get(TOKEN_FILE);
@@ -74,6 +98,9 @@ public class SesionService {
         }
     }
 
+    /**
+     * Cierra la sesión persistente eliminando el token de la base de datos y el archivo local.
+     */
     public void cerrarSesionPersistente() {
         try {
             Path path = Paths.get(TOKEN_FILE);
@@ -91,6 +118,13 @@ public class SesionService {
         }
     }
 
+    /**
+     * Genera un hash SHA-256 de una cadena de texto.
+     *
+     * @param input Cadena a hashear.
+     * @return Hash en formato hexadecimal.
+     * @throws Exception si ocurre un error durante el cálculo del hash.
+     */
     private String hashSHA256(String input) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] hashBytes = md.digest(input.getBytes());

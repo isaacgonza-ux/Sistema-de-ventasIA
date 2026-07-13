@@ -49,6 +49,7 @@ public class VentaController {
     @FXML private TableView<ventaAplicacion> idTablaVentas;
     @FXML private TableColumn<ventaAplicacion, String> ColFecha;
     @FXML private TableColumn<ventaAplicacion, String> ColProductos;
+    @FXML private TableColumn<ventaAplicacion, Integer> ColCantidad;
     @FXML private TableColumn<ventaAplicacion, String> ColTipoPago;
     @FXML private TableColumn<ventaAplicacion, Double> ColTotalVenta;
     @FXML private TableColumn<ventaAplicacion, String> ColDescripcion;
@@ -111,12 +112,13 @@ public class VentaController {
      * Configura el mapeo de las celdas y el redimensionamiento de las columnas.
      */
     private void configurarColumnasTabla() {
-        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
+        ColFecha.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
         ColProductos.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
-        ColTotalUnitario.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
-        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.17));
-        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
-        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.16));
+        ColCantidad.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.08));
+        ColTotalUnitario.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
+        ColTipoPago.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
+        ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
+        ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
 
         ColFecha.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
@@ -126,6 +128,8 @@ public class VentaController {
             new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
         ColProductos.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
+        ColCantidad.setCellValueFactory(cellData -> 
+            new SimpleObjectProperty<>(cellData.getValue().getVenta().getCantidad()));
         ColDescripcion.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
         ColTipoPago.setCellValueFactory(cellData -> 
@@ -218,7 +222,7 @@ public class VentaController {
             productosAgregados.addAll(nuevaVentaApp.getDetalleVentas());
             platillosAgregados.addAll(nuevaVentaApp.getDetallePlatillos());
             
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Venta añadida", "Venta agregada exitosamente a la tabla.");
+           // mostrarAlerta(Alert.AlertType.INFORMATION, "Venta añadida", "Venta agregada exitosamente a la tabla.");
             limpiarCamposVenta();
         } catch (Exception e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Error de validación", e.getMessage());

@@ -84,7 +84,8 @@
                                       <columns>
                                         <TableColumn fx:id="ColFecha" sortable="false" text="Fecha" />
                                         <TableColumn fx:id="ColProductos" sortable="false" text="Productos" />
-                                        <TableColumn fx:id="ColTotalUnitario" sortable="false" text="Total Unitario" />
+                                         <TableColumn fx:id="ColCantidad" sortable="false" text="Cantidad" />
+                                         <TableColumn fx:id="ColTotalUnitario" sortable="false" text="Total Unitario" />
                                         <TableColumn fx:id="ColTipoPago" sortable="false" text="Tipo Pago" />
                                         <TableColumn fx:id="ColTotalVenta" sortable="false" text="Total" />
                                         <TableColumn fx:id="ColDescripcion" sortable="false" text="Descripción" />

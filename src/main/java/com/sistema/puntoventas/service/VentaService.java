@@ -253,6 +253,14 @@ public class VentaService {
         if (platillos != null) {
             for (Platillo platillo : platillos) {
                 System.out.println("[INVENTARIO] Procesando receta del Platillo: " + platillo.getNombre());
+
+                if (platillo.getFabricados() > 0) {
+                    platillo.setFabricados(platillo.getFabricados() - 1);
+                    new PlatilloRepositoryImpl().actualizarFabricados(platillo.getId(), platillo.getFabricados());
+                    System.out.println("[STOCK] Descontando 1 fabricado de: " + platillo.getNombre() + " (quedan " + platillo.getFabricados() + ")");
+                    continue;
+                }
+
                 if (platillo.getIngrediente() != null) {
                     for (DetallePlatillo detalle : platillo.getIngrediente()) {
                         Producto prod = detalle.getProducto();

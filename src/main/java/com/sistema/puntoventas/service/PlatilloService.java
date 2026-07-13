@@ -1,6 +1,7 @@
 package com.sistema.puntoventas.service;
 
 import com.sistema.puntoventas.modelo.moduloProducto.*;
+import com.sistema.puntoventas.repository.impl.MovimientoRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.PlatilloRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.repository.moduloProductos.IPlatilloRepository;
@@ -13,11 +14,15 @@ public class PlatilloService {
     private IPlatilloRepository platilloRepository;
     private IProductoRepository productoRepository;
     private AuditoriaService auditoriaService;
+    private MovimientoRepositoryImpl movimientoRepo;
+    private ProductoService productoService;
 
     public PlatilloService(){
         this.platilloRepository = new PlatilloRepositoryImpl();
         this.productoRepository = new ProductoRepositoryImpl();
         this.auditoriaService = new AuditoriaService();
+        this.movimientoRepo = new MovimientoRepositoryImpl();
+        this.productoService = new ProductoService();
     }
 
     public boolean existeNomre(String nombre, int id){
@@ -339,6 +344,55 @@ public class PlatilloService {
         System.out.println("Evento registrado DESACTIVACION para el platillo: " + platillo.getNombre());
 
         return true;
+    }
+
+    public void fabricarPlatillo(Platillo platillo, int cantidad) throws Exception {
+        if (platillo == null) {
+            throw new Exception("El platillo no puede ser nulo.");
+        }
+        if (cantidad <= 0) {
+            throw new Exception("La cantidad a fabricar debe ser mayor a 0.");
+        }
+
+        int fabricables = calcularStockDisponibleTiempoReal(platillo);
+        if (cantidad > fabricables) {
+            throw new Exception("No hay suficientes ingredientes. Solo se pueden fabricar " + fabricables + " unidades.");
+        }
+
+        for (int i = 0; i < cantidad; i++) {
+            for (DetallePlatillo detalle : platillo.getIngrediente()) {
+                Producto prod = detalle.getProducto();
+                if (prod == null) continue;
+
+                int idProductoIngrediente = prod.getId();
+                Producto latestIng = productoService.obtenerProductoPorId(idProductoIngrediente);
+                if (latestIng == null || latestIng.getUnidadMedida() == null) continue;
+
+                if (latestIng.getUnidadMedida() == UnidadMedida.UNIDAD) {
+                    int cantidadADescontar = (int) detalle.getCantidadIngrediente();
+                    if (latestIng.getStockActual() >= cantidadADescontar) {
+                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, -cantidadADescontar);
+                    }
+                } else {
+                    double cantidadADescontar = detalle.getCantidadIngrediente();
+                    if (latestIng.getCantidad() - cantidadADescontar <= 0 && latestIng.getStockActual() > 0) {
+                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, -1);
+                        double increment = latestIng.getCantidadDefault() - cantidadADescontar;
+                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, increment);
+                    } else {
+                        double descuentoReal = Math.min(latestIng.getCantidad(), cantidadADescontar);
+                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, -descuentoReal);
+                    }
+                }
+            }
+        }
+
+        int nuevosFabricados = platillo.getFabricados() + cantidad;
+        platillo.setFabricados(nuevosFabricados);
+        platilloRepository.actualizarFabricados(platillo.getId(), nuevosFabricados);
+
+        auditoriaService.registrar("PLATILLOS", "Platillo", "FABRICACION",
+                "Se fabricaron " + cantidad + " unidades de: " + platillo.getNombre());
     }
 
 }

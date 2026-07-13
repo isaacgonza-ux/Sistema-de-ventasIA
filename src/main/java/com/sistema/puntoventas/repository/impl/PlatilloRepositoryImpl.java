@@ -95,6 +95,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
                 platillo.setEstado(rs.getBoolean("estado"));
                 platillo.setTipoProducto(TipoProducto.PLATILLO);
                 platillo.setStockActual(rs.getInt("fabricables"));
+                platillo.setFabricados(rs.getInt("fabricados"));
                 
                 // Cargar la categoría si existe
                 int catId = rs.getInt("catId");
@@ -174,6 +175,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
                     platillo.setEstado(rs.getBoolean("estado"));
                     platillo.setCostoProduccion(rs.getDouble("costoProduccion"));
                     platillo.setStockActual(rs.getInt("fabricables"));
+                    platillo.setFabricados(rs.getInt("fabricados"));
                     listaPlatillos.add(platillo);
                     System.out.println("Platillo encontrado por nombre: " + platillo.getNombre());
                 }
@@ -189,7 +191,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
 
     @Override
     public boolean actualizarPlatillo(Platillo platillo) {
-        String sqlUpdatePlatillo = "UPDATE platillo SET nombre = ?, precio = ?, idCategoria = ?, estado = ?, costoProduccion = ?, tipoProducto = ? WHERE id = ?";
+        String sqlUpdatePlatillo = "UPDATE platillo SET nombre = ?, precio = ?, idCategoria = ?, estado = ?, costoProduccion = ?, tipoProducto = ?, fabricados = ? WHERE id = ?";
         String sqlDeleteDetalle = "DELETE FROM detalle_platillo WHERE idPlatillo = ?";
         String sqlInsertDetalle = "INSERT INTO detalle_platillo (idPlatillo, idProducto, cantidadIngrediente) VALUES (?, ?, ?)";
 
@@ -203,7 +205,8 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
                 stmtPlatillo.setBoolean(4, platillo.isEstado());
                 stmtPlatillo.setDouble(5, platillo.getCostoProduccion());
                 stmtPlatillo.setString(6, "PLATILLO");
-                stmtPlatillo.setInt(7, platillo.getId());
+                stmtPlatillo.setInt(7, platillo.getFabricados());
+                stmtPlatillo.setInt(8, platillo.getId());
 
                 int affectedRows = stmtPlatillo.executeUpdate();
                 if (affectedRows == 0) {
@@ -317,6 +320,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
                     platillo.setNombre(rs.getString("nombre"));
                     platillo.setPrecio(rs.getDouble("precio"));
                     platillo.setStockActual(rs.getInt("fabricables"));
+                    platillo.setFabricados(rs.getInt("fabricados"));
                     // Aquí podrías cargar la categoría y los ingredientes si lo deseas
                     return platillo;
                 }
@@ -370,6 +374,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
                 platillo.setEstado(rs.getBoolean("estado"));
                 platillo.setCostoProduccion(rs.getDouble("costoProduccion"));
                 platillo.setStockActual(rs.getInt("fabricables"));
+                platillo.setFabricados(rs.getInt("fabricados"));
                 platillo.setTipoProducto(TipoProducto.PLATILLO);
                 
                 // Cargamos la categoría correctamente (no null)
@@ -422,5 +427,18 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
             }
         }
         return ingredientes;
+    }
+
+    public boolean actualizarFabricados(int idPlatillo, int fabricados) {
+        String sql = "UPDATE platillo SET fabricados = ? WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, fabricados);
+            stmt.setInt(2, idPlatillo);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al actualizar fabricados: " + e.getMessage());
+            return false;
+        }
     }
 }

@@ -15,4 +15,5 @@ public interface IPlatilloRepository {
     Platillo obtenerPlatilloPorId(int id);
     boolean estaAsociadoVenta(int id);
     List<Platillo> obtenerPlatillosConRecetaCompleta();
+    boolean actualizarFabricados(int idPlatillo, int fabricados);
 }

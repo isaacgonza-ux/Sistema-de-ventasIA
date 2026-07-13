@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="350.0" maxWidth="450.0" prefHeight="350.0" prefWidth="450.0" styleClass="panel-root" stylesheets="@css/panel-productos.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sistema.puntoventas.controller.moduloProductos.PanelFabricarPlatilloController">
+    <children>
+        <Label layoutX="30.0" layoutY="25.0" styleClass="title" text="Fabricar Platillo">
+            <font><Font name="System Bold" size="16.0" /></font>
+        </Label>
+
+        <Label fx:id="lblNombrePlatillo" layoutX="30.0" layoutY="70.0" prefWidth="390.0" styleClass="field-label" text="Platillo: " />
+        <Label fx:id="lblFabricadosActuales" layoutX="30.0" layoutY="105.0" prefWidth="390.0" styleClass="field-label" text="Fabricados actuales: 0" />
+        <Label fx:id="lblFabricablesDisponibles" layoutX="30.0" layoutY="140.0" prefWidth="390.0" styleClass="field-label" text="Fabricables con stock actual: 0" />
+
+        <Label layoutX="30.0" layoutY="185.0" styleClass="field-label" text="¿Cuántos quieres fabricar?" />
+        <TextField fx:id="txtCantidadFabricar" layoutX="30.0" layoutY="215.0" prefHeight="35.0" prefWidth="150.0" promptText="Cantidad" styleClass="field" />
+
+        <Label fx:id="lblEstado" layoutX="30.0" layoutY="265.0" prefHeight="20.0" prefWidth="280.0" styleClass="status" text="" />
+
+        <HBox alignment="CENTER_RIGHT" layoutX="30.0" layoutY="295.0" spacing="10.0" prefWidth="390.0">
+            <children>
+                <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="35.0" prefWidth="100.0" styleClass="btn-primary" text="Cancelar" />
+                <Button fx:id="btnConfirmarFabricar" mnemonicParsing="false" prefHeight="35.0" prefWidth="140.0" styleClass="btn-primary" text="Confirmar" />
+            </children>
+        </HBox>
+    </children>
+</AnchorPane>

@@ -58,6 +58,9 @@ public class PanelPrincipalPlatillosController {
     private Button btnEliminarPlatillo;
 
     @FXML
+    private Button btnFabricarPlatillo;
+
+    @FXML
     private Button btnVerPlatillos;
 
     @FXML
@@ -83,6 +86,9 @@ public class PanelPrincipalPlatillosController {
 
     @FXML
     private TableColumn<Platillo, Integer> colStockActual;
+
+    @FXML
+    private TableColumn<Platillo, Integer> colFabricados;
 
     private PlatilloService platilloService;
     private ProductoService productoService;
@@ -110,6 +116,9 @@ public class PanelPrincipalPlatillosController {
         if (btnEliminarPlatillo != null) {
             btnEliminarPlatillo.setOnAction(event -> eliminarPlatillo());
         }
+        if (btnFabricarPlatillo != null) {
+            btnFabricarPlatillo.setOnAction(event -> fabricarPlatillo());
+        }
         if (btnVerPlatillos != null) {
             btnVerPlatillos.setOnAction(event -> cargarPlatillos());
         }
@@ -130,6 +139,8 @@ public class PanelPrincipalPlatillosController {
         colCostoProduccion.setCellValueFactory(new PropertyValueFactory<>("costoProduccion"));
         colStockActual.setCellValueFactory(new PropertyValueFactory<>("stockActual"));
         colStockActual.setText("fabricables");
+
+        colFabricados.setCellValueFactory(new PropertyValueFactory<>("fabricados"));
 
         colEstado.setCellValueFactory(cellData -> {
             boolean estado = cellData.getValue().isEstado();
@@ -226,6 +237,35 @@ public class PanelPrincipalPlatillosController {
             actualizarMetricas();
         } catch (Exception e) {
             mostrarMensaje("Error", "Error al abrir formulario: " + e.getMessage(), Alert.AlertType.ERROR);
+        }
+    }
+
+    private void fabricarPlatillo() {
+        Platillo seleccionado = tablePlatillos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarMensaje("Advertencia", "Selecciona un platillo para fabricar", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/PanelFabricarPlatillo.fxml"));
+            Parent root = loader.load();
+
+            PanelFabricarPlatilloController controller = loader.getController();
+            if (controller != null) {
+                controller.cargarDatosFabricacion(seleccionado);
+            }
+
+            Stage stage = new Stage();
+            stage.setTitle("Fabricar Platillo");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+
+            cargarPlatillos();
+            actualizarMetricas();
+        } catch (Exception e) {
+            mostrarMensaje("Error", "Error al abrir formulario de fabricación: " + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 

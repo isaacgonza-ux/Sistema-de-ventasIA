@@ -289,6 +289,7 @@ public class PanelRegistroPlatillosController {
             platilloActualizado.setTipoProducto(TipoProducto.PLATILLO);
             platilloActualizado.setEstado(platilloAEditar.isEstado());
             platilloActualizado.setStockActual(platilloAEditar.getStockActual());
+            platilloActualizado.setFabricados(platilloAEditar.getFabricados());
 
             if (!listaIngredientesTemporal.isEmpty()) {
                 platilloActualizado.setIngrediente(new ArrayList<>(listaIngredientesTemporal));

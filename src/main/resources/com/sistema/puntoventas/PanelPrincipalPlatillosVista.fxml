@@ -48,6 +48,7 @@
                 <Button id="btnAgregarProducto" fx:id="btnAgregarPlatillo" mnemonicParsing="false" prefHeight="35.0" prefWidth="151.0" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Agregar Platillo" />
                 <Button fx:id="btnEditarPlatillo" mnemonicParsing="false" prefHeight="35.0" prefWidth="151.0" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Editar Platillo" />
                 <Button fx:id="btnEliminarPlatillo" mnemonicParsing="false" prefHeight="35.0" prefWidth="151.0" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Eliminar Platillo" />
+                <Button fx:id="btnFabricarPlatillo" mnemonicParsing="false" prefHeight="35.0" prefWidth="151.0" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Fabricar Platillo" />
 
                 <Pane HBox.hgrow="ALWAYS" />
             </children>
@@ -62,6 +63,7 @@
                 <TableColumn fx:id="colCostoProduccion" prefWidth="140.0" text="costo producción" />
                 <TableColumn fx:id="colEstado" prefWidth="100.0" text="estado" />
                 <TableColumn fx:id="colStockActual" prefWidth="100.0" text="fabricables" />
+                <TableColumn fx:id="colFabricados" prefWidth="100.0" text="fabricados" />
             </columns>
         </TableView>
     </children>

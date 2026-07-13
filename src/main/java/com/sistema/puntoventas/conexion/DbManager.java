@@ -269,6 +269,7 @@ public class DbManager {
             + " estado boolean DEFAULT 1, "
             + " costoProduccion double DEFAULT 0.0, "
             + " fabricables INTEGER DEFAULT 0, "
+                + " fabricados INTEGER DEFAULT 0, "
             + " tipoProducto TEXT DEFAULT 'PLATILLO', "
             + " FOREIGN KEY (idCategoria) REFERENCES categoria(id) ON UPDATE CASCADE ON DELETE RESTRICT"
             + ");";

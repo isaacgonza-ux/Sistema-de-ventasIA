@@ -20,6 +20,7 @@ public class Platillo {
     private int stockActual;
     private TipoProducto tipoProducto;
     private int fabricables;
+    private int fabricados;
 
 
 }

@@ -1,0 +1,93 @@
+package com.sistema.puntoventas.controller;
+
+import com.sistema.puntoventas.modelo.ventaAplicacion;
+import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
+import com.sistema.puntoventas.modelo.moduloProducto.Producto;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.stage.Stage;
+
+public class DetalleVentaController {
+
+    @FXML
+    private Label lblFecha;
+
+    @FXML
+    private Label lblTipoPago;
+
+    @FXML
+    private TableView<DetalleItem> tablaDetalle;
+
+    @FXML
+    private TableColumn<DetalleItem, String> colNombre;
+
+    @FXML
+    private TableColumn<DetalleItem, String> colTipo;
+
+    @FXML
+    private TableColumn<DetalleItem, Double> colPrecio;
+
+    @FXML
+    private Label lblTotal;
+
+    @FXML
+    private Button btnCerrar;
+
+    public void initialize() {
+        colNombre.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().nombre));
+        colTipo.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().tipo));
+        colPrecio.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().precio).asObject());
+
+        if (btnCerrar != null) {
+            btnCerrar.setOnAction(e -> cerrarVentana());
+        }
+    }
+
+    public void cargarDetalle(ventaAplicacion ventaApp) {
+        if (ventaApp == null) return;
+
+        lblFecha.setText("Fecha: " + ventaApp.getVenta().getFechaHora());
+        lblTipoPago.setText("Tipo Pago: " + ventaApp.getVenta().getTipoPago());
+        lblTotal.setText(String.format("Total: $%.2f", ventaApp.getVenta().getTotalVenta()));
+
+        ObservableList<DetalleItem> items = FXCollections.observableArrayList();
+
+        if (ventaApp.getDetalleVentas() != null) {
+            for (Producto p : ventaApp.getDetalleVentas()) {
+                items.add(new DetalleItem(p.getNombre(), "Producto", p.getPrecioVenta()));
+            }
+        }
+
+        if (ventaApp.getDetallePlatillos() != null) {
+            for (Platillo pl : ventaApp.getDetallePlatillos()) {
+                items.add(new DetalleItem(pl.getNombre(), "Platillo", pl.getPrecio()));
+            }
+        }
+
+        tablaDetalle.setItems(items);
+    }
+
+    private void cerrarVentana() {
+        Stage stage = (Stage) btnCerrar.getScene().getWindow();
+        stage.close();
+    }
+
+    public static class DetalleItem {
+        final String nombre;
+        final String tipo;
+        final double precio;
+
+        DetalleItem(String nombre, String tipo, double precio) {
+            this.nombre = nombre;
+            this.tipo = tipo;
+            this.precio = precio;
+        }
+    }
+}

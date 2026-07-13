@@ -26,6 +26,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Side;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -36,6 +37,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
@@ -104,6 +106,15 @@ public class VentaController {
         configurarColumnasHistorial();
 
         idTablaVentas.getItems().addListener((ListChangeListener<ventaAplicacion>) c -> actualizarTotalLabel());
+
+        tablaHistorialVentas.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                ventaAplicacion seleccionada = tablaHistorialVentas.getSelectionModel().getSelectedItem();
+                if (seleccionada != null) {
+                    abrirDetalleVenta(seleccionada);
+                }
+            }
+        });
     }
    
     
@@ -407,6 +418,26 @@ public class VentaController {
 
             System.out.println("[VENTA] Stock actualizado con éxito.");
             mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Las ventas se han guardado correctamente.");
+        }
+    }
+
+    private void abrirDetalleVenta(ventaAplicacion ventaApp) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/DetalleVenta.fxml"));
+            Parent root = loader.load();
+
+            DetalleVentaController controller = loader.getController();
+            if (controller != null) {
+                controller.cargarDetalle(ventaApp);
+            }
+
+            Stage stage = new Stage();
+            stage.setTitle("Detalle de Venta");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+        } catch (Exception e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo abrir el detalle: " + e.getMessage());
         }
     }
 

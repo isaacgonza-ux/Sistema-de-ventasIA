@@ -1,19 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Text?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="586.0" prefWidth="897.0" styleClass="panel-root" stylesheets="@css/panel-productos.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sistema.puntoventas.controller.VentaController">
+<AnchorPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="586.0" prefWidth="897.0" styleClass="panel-root" stylesheets="@css/panel-productos.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sistema.puntoventas.controller.VentaController">
    <children>
       <TabPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tabClosingPolicy="UNAVAILABLE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <tabs>
@@ -35,38 +26,38 @@
                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                          <children>
                                                             <Label minWidth="80.0" styleClass="field-label" text="Fecha" />
-                                                            <TextField fx:id="textfieldFecha" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                            <TextField fx:id="textfieldFecha" styleClass="field" HBox.hgrow="ALWAYS" />
                                                          </children>
                                                       </HBox>
                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                          <children>
                                                             <Label minWidth="80.0" styleClass="field-label" text="Productos" />
-                                                            <TextField fx:id="textFieldProducto" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                            <TextField fx:id="textFieldProducto" styleClass="field" HBox.hgrow="ALWAYS" />
                                                             <Button mnemonicParsing="false" onAction="#recargarSugerenciaProductos" styleClass="btn-primary" text="↻" />
                                                          </children>
                                                        </HBox>
                                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                           <children>
                                                              <Label minWidth="80.0" styleClass="field-label" text="Cantidad" />
-                                                             <TextField fx:id="textfieldCantidad" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                             <TextField fx:id="textfieldCantidad" styleClass="field" HBox.hgrow="ALWAYS" />
                                                           </children>
                                                        </HBox>
                                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                           <children>
                                                              <Label minWidth="80.0" styleClass="field-label" text="Tipo Pago" />
-                                                            <TextField fx:id="textfieldTipoPago" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                            <TextField fx:id="textfieldTipoPago" styleClass="field" HBox.hgrow="ALWAYS" />
                                                          </children>
                                                       </HBox>
                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                          <children>
                                                             <Label minWidth="80.0" styleClass="field-label" text="Total" />
-                                                            <TextField fx:id="textfieldTotal" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                            <TextField fx:id="textfieldTotal" styleClass="field" HBox.hgrow="ALWAYS" />
                                                          </children>
                                                       </HBox>
                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                          <children>
                                                             <Label minWidth="80.0" styleClass="field-label" text="Descripción" />
-                                                            <TextField fx:id="textfieldDescripcion" HBox.hgrow="ALWAYS" styleClass="field" />
+                                                            <TextField fx:id="textfieldDescripcion" styleClass="field" HBox.hgrow="ALWAYS" />
                                                          </children>
                                                       </HBox>
                                                    </children>
@@ -123,7 +114,6 @@
                            <children>
                               <HBox spacing="10.0">
                                  <children>
-                                    <Button mnemonicParsing="false" onAction="#cargarNuevaVenta" styleClass="btn-primary" text="Nueva Venta" />
                                     <Button mnemonicParsing="false" onAction="#cargarVentaAplicacion" styleClass="btn-primary" text="Cargar Lista de Venta" />
                                     <Pane HBox.hgrow="ALWAYS" />
                                  </children>

@@ -12,6 +12,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+/**
+ * Controlador del formulario modal para registrar o editar categorías.
+ * Adapta dinámicamente entre modo registro y modo edición,
+ * validando el nombre como campo obligatorio.
+ */
 public class PanelRegistrarCategoriaController {
 
     @FXML
@@ -30,6 +35,9 @@ public class PanelRegistrarCategoriaController {
     private ProductoService productoService;
     private Categoria categoriaEnEdicion;
 
+    /**
+     * Configura la validación de campos vacíos y marca el checkbox "Activa" por defecto.
+     */
     public void initialize() {
 
         AlertaCamposVacios.resaltarSiVacio(txtNombre);
@@ -44,6 +52,10 @@ public class PanelRegistrarCategoriaController {
         }
     }
 
+    /**
+     * Carga los datos de una categoría existente en el formulario para modo edición.
+     * Cambia el texto del botón a "Actualizar" y muestra estado de edición.
+     */
     public void cargarCategoria(Categoria categoria) {
         if (categoria == null) {
             return;
@@ -66,6 +78,10 @@ public class PanelRegistrarCategoriaController {
         }
     }
 
+    /**
+     * Registra una nueva categoría o actualiza una existente según el modo actual.
+     * Valida que el nombre no esté vacío antes de persistir.
+     */
     @FXML
     private void registrarCategoria() {
         try {

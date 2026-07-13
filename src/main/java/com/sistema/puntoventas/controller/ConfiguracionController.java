@@ -16,11 +16,19 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+/**
+ * Controlador del panel de configuración del sistema.
+ * Permite crear respaldos de la base de datos y restaurar respaldos anteriores,
+ * ambos ejecutados de forma asíncrona para no bloquear la interfaz.
+ */
 public class ConfiguracionController {
 
     @FXML private Button btnCrearRespaldo;
     @FXML private Button btnRestaurarRespaldo;
 
+    /**
+     * Asigna las acciones de crear y restaurar respaldo a los botones correspondientes.
+     */
     @FXML
     public void initialize() {
         btnCrearRespaldo.setOnAction(this::crearRespaldo);
@@ -28,6 +36,10 @@ public class ConfiguracionController {
         btnRestaurarRespaldo.setDisable(false);
     }
 
+    /**
+     * Crea un respaldo de la base de datos de forma asíncrona tras confirmación del usuario.
+     * Deshabilita el botón durante la operación y limpia respaldos antiguos al completar.
+     */
     private void crearRespaldo(ActionEvent event) {
         boolean confirmar = MensajesAlerta.mostrarConfirmacion(
                 "Crear Respaldo",
@@ -66,6 +78,10 @@ public class ConfiguracionController {
         }));
     }
 
+    /**
+     * Restaura un respaldo seleccionado de forma asíncrona tras crear un respaldo de seguridad.
+     * Muestra un diálogo de selección con los respaldos disponibles ordenados por fecha.
+     */
     private void restaurarRespaldo(ActionEvent event) {
         boolean confirmar = MensajesAlerta.mostrarConfirmacion(
                 "Restaurar Base de Datos",

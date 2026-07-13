@@ -22,6 +22,11 @@ import javafx.stage.Stage;
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarConfirmacion;
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarMensaje;
 
+/**
+ * Controlador del panel principal de productos.
+ * Muestra la tabla de productos con KPIs de métricas, permite agregar, editar y eliminar productos.
+ * Resalta en rojo los productos con stock crítico y abre formularios en modal.
+ */
 public class PanelPrincipalProductosController {
 
     @FXML
@@ -94,6 +99,10 @@ public class PanelPrincipalProductosController {
 
     
     
+    /**
+     * Configura las columnas de la tabla de productos, la fila con resaltado de stock crítico,
+     * carga los productos y métricas, y asigna acciones a los botones CRUD.
+     */
     public void initialize(){
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
@@ -221,6 +230,10 @@ public class PanelPrincipalProductosController {
         }
     }
 
+    /**
+     * Carga los productos desde el servicio en la tabla
+     * y actualiza la lista de nombres con stock crítico para el resaltado visual.
+     */
     @FXML
     public void obtenerProductos(){
 
@@ -259,6 +272,9 @@ public class PanelPrincipalProductosController {
         }
     }
 
+    /**
+     * Abre el formulario de edición con los datos del producto seleccionado en la tabla.
+     */
     @FXML
     public void actualizarProductos (){
        Producto productoSeleccionado  =tableProductos.getSelectionModel().getSelectedItem();
@@ -275,6 +291,10 @@ public class PanelPrincipalProductosController {
 
 
 
+    /**
+     * Elimina el producto seleccionado tras confirmación.
+     * Si tiene asociaciones, solo lo desactiva en lugar de eliminarlo físicamente.
+     */
     @FXML
     public void eliminarProducto(javafx.event.ActionEvent event){
         Producto productoSeleccionado  =tableProductos.getSelectionModel().getSelectedItem();

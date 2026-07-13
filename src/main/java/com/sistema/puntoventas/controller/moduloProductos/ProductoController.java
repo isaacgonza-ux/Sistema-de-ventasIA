@@ -18,6 +18,12 @@ import java.util.List;
 
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarMensaje;
 
+/**
+ * Controlador del formulario de registro/edición de productos.
+ * Valida campos obligatorios, precios, stocks y unidades de medida.
+ * Implementa protección de margen (precio venta mínimo 10% mayor al compra)
+ * y deshabilita dinámicamente campos según el tipo de producto y unidad de medida.
+ */
 public class ProductoController {
 
 
@@ -72,8 +78,13 @@ public class ProductoController {
 
 
 
-        @FXML
-        public void initialize() throws Exception {
+    /**
+     * Inicializa la validación de campos, carga categorías y configura los combo boxes
+     * de unidad de medida, tipo de producto y categoría con listeners dinámicos
+     * que habilitan/deshabilitan campos según la selección.
+     */
+    @FXML
+    public void initialize() throws Exception {
             AlertaCamposVacios.resaltarSiVacio(txtNombre, txtPrecioCompra,txtStockActual,txtStockMinimo);
             AlertaCamposVacios.configurarValidacionAutomatica(txtNombre, txtPrecioCompra,txtStockActual,txtStockMinimo);
 
@@ -207,8 +218,13 @@ public class ProductoController {
 
         }
 
-        @FXML
-       public  void registrarProducto(ActionEvent event) {
+    /**
+     * Registra un nuevo producto o actualiza uno existente según el modo actual.
+     * Valida nombre único, precios, stocks, unidad de medida y tipo de producto.
+     * Aplica protección de margen para productos de tipo DIRECTO.
+     */
+    @FXML
+   public  void registrarProducto(ActionEvent event) {
             try{
 
                 String nombreIngresado = txtNombre.getText().trim().toLowerCase();
@@ -359,7 +375,10 @@ public class ProductoController {
 
         }
 
-    //Solo sirve para cargar los datos en el formulario para actualizar producto
+    /**
+     * Carga los datos de un producto existente en el formulario para modo edición.
+     * Cambia el texto del botón a "Actualizar Producto".
+     */
     public void ActualizarProducto(Producto producto) {
         this.productoAEditar = producto;
 

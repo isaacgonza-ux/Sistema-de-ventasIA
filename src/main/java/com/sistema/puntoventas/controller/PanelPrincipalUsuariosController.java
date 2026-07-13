@@ -23,6 +23,12 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
+/**
+ * Controlador del panel de gestión de usuarios.
+ * Muestra una tabla con todos los usuarios, KPIs de conteo (activos, admins, vendedores)
+ * y permite agregar, editar, eliminar y desactivar usuarios.
+ * Para el rol VENDEDOR oculta los botones de modificación y la tarjeta de administradores.
+ */
 public class PanelPrincipalUsuariosController implements Initializable {
 
     // --- ELEMENTOS GRÁFICOS ---
@@ -53,6 +59,10 @@ public class PanelPrincipalUsuariosController implements Initializable {
     // --- VARIABLES DE LÓGICA ---
     private UsuarioService usuarioService;
 
+    /**
+     * Configura las columnas de la tabla (numeración automática, contraseña oculta, estado como texto),
+     * carga los usuarios y KPIs, asigna acciones a botones y aplica restricciones de rol VENDEDOR.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // 1. Inicializar el Servicio
@@ -152,6 +162,11 @@ public class PanelPrincipalUsuariosController implements Initializable {
 
     // --- MÉTODOS DE VENTANAS ---
 
+    /**
+     * Abre el formulario de usuario en una ventana modal.
+     * Si se pasa un usuario existente, carga el formulario en modo edición.
+     * Al cerrar la modal, refresca la tabla de usuarios.
+     */
     private void abrirVentanaUsuario(Usuario usuario) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/PanelAgregarUsuario.fxml"));
@@ -181,6 +196,10 @@ public class PanelPrincipalUsuariosController implements Initializable {
 
     // --- MÉTODOS DE DATOS ---
 
+    /**
+     * Carga la lista de usuarios en la tabla y actualiza los KPIs
+     * de conteo (activos, administradores, vendedores).
+     */
     private void cargarUsuarios() {
         List<Usuario> listaUsuarios = usuarioService.obtenerUsuarios();
         ObservableList<Usuario> datosTabla = FXCollections.observableArrayList(listaUsuarios);
@@ -204,6 +223,10 @@ public class PanelPrincipalUsuariosController implements Initializable {
         lblUsuariosVendedor.setText(String.valueOf(conteoVendedores));
     }
 
+    /**
+     * Elimina el usuario seleccionado tras confirmación del usuario.
+     * Muestra advertencia si tiene ventas asociadas y no puede ser eliminado.
+     */
     private void eliminarUsuarioSeleccionado(ActionEvent event) {
         Usuario usuarioSeleccionado = tableUsuarios.getSelectionModel().getSelectedItem();
 
@@ -230,6 +253,10 @@ public class PanelPrincipalUsuariosController implements Initializable {
         });
     }
 
+    /**
+     * Desactiva el usuario seleccionado tras confirmación.
+     * Cambia el estado del usuario a inactivo sin eliminarlo de la base de datos.
+     */
     private void desactivarUsuarioSeleccionado(ActionEvent event) {
         Usuario usuario = tableUsuarios.getSelectionModel().getSelectedItem();
         if (usuario == null) {

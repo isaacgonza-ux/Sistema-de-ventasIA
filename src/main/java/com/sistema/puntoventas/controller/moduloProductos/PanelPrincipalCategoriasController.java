@@ -24,6 +24,10 @@ import java.util.List;
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarConfirmacion;
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarMensaje;
 
+/**
+ * Controlador del panel de gestión de categorías.
+ * Muestra la tabla de categorías con KPIs de métricas y permite agregar, editar y eliminar categorías.
+ */
 public class PanelPrincipalCategoriasController {
 
     @FXML
@@ -55,6 +59,10 @@ public class PanelPrincipalCategoriasController {
 
     private ProductoService productoService;
 
+    /**
+     * Configura las columnas de la tabla de categorías, carga los datos y métricas,
+     * y asigna acciones a los botones CRUD.
+     */
     public void initialize() {
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombreCategoria"));
@@ -82,6 +90,10 @@ public class PanelPrincipalCategoriasController {
         }
     }
 
+    /**
+     * Abre el formulario de registro o edición de categoría en una ventana modal.
+     * Si se pasa una categoría existente, carga el formulario en modo edición.
+     */
     private void abrirRegistroCategoria(Categoria categoria) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/PanelRegistrarCategoria.fxml"));
@@ -114,6 +126,9 @@ public class PanelPrincipalCategoriasController {
         abrirRegistroCategoria(seleccionada);
     }
 
+    /**
+     * Elimina la categoría seleccionada tras confirmación del usuario.
+     */
     private void eliminarCategoria() {
         Categoria seleccionada = tableProductos.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {

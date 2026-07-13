@@ -15,6 +15,11 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controlador de la vista de inicio de sesión.
+ * Valida credenciales contra la base de datos, establece la sesión global del usuario
+ * y navega al panel principal al autenticarse exitosamente.
+ */
 public class LoginController {
 
     @FXML
@@ -41,6 +46,10 @@ public class LoginController {
     private ProductoService productoService = new ProductoService();
     private SesionService sesionService = new SesionService();
 
+    /**
+     * Valida las credenciales ingresadas, inicia sesión persistente y navega al panel principal.
+     * Muestra alerta de advertencia si los campos están vacíos o las credenciales son incorrectas.
+     */
     @FXML
     public void handleLogin() {
         String rut = rutTextField.getText().trim();
@@ -78,7 +87,8 @@ public class LoginController {
     }
 
     /**
-     * Calcula y actualiza las métricas visuales del inventario en base a streams de Java
+     * Calcula métricas de inventario (productos activos, platillos, categorías, bajo stock)
+     * y actualiza los labels del dashboard correspondientes.
      */
     private void actualizarMetricas() {
         try {

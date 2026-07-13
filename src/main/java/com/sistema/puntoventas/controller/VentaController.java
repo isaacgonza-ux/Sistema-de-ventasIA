@@ -41,9 +41,11 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Controlador encargado de la gestión de la vista de ventas.
- * Permite registrar nuevas ventas, gestionar la tabla temporal de transacciones
- * y persistir la información en la base de datos a través de servicios.
+ * Controlador principal del módulo de ventas.
+ * Gestiona el registro de ventas con autocomplete de productos/platillos,
+ * cálculo automático de total, persistencia en BD y descuento de stock.
+ * Soporta ventas múltiples en tabla temporal, carga de historial por fecha
+ * y apertura de detalle de venta con doble clic.
  */
 public class VentaController {
 
@@ -86,8 +88,10 @@ public class VentaController {
     private final ContextMenu contextMenu = new ContextMenu();
 
     /**
-     * Método de inicialización automática de JavaFX.
-     * Configura el estado inicial de la vista.
+     * Configura las columnas de ambas tablas (venta actual e historial),
+     * carga catálogos de productos y platillos, establece autocomplete,
+     * cálculo automático de total, validación de campos y listener de doble clic
+     * para abrir detalle de venta.
      */
     @FXML
     public void initialize() {
@@ -192,8 +196,8 @@ public class VentaController {
     }
 
     /**
-     * Valida la entrada del usuario y agrega una venta a la lista temporal (TableView).
-     * Resuelve los productos ingresados mediante comas.
+     * Valida el formulario, resuelve productos/platillos del texto ingresado,
+     * multiplica por la cantidad y agrega la venta a la tabla temporal.
      */
     @FXML
     void agregarVenta(ActionEvent event) {
@@ -333,7 +337,8 @@ public class VentaController {
     }
 
     /**
-     * Abre el diálogo para cargar ventas históricas filtradas por fecha.
+     * Abre el diálogo de carga de ventas históricas, espera la selección de fecha
+     * y carga las ventas correspondientes en la tabla de historial.
      */
     @FXML
     void cargarVentaAplicacion(ActionEvent event) {
@@ -367,7 +372,8 @@ public class VentaController {
     }
 
     /**
-     * Prepara el formulario para una nueva sesión de venta, limpiando la tabla actual.
+     * Prepara el formulario para una nueva sesión de venta, limpiando la tabla
+     * y las listas de seguimiento de productos y platillos.
      */
     @FXML
     void cargarNuevaVenta(ActionEvent event) {
@@ -378,7 +384,8 @@ public class VentaController {
     }
 
     /**
-     * Elimina el registro seleccionado y actualiza las listas de items agregados.
+     * Elimina la venta seleccionada de la tabla temporal
+     * y sincroniza las listas de seguimiento de productos y platillos.
      */
     @FXML
     void eliminarVenta(ActionEvent event) {
@@ -395,7 +402,8 @@ public class VentaController {
     }
 
     /**
-     * Envía todos los registros de la tabla actual al servicio de persistencia.
+     * Persiste todas las ventas de la tabla en la base de datos,
+     * descuenta el stock de productos y platillos, y limpia las listas de seguimiento.
      */
     @FXML
     void guardarTablaEnBD(ActionEvent event) {

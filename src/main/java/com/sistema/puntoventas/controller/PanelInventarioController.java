@@ -27,6 +27,11 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+/**
+ * Controlador del panel de inventario.
+ * Permite registrar movimientos de inventario (entradas/salidas) con autocomplete de productos,
+ * muestra el historial de movimientos con formato de fecha y KPIs de inventario.
+ */
 public class PanelInventarioController implements Initializable {
 
     // --- ELEMENTOS DE LA INTERFAZ ---
@@ -60,6 +65,11 @@ public class PanelInventarioController implements Initializable {
     private ProductoRepositoryImpl productoRepo;
     private InventarioService inventarioService;
 
+    /**
+     * Inicializa repositorios, configura el ComboBox de tipos de movimiento,
+     * mapea las columnas de la tabla con formato de fecha, carga el historial
+     * y configura el autocomplete de productos.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // 1. Inicializar Repositorios y Servicios
@@ -156,6 +166,11 @@ public class PanelInventarioController implements Initializable {
         });
     }
 
+    /**
+     * Registra un movimiento de inventario validando campos obligatorios,
+     * resolviendo el producto por nombre o ID y delegando al servicio.
+     * Actualiza la tabla insertando el nuevo movimiento al inicio.
+     */
     private void registrarMovimientoAction(ActionEvent event) {
         try {
             // VALIDACIÓN: Campos incompletos

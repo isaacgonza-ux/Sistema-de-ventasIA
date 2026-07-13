@@ -21,6 +21,12 @@ import javafx.scene.paint.Color;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controlador del formulario de registro/edición de platillos.
+ * Permite definir nombre, precio, categoría y una lista temporal de ingredientes
+ * con cantidades y unidades de medida.
+ * Calcula el costo de producción en tiempo real al agregar ingredientes.
+ */
 public class PanelRegistroPlatillosController {
 
     @FXML
@@ -77,6 +83,10 @@ public class PanelRegistroPlatillosController {
 
     private ObservableList<DetallePlatillo> listaIngredientesTemporal = FXCollections.observableArrayList();
 
+    /**
+     * Inicializa servicios, carga categorías e ingredientes en los combo boxes,
+     * configura la tabla de ingredientes y asigna acciones a los botones.
+     */
     public void initialize() throws Exception {
 
 
@@ -146,6 +156,10 @@ public class PanelRegistroPlatillosController {
         colCostoProduccion.setText("Costo Ingrediente");
     }
 
+    /**
+     * Agrega el ingrediente seleccionado a la lista temporal tras validación de cantidad y stock.
+     * Convierte la cantidad según la unidad de medida y actualiza el costo total.
+     */
     @FXML
     public void agregarIngrediente(ActionEvent event) {
         Producto prodSeleccionado = cmbIngredientes.getValue();
@@ -191,6 +205,10 @@ public class PanelRegistroPlatillosController {
         }
     }
 
+    /**
+     * Registra un nuevo platillo con sus ingredientes, calcula el costo de producción
+     * y lo envía al servicio para persistir en la base de datos.
+     */
     @FXML
     public void registrarPlatillo(ActionEvent event) {
         try {
@@ -260,6 +278,10 @@ public class PanelRegistroPlatillosController {
         }
     }
 
+    /**
+     * Actualiza un platillo existente con los datos del formulario.
+     * Preserva el stockActual y fabricados del platillo original.
+     */
     @FXML
     public void actualizarPlatillo(ActionEvent event) {
         try {
@@ -314,6 +336,10 @@ public class PanelRegistroPlatillosController {
         }
     }
 
+    /**
+     * Carga los datos de un platillo existente en el formulario para modo edición.
+     * Selecciona la categoría, carga los ingredientes y cambia el botón a "Actualizar Platillo".
+     */
     public void cargarDatosParaEdicion(Platillo platillo) {
         this.platilloAEditar = platillo;
         if (platillo == null) {

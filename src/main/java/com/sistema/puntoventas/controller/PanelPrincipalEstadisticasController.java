@@ -30,6 +30,13 @@ import java.util.ResourceBundle;
 import javafx.concurrent.Task;
 import javafx.application.Platform;
 
+/**
+ * Controlador del panel de estadísticas y predicciones.
+ * Muestra reporte financiero (ingresos, pérdidas, utilidad neta, ticket promedio),
+ * ranking de productos más vendidos, ventas por vendedor, actividad reciente
+ * y predicción de stock con alertas de riesgo.
+ * Actualiza automáticamente los datos cada 30 segundos.
+ */
 public class PanelPrincipalEstadisticasController implements Initializable {
 
     @FXML
@@ -87,6 +94,11 @@ public class PanelPrincipalEstadisticasController implements Initializable {
     private Timeline actualizacionAutomatica;
     private static final int INTERVALO_ACTUALIZACION = 30; // segundos
 
+    /**
+     * Inicializa las columnas de predicción y ranking, carga los datos financieros,
+     * el ranking de productos, ventas por vendedor, actividad reciente
+     * e inicia la actualización automática periódica.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         IEstadisticasRepository estadisticasRepository = new EstadisticasRepositoryImpl();
@@ -120,6 +132,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         actualizacionAutomatica.play();
     }
 
+    /**
+     * Detiene la actualización automática periódica del panel.
+     */
     public void detenerActualizacion() {
         if (actualizacionAutomatica != null) {
             actualizacionAutomatica.stop();
@@ -169,6 +184,10 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         }
     }
 
+    /**
+     * Carga el reporte financiero del mes actual (ingresos, pérdidas, utilidad neta)
+     * y calcula el ticket promedio estimado.
+     */
     private void cargarReporteFinanciero() {
         String periodo = LocalDate.now().toString().substring(0, 7);
 
@@ -185,6 +204,10 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         }
     }
 
+    /**
+     * Ejecuta la predicción de stock en un hilo background y actualiza la tabla
+     * de predicciones con los resultados (días restantes, índice de riesgo, cantidad sugerida).
+     */
     @FXML
     private void handleEjecutarPrediccion() {
         btnEjecutarPrediccion.setDisable(true);
@@ -211,6 +234,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         new Thread(task, "Prediccion-Worker").start();
     }
 
+    /**
+     * Carga el ranking de los 5 vendedores con más ventas en un VBox dinámico.
+     */
     private void cargarVentasUsuarios() {
         vboxVentasUsuarios.getChildren().clear();
 
@@ -228,6 +254,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
 
     }
 
+    /**
+     * Carga el top 5 de productos más vendidos en la tabla de ranking.
+     */
     private void cargarRankingProductos() {
         List<RankingProductosDTO> topProductos = estadisticaService.obtenerRankingProductos(5);
 
@@ -243,6 +272,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         tableRankingProductos.getItems().setAll(topProductos);
     }
 
+    /**
+     * Carga las últimas 20 entradas de actividad reciente del sistema en la tabla correspondiente.
+     */
     private void cargarHistorialActividad() {
         List<String> actividades = estadisticaService.obtenerUltimasActividades(20);
 

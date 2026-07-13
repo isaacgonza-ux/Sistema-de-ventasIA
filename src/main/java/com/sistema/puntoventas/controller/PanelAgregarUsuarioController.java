@@ -19,6 +19,11 @@ import javafx.scene.control.TextFormatter;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+/**
+ * Controlador del formulario modal para registrar o editar usuarios.
+ * Adapta dinámicamente entre modo registro y modo edición,
+ * validando campos obligatorios y restricciones de formato (RUT 12 caracteres, teléfono 9 dígitos).
+ */
 public class PanelAgregarUsuarioController implements Initializable {
 
     @FXML private Button btnRegistrar;
@@ -34,6 +39,10 @@ public class PanelAgregarUsuarioController implements Initializable {
     private boolean modoEdicion = false;
     private Usuario usuarioAEditar = null;
 
+    /**
+     * Configura la validación de campos vacíos, el combo box de roles
+     * y las restricciones de caracteres para RUT (máx. 12) y teléfono (solo 9 dígitos).
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // El helper resaltarSiVacio acepta TextField... por eso no podemos pasar un ComboBox aquí.
@@ -89,10 +98,18 @@ public class PanelAgregarUsuarioController implements Initializable {
     // Método adaptador mínimo para que otras clases (FXML loaders) puedan
     // invocar la carga de datos con el nombre esperado `cargarDatosUsuario`.
     // Internamente reutiliza `setUsuarioAEditar` para aplicar el mismo comportamiento.
+    /**
+     * Carga los datos de un usuario existente en el formulario para modo edición.
+     * Cambia el texto del botón a "Actualizar" y deshabilita el campo RUT.
+     */
     public void cargarDatosUsuario(Usuario usuario) {
         setUsuarioAEditar(usuario);
     }
 
+    /**
+     * Registra un nuevo usuario o actualiza uno existente según el modo actual.
+     * Muestra alerta de éxito o error según la respuesta del servicio.
+     */
     @FXML
     void registrarUsuario(ActionEvent event) {
         try {

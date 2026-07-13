@@ -9,6 +9,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+/**
+ * Controlador del modal de fabricación de platillos.
+ * Muestra los datos del platillo seleccionado (nombre, fabricados actuales, fabricables disponibles),
+ * permite ingresar la cantidad a fabricar y descuenta los ingredientes del inventario.
+ */
 public class PanelFabricarPlatilloController {
 
     @FXML
@@ -35,6 +40,9 @@ public class PanelFabricarPlatilloController {
     private PlatilloService platilloService;
     private Platillo platilloSeleccionado;
 
+    /**
+     * Inicializa el servicio y configura las acciones de los botones confirmar y cancelar.
+     */
     public void initialize() {
         platilloService = new PlatilloService();
 
@@ -67,6 +75,10 @@ public class PanelFabricarPlatilloController {
         }
     }
 
+    /**
+     * Valida la cantidad ingresada, descuenta ingredientes del inventario,
+     * incrementa el contador de fabricados y actualiza los labels del modal.
+     */
     private void confirmarFabricacion() {
         if (platilloSeleccionado == null) return;
 

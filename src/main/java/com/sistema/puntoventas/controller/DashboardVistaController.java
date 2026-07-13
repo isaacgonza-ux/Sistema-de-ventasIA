@@ -15,6 +15,11 @@ import javafx.scene.input.MouseEvent;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controlador del dashboard principal.
+ * Muestra métricas resumen (total usuarios, productos, ventas) y tarjetas de navegación
+ * que permiten acceder rápidamente a cada módulo del sistema.
+ */
 public class DashboardVistaController {
 
     @FXML private Label lblTotalCompras;
@@ -26,6 +31,9 @@ public class DashboardVistaController {
     private ProductoService productoService;
     private VentaService ventaService;
 
+    /**
+     * Inicializa los servicios y carga las métricas del dashboard.
+     */
     @FXML
     public void initialize() {
         usuarioService = new UsuarioService();
@@ -55,43 +63,67 @@ public class DashboardVistaController {
 
     // --- MÉTODOS PARA CAMBIAR DE VISTA (TARJETAS) ---
 
+    /**
+     * Recarga las métricas del dashboard al hacer clic en la tarjeta de Dashboard.
+     */
     @FXML
     public void abrirModuloDashboard(MouseEvent event) {
         cargarMetricas();
     }
 
+    /**
+     * Navega al módulo de usuarios.
+     */
     @FXML
     public void abrirModuloUsuarios(MouseEvent event) {
         cargarVista("/com/sistema/puntoventas/PanelPrincipalUsuarios.fxml");
     }
 
+    /**
+     * Navega al módulo de productos.
+     */
     @FXML
     public void abrirModuloProductos(MouseEvent event) {
         // CORREGIDO: Se cambió a PanelInventario.fxml que es tu archivo real
         cargarVista("/com/sistema/puntoventas/PanelPrincipalProductos.fxml");
     }
 
+    /**
+     * Navega al módulo de ventas/órdenes.
+     */
     @FXML
     public void abrirModuloOrdenes(MouseEvent event) {
         cargarVista("/com/sistema/puntoventas/panelVentas.fxml");
     }
 
+    /**
+     * Navega al módulo de categorías.
+     */
     @FXML
     public void abrirModuloCategorias(MouseEvent event) {
         cargarVista("/com/sistema/puntoventas/PanelPrincipalCategorias.fxml");
     }
 
+    /**
+     * Navega al módulo de reportes/estadísticas.
+     */
     @FXML
     public void abrirModuloReportes(MouseEvent event) {
         cargarVista("/com/sistema/puntoventas/PanelPrincipalEstadisticasVista.fxml");
     }
 
+    /**
+     * Navega al módulo de perfil (redirige a usuarios temporalmente).
+     */
     @FXML
     public void abrirModuloPerfil(MouseEvent event) {
         // Si no tienes FXML de perfil aún, cargará el de usuarios temporalmente
         cargarVista("/com/sistema/puntoventas/PanelPrincipalUsuarios.fxml");
     }
 
+    /**
+     * Navega al módulo de tienda/inventario.
+     */
     @FXML
     public void abrirModuloTienda(MouseEvent event) {
         // Si no tienes FXML de tienda aún, cargará el de usuarios temporalmente

@@ -20,6 +20,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controlador del panel principal de navegación.
+ * Gestiona el menú lateral, la carga de módulos en el área de contenido,
+ * el control de acceso por rol (ADMIN vs VENDEDOR) y el cierre de sesión.
+ * Mantiene un cache de vistas para preservar estado entre navegaciones.
+ */
 public class PanelPrincipalVistaController {
 
     @FXML private Button btnDashboard;
@@ -43,6 +49,11 @@ public class PanelPrincipalVistaController {
     // Cache para almacenar las vistas ya cargadas y preservar su estado (tablas, textos, etc.)
     private final Map<String, Node> vistasCache = new HashMap<>();
 
+    /**
+     * Carga el dashboard por defecto, configura las acciones de navegación del menú lateral
+     * y aplica restricciones de acceso según el rol del usuario logueado.
+     * Los botones de Usuarios, Estadísticas, Inventario e IA SQL se deshabilitan para VENDEDOR.
+     */
     @FXML
     public void initialize() {
         // Cargar el Dashboard por defecto al iniciar
@@ -111,7 +122,8 @@ public class PanelPrincipalVistaController {
     }
 
     /**
-     * Lógica de Cierre de Sesión con Ventana de Confirmación
+     * Limpia la sesión global del usuario, cierra la sesión persistente
+     * y navega de vuelta a la vista de login.
      */
     private void cerrarSesion() {
         // 1. Desplegamos la alerta de confirmación usando tu clase utilitaria MensajesAlerta
@@ -159,6 +171,10 @@ public class PanelPrincipalVistaController {
         }
     }
 
+    /**
+     * Carga un módulo FXML en el área de contenido principal.
+     * Utiliza cache para la vista de ventas y recarga siempre el dashboard.
+     */
     private void cargarVistaModulo(String archivoFxml, Button botonActivo) {
         try {
             Node vista;

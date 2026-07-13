@@ -14,6 +14,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 
+/**
+ * Controlador del modal de detalle de venta.
+ * Muestra la información completa de una venta (fecha, tipo de pago, total)
+ * y una tabla con el desglose de productos y platillos vendidos con sus precios.
+ */
 public class DetalleVentaController {
 
     @FXML
@@ -40,6 +45,10 @@ public class DetalleVentaController {
     @FXML
     private Button btnCerrar;
 
+    /**
+     * Configura las columnas de la tabla de detalle (nombre, tipo, precio)
+     * y el botón de cerrar.
+     */
     public void initialize() {
         colNombre.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().nombre));
         colTipo.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().tipo));
@@ -50,6 +59,10 @@ public class DetalleVentaController {
         }
     }
 
+    /**
+     * Carga los datos de la venta en el modal: labels de fecha, tipo de pago y total,
+     * y la tabla de detalle con productos y platillos.
+     */
     public void cargarDetalle(ventaAplicacion ventaApp) {
         if (ventaApp == null) return;
 

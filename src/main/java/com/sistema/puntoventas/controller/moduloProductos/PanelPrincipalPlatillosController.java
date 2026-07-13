@@ -22,6 +22,12 @@ import java.util.List;
 
 import static com.sistema.puntoventas.util.MensajesAlerta.mostrarMensaje;
 
+/**
+ * Controlador del panel principal de platillos.
+ * Muestra la tabla de platillos con KPIs de métricas, permite agregar, editar,
+ * eliminar y fabricar platillos.
+ * Calcula el stock disponible en tiempo real (fabricables) al cargar la tabla.
+ */
 public class PanelPrincipalPlatillosController {
 
     @FXML
@@ -100,6 +106,10 @@ public class PanelPrincipalPlatillosController {
         this.productoService = new ProductoService();
     }
 
+    /**
+     * Configura las columnas de la tabla (estado como texto, precio formateado),
+     * carga los platillos con stock calculado, métricas y asigna acciones a los botones.
+     */
     public void initialize() {
         configurarTabla();
         cargarPlatillos();
@@ -170,6 +180,10 @@ public class PanelPrincipalPlatillosController {
         });
     }
 
+    /**
+     * Carga la lista de platillos con receta completa, calcula el stock disponible
+     * en tiempo real (fabricables) para cada uno y actualiza la tabla.
+     */
     private void cargarPlatillos() {
         try {
 
@@ -194,6 +208,10 @@ public class PanelPrincipalPlatillosController {
         }
     }
 
+    /**
+     * Abre el formulario de registro de platillo en una ventana modal.
+     * Al cerrar, recarga la tabla de platillos y métricas.
+     */
     private void abrirFormularioAgregarPlatillo() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/PanelRegistroPlatillos.fxml"));
@@ -211,6 +229,10 @@ public class PanelPrincipalPlatillosController {
         }
     }
 
+    /**
+     * Abre el formulario de edición con los datos del platillo seleccionado.
+     * Carga los ingredientes existentes en la tabla temporal del formulario.
+     */
     private void editarPlatillo(javafx.event.ActionEvent event) {
         Platillo seleccionado = tablePlatillos.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
@@ -240,6 +262,10 @@ public class PanelPrincipalPlatillosController {
         }
     }
 
+    /**
+     * Abre el modal de fabricación con los datos del platillo seleccionado.
+     * Muestra fabricados actuales, fabricables disponibles y campo de cantidad.
+     */
     private void fabricarPlatillo() {
         Platillo seleccionado = tablePlatillos.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
@@ -269,6 +295,10 @@ public class PanelPrincipalPlatillosController {
         }
     }
 
+    /**
+     * Elimina el platillo seleccionado tras confirmación del usuario.
+     * Si tiene asociaciones, muestra un aviso en lugar de eliminarlo.
+     */
     private void eliminarPlatillo() {
         Platillo seleccionado = tablePlatillos.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {

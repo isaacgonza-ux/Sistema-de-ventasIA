@@ -24,6 +24,12 @@ import javafx.stage.Stage;
 import java.net.URL;
 import java.util.*;
 
+/**
+ * Controlador de la vista de IA SQL (Natural Language to SQL).
+ * Permite consultar la base de datos en lenguaje natural usando Gemini o Qwen local,
+ * muestra resultados en tabla dinámica y permite exportar a CSV.
+ * Gestiona la configuración de API Key de Gemini con encriptación.
+ */
 public class VistaIASqlController implements Initializable {
 
     @FXML
@@ -58,6 +64,10 @@ public class VistaIASqlController implements Initializable {
     private ILLMRepository llmRepository;
     private IConsultaSQLRepository consultaRepository;
 
+    /**
+     * Inicializa el servicio de IA SQL, configura el choice box de modo (Gemini por defecto),
+     * asigna acciones a los botones y establece el placeholder de la tabla de resultados.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         this.llmRepository = new LLMRepositoryImpl();
@@ -120,6 +130,10 @@ public class VistaIASqlController implements Initializable {
         lblSqlGenerado.setManaged(true);
     }
 
+    /**
+     * Abre un diálogo para configurar la API Key de Gemini.
+     * Permite ingresar, eliminar o actualizar la clave encriptada.
+     */
     private void configurarApiKey() {
         String keyActual = llmRepository.obtenerApiKey();
         String keyLegible = "";
@@ -166,6 +180,11 @@ public class VistaIASqlController implements Initializable {
         }
     }
 
+    /**
+     * Ejecuta la consulta en lenguaje natural en un hilo background,
+     * genera columnas dinámicas con los resultados y muestra el SQL generado.
+     * Deshabilita el botón durante la consulta y habilita el botón de reporte si hay datos.
+     */
     @FXML
     private void ejecutarConsulta() {
         String consulta = txtPrompt.getText().trim();
@@ -329,6 +348,9 @@ public class VistaIASqlController implements Initializable {
     }
 
 
+    /**
+     * Exporta los resultados de la consulta a un archivo CSV usando el ExportadorCSV.
+     */
     private void exportarReporte(){
         if(DatosConsultados == null || DatosConsultados.isEmpty()) return;
 

@@ -9,7 +9,7 @@
 .card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 18;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
     -fx-border-radius: 18;
     -fx-effect: dropshadow(gaussian, rgba(13, 59, 53, 0.10), 26, 0.2, 0, 8);
 }
@@ -36,7 +36,7 @@
 
 .field {
     -fx-background-color: #F7FDFC;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-padding: 9 12;
@@ -59,7 +59,7 @@
 }
 
 .btn-primary {
-    -fx-background-color: linear-gradient(to right, #115E53, #1A7A6A);
+    -fx-background-color: #2EC4B6;
     -fx-text-fill: white;
     -fx-font-size: 13px;
     -fx-font-weight: 700;
@@ -70,11 +70,11 @@
 }
 
 .btn-primary:hover {
-    -fx-background-color: linear-gradient(to right, #0D3B35, #115E53);
+    -fx-background-color: #25A99D;
 }
 
 .btn-primary:pressed {
-    -fx-background-color: #0A2E2A;
+    -fx-background-color: #1A7A6A;
 }
 
 .summary-bar {
@@ -85,7 +85,7 @@
 .summary-card {
     -fx-background-color: linear-gradient(to bottom, #ffffff, #F7FDFC);
     -fx-background-radius: 18;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
     -fx-border-radius: 18;
     -fx-padding: 12 10;
     -fx-effect: dropshadow(gaussian, rgba(13, 59, 53, 0.08), 18, 0.18, 0, 6);
@@ -122,7 +122,7 @@
 
 .table-view {
     -fx-background-color: transparent;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
     -fx-border-radius: 12;
     -fx-border-width: 1px;
     -fx-background-radius: 12;
@@ -132,14 +132,14 @@
     -fx-background-color: #EFF9F7;
     -fx-background-radius: 12 12 0 0;
     -fx-border-width: 0 0 1px 0;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
 }
 
 .table-view .column-header, .table-view .filler {
     -fx-background-color: transparent;
     -fx-size: 40px;
     -fx-border-width: 0 1px 0 0;
-    -fx-border-color: #D1E5DE;
+    -fx-border-color: #9ACEC5;
     -fx-padding: 0 10;
 }
 

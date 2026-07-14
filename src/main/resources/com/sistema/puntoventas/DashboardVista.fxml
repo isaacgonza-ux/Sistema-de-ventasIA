@@ -8,14 +8,14 @@
         <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
 
             <center>
-                <ScrollPane fitToWidth="true" style="-fx-background-color: #FFF5EB; -fx-border-color: transparent;">
+                <ScrollPane fitToWidth="true" style="-fx-background-color: #EFF9F7; -fx-border-color: transparent;">
                     <content>
-                        <StackPane fx:id="contentArea" style="-fx-background-color: #FFF5EB;">
+                        <StackPane fx:id="contentArea" style="-fx-background-color: #EFF9F7;">
                             <VBox spacing="25.0" style="-fx-padding: 40;">
 
                                 <VBox spacing="5.0">
-                                    <Label style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #3E2723;" text="Dashboard" />
-                                    <Label style="-fx-font-size: 16px; -fx-text-fill: #8D6E63;" text="Resumen general de las actividades del sistema" />
+                                    <Label style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #1A3C38;" text="Dashboard" />
+                                    <Label style="-fx-font-size: 16px; -fx-text-fill: #5A8F84;" text="Resumen general de las actividades del sistema" />
                                 </VBox>
 
                                 <HBox spacing="25.0">
@@ -58,45 +58,45 @@
                                         <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
                                     </columnConstraints>
                                     <children>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloDashboard" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="⏱️" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Dashboard" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Resumen de métricas y estadísticas." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloDashboard" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="⏱️" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Dashboard" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Resumen de métricas y estadísticas." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloOrdenes" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="🛒" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Ventas" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Gestión de ventas y pedidos." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloOrdenes" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="🛒" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Ventas" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Gestión de ventas y pedidos." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloProductos" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="📦" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Productos" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Control total de inventario." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloProductos" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="📦" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Productos" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Control total de inventario." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloCategorias" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="🏷️" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Categorías" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Organización por rubros." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloCategorias" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="🏷️" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Categorías" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Organización por rubros." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloUsuarios" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="👥" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Usuarios" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Administración de cuentas." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloUsuarios" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="👥" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Usuarios" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Administración de cuentas." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloReportes" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="📊" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Reportes" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Informes financieros detallados." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloReportes" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="📊" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Reportes" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Informes financieros detallados." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloPerfil" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="👤" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Perfil" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Ajustes de datos personales." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloPerfil" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="👤" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Perfil" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Ajustes de datos personales." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
-                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloTienda" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #D4893B;" text="🏪" />
-                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #3E2723;" text="Tienda" />
-                                            <Label alignment="CENTER" style="-fx-text-fill: #8D6E63; -fx-font-size: 13px;" text="Vista pública de la tienda." textAlignment="CENTER" wrapText="true" />
+                                        <VBox alignment="CENTER" onMouseClicked="#abrirModuloTienda" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4); -fx-padding: 30; -fx-cursor: hand;" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 40px; -fx-text-fill: #2EC4B6;" text="🏪" />
+                                            <Label style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1A3C38;" text="Tienda" />
+                                            <Label alignment="CENTER" style="-fx-text-fill: #5A8F84; -fx-font-size: 13px;" text="Vista pública de la tienda." textAlignment="CENTER" wrapText="true" />
                                         </VBox>
                                     </children>
                                     <rowConstraints>

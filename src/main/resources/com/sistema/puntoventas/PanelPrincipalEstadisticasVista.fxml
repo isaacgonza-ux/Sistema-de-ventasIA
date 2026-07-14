@@ -17,7 +17,7 @@
 
                   <Label styleClass="title" text="Panel de Control y Auditoría">
                      <font>
-                        <Font name="Arial" size="28.0" />
+                        <Font name="Inter" size="28.0" />
                      </font>
                   </Label>
 
@@ -26,64 +26,64 @@
                          <Pane prefHeight="130.0" styleClass="card-kpi-blue" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
                             <children>
                                <Label layoutX="25.0" layoutY="15.0" text="Ingresos Brutos" textFill="WHITE">
-                                  <font><Font name="Arial" size="14.0" /></font>
+                                  <font><Font name="Inter" size="14.0" /></font>
                                </Label>
                                <Label fx:id="lblIngresosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                  <font><Font name="Arial" size="24.0" /></font>
+                                  <font><Font name="Inter" size="24.0" /></font>
                                </Label>
-                               <Label layoutX="25.0" layoutY="95.0" text="Total de ventas del periodo" textFill="#F5EDE6" />
+                               <Label layoutX="25.0" layoutY="95.0" text="Total de ventas del periodo" textFill="#E8F4F0" />
                             </children>
                          </Pane>
                          <Pane prefHeight="130.0" styleClass="card-kpi-green" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
                             <children>
                                <Label layoutX="25.0" layoutY="15.0" text="Utilidad Real" textFill="WHITE">
-                                  <font><Font name="Arial" size="14.0" /></font>
+                                  <font><Font name="Inter" size="14.0" /></font>
                                </Label>
                                <Label fx:id="lblUtilidadNeta" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                  <font><Font name="Arial" size="24.0" /></font>
+                                  <font><Font name="Inter" size="24.0" /></font>
                                </Label>
-                               <Label layoutX="25.0" layoutY="95.0" text="Ganancia neta calculada" textFill="#E8F0E4" />
+                               <Label layoutX="25.0" layoutY="95.0" text="Ganancia neta calculada" textFill="#E8F4F0" />
                             </children>
                          </Pane>
                          <Pane prefHeight="130.0" styleClass="card-kpi-mocha" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
                             <children>
                                <Label layoutX="25.0" layoutY="15.0" text="Gastos Operativos" textFill="WHITE">
-                                  <font><Font name="Arial" size="14.0" /></font>
+                                  <font><Font name="Inter" size="14.0" /></font>
                                </Label>
                                <Label fx:id="lblGastosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                  <font><Font name="Arial" size="24.0" /></font>
+                                  <font><Font name="Inter" size="24.0" /></font>
                                </Label>
-                               <Label layoutX="25.0" layoutY="95.0" text="Egresos del periodo" textFill="#F5E6D0" />
+                               <Label layoutX="25.0" layoutY="95.0" text="Egresos del periodo" textFill="#E8F4F0" />
                             </children>
                          </Pane>
                          <Pane prefHeight="130.0" styleClass="card-kpi-yellow" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
                             <children>
                                <Label layoutX="25.0" layoutY="15.0" text="Ticket Promedio" textFill="WHITE">
-                                  <font><Font name="Arial" size="14.0" /></font>
+                                  <font><Font name="Inter" size="14.0" /></font>
                                </Label>
                                <Label fx:id="lblTicketPromedio" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                  <font><Font name="Arial" size="24.0" /></font>
+                                  <font><Font name="Inter" size="24.0" /></font>
                                </Label>
-                               <Label layoutX="25.0" layoutY="95.0" text="Promedio por transacción" textFill="#FDF3E0" />
+                               <Label layoutX="25.0" layoutY="95.0" text="Promedio por transacción" textFill="#E8F4F0" />
                             </children>
                          </Pane>
                          <Pane prefHeight="130.0" styleClass="card-kpi-red" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
                             <children>
                                <Label layoutX="25.0" layoutY="15.0" text="Pérdidas de Inventario" textFill="WHITE">
-                                  <font><Font name="Arial" size="14.0" /></font>
+                                  <font><Font name="Inter" size="14.0" /></font>
                                </Label>
                                <Label fx:id="lblPerdidasTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                  <font><Font name="Arial" size="24.0" /></font>
+                                  <font><Font name="Inter" size="24.0" /></font>
                                </Label>
-                               <Label layoutX="25.0" layoutY="95.0" text="Mermas y ajustes manuales" textFill="#FDE8E0" />
+                               <Label layoutX="25.0" layoutY="95.0" text="Mermas y ajustes manuales" textFill="#E8F4F0" />
                             </children>
                          </Pane>
                      </children>
                   </HBox>
 
-                  <Label styleClass="subtitle" text="Análisis Predictivo y Reabastecimiento" textFill="#8D6E63">
+                  <Label styleClass="subtitle" text="Análisis Predictivo y Reabastecimiento" textFill="#5A8F84">
                      <font>
-                        <Font name="Arial" size="18.0" />
+                        <Font name="Inter" size="18.0" />
                      </font>
                   </Label>
 
@@ -95,8 +95,8 @@
                            </padding>
                            <children>
                                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                  <Label text="Productos con Riesgo de Stock" textFill="#5D4037">
-                                     <font><Font name="Arial" size="16.0" /></font>
+                                  <Label text="Productos con Riesgo de Stock" textFill="#2D5F56">
+                                     <font><Font name="Inter" size="16.0" /></font>
                                   </Label>
                                   <Button fx:id="btnEjecutarPrediccion" onAction="#handleEjecutarPrediccion" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Ejecutar Predicción" />
                                </HBox>
@@ -119,8 +119,8 @@
                                     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                                  </padding>
                                  <children>
-                                    <Label text="Rendimiento por Vendedor" textFill="#5D4037">
-                                       <font><Font name="Arial" size="14.0" /></font>
+                                    <Label text="Rendimiento por Vendedor" textFill="#2D5F56">
+                                       <font><Font name="Inter" size="14.0" /></font>
                                     </Label>
                                     <VBox fx:id="vboxVentasUsuarios" prefHeight="120.0" spacing="4.0" VBox.vgrow="ALWAYS" />
                                  </children>
@@ -131,8 +131,8 @@
                                     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                                  </padding>
                                  <children>
-                                    <Label text="Ranking de productos más vendidos" textFill="#5D4037">
-                                       <font><Font name="Arial" size="14.0" /></font>
+                                    <Label text="Ranking de productos más vendidos" textFill="#2D5F56">
+                                       <font><Font name="Inter" size="14.0" /></font>
                                     </Label>
                                     <TableView fx:id="tableRankingProductos" prefHeight="150.0" VBox.vgrow="ALWAYS">
                                        <columnResizePolicy>
@@ -150,9 +150,9 @@
                      </children>
                   </HBox>
 
-                  <Label styleClass="subtitle" text="Auditoría de Sistema y Alertas Críticas" textFill="#8D6E63">
+                  <Label styleClass="subtitle" text="Auditoría de Sistema y Alertas Críticas" textFill="#5A8F84">
                      <font>
-                        <Font name="Arial" size="18.0" />
+                        <Font name="Inter" size="18.0" />
                      </font>
                   </Label>
 
@@ -161,10 +161,10 @@
                         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                      </padding>
                      <children>
-                        <Label text="Registro de Actividad Reciente" textFill="#5D4037">
-                           <font><Font name="Arial" size="16.0" /></font>
+                        <Label text="Registro de Actividad Reciente" textFill="#2D5F56">
+                           <font><Font name="Inter" size="16.0" /></font>
                         </Label>
-                        <Label text="Monitoreo de ventas e inventario recientes" textFill="#A0806E">
+                        <Label text="Monitoreo de ventas e inventario recientes" textFill="#5A8F84">
                            <font><Font size="12.0" /></font>
                         </Label>
                         <TableView fx:id="tableActividadReciente" prefHeight="250.0" VBox.vgrow="ALWAYS">

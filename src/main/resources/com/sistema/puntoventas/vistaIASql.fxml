@@ -24,13 +24,13 @@
                <children>
                   <Label text="Consultas Inteligentes SQL">
                      <font>
-                        <Font name="Arial" size="28.0" />
+                        <Font name="Inter" size="28.0" />
                      </font>
                   </Label>
 
-                  <Label text="Escribe en lenguaje natural lo que deseas consultar. Ej: &quot;productos con bajo stock&quot; o &quot;ventas de la semana&quot;" textFill="#8D6E63">
+                  <Label text="Escribe en lenguaje natural lo que deseas consultar. Ej: &quot;productos con bajo stock&quot; o &quot;ventas de la semana&quot;" textFill="#5A8F84">
                      <font>
-                        <Font name="Arial" size="13.0" />
+                        <Font name="Inter" size="13.0" />
                      </font>
                   </Label>
 
@@ -63,9 +63,9 @@
                         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                      </padding>
                      <children>
-                        <Label text="Resultados" textFill="#5D4037">
+                        <Label text="Resultados" textFill="#2D5F56">
                            <font>
-                              <Font name="Arial" size="16.0" />
+                              <Font name="Inter" size="16.0" />
                            </font>
                         </Label>
                         <TableView fx:id="tableResultados" prefHeight="400.0" VBox.vgrow="ALWAYS" />

@@ -21,7 +21,10 @@ public class GastoService {
         this.auditoriaService = auditoriaService;
     }
 
-    public void registrarGasto(Gasto gasto) {
+    public void registrarGasto(Gasto gasto) throws Exception {
+        if(gasto.getMonto() <=0){
+            throw new Exception("El monto del gasto debe ser mayor a cero.");
+        }
         gastoRepository.registrarGasto(gasto);
         auditoriaService.registrar("FINANZAS", "Gasto", "REGISTRO",
                 "Gasto registrado: " + gasto.getNombre() + " - $" + String.format("%.2f", gasto.getMonto()),
@@ -29,6 +32,7 @@ public class GastoService {
     }
 
     public double obtenerTotalGastos(String periodo) {
+        if(periodo == null) return 0.0;
         return gastoRepository.obtenerTotalGastos(periodo);
     }
 

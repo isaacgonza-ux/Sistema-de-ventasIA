@@ -23,50 +23,61 @@
 
                   <HBox spacing="20.0">
                      <children>
-                        <Pane prefHeight="130.0" styleClass="card-kpi-blue" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label layoutX="25.0" layoutY="15.0" text="Ingresos Brutos" textFill="WHITE">
-                                 <font><Font name="Arial" size="14.0" /></font>
-                              </Label>
-                              <Label fx:id="lblIngresosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                 <font><Font name="Arial" size="32.0" /></font>
-                              </Label>
-                              <Label layoutX="25.0" layoutY="100.0" text="Total de ventas del periodo" textFill="#F5EDE6" />
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="130.0" styleClass="card-kpi-green" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label layoutX="25.0" layoutY="15.0" text="Utilidad Real" textFill="WHITE">
-                                 <font><Font name="Arial" size="14.0" /></font>
-                              </Label>
-                              <Label fx:id="lblUtilidadNeta" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                 <font><Font name="Arial" size="32.0" /></font>
-                              </Label>
-                              <Label layoutX="25.0" layoutY="100.0" text="Ganancia neta calculada" textFill="#E8F0E4" />
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="130.0" styleClass="card-kpi-yellow" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label layoutX="25.0" layoutY="15.0" text="Ticket Promedio" textFill="WHITE">
-                                 <font><Font name="Arial" size="14.0" /></font>
-                              </Label>
-                              <Label fx:id="lblTicketPromedio" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                 <font><Font name="Arial" size="32.0" /></font>
-                              </Label>
-                              <Label layoutX="25.0" layoutY="100.0" text="Promedio por transacción" textFill="#FDF3E0" />
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="130.0" styleClass="card-kpi-red" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label layoutX="25.0" layoutY="15.0" text="Pérdidas de Inventario" textFill="WHITE">
-                                 <font><Font name="Arial" size="14.0" /></font>
-                              </Label>
-                              <Label fx:id="lblPerdidasTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
-                                 <font><Font name="Arial" size="32.0" /></font>
-                              </Label>
-                              <Label layoutX="25.0" layoutY="100.0" text="Mermas y ajustes manuales" textFill="#FDE8E0" />
-                           </children>
-                        </Pane>
+                         <Pane prefHeight="130.0" styleClass="card-kpi-blue" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
+                            <children>
+                               <Label layoutX="25.0" layoutY="15.0" text="Ingresos Brutos" textFill="WHITE">
+                                  <font><Font name="Arial" size="14.0" /></font>
+                               </Label>
+                               <Label fx:id="lblIngresosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                                  <font><Font name="Arial" size="24.0" /></font>
+                               </Label>
+                               <Label layoutX="25.0" layoutY="95.0" text="Total de ventas del periodo" textFill="#F5EDE6" />
+                            </children>
+                         </Pane>
+                         <Pane prefHeight="130.0" styleClass="card-kpi-green" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
+                            <children>
+                               <Label layoutX="25.0" layoutY="15.0" text="Utilidad Real" textFill="WHITE">
+                                  <font><Font name="Arial" size="14.0" /></font>
+                               </Label>
+                               <Label fx:id="lblUtilidadNeta" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                                  <font><Font name="Arial" size="24.0" /></font>
+                               </Label>
+                               <Label layoutX="25.0" layoutY="95.0" text="Ganancia neta calculada" textFill="#E8F0E4" />
+                            </children>
+                         </Pane>
+                         <Pane prefHeight="130.0" styleClass="card-kpi-mocha" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
+                            <children>
+                               <Label layoutX="25.0" layoutY="15.0" text="Gastos Operativos" textFill="WHITE">
+                                  <font><Font name="Arial" size="14.0" /></font>
+                               </Label>
+                               <Label fx:id="lblGastosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                                  <font><Font name="Arial" size="24.0" /></font>
+                               </Label>
+                               <Label layoutX="25.0" layoutY="95.0" text="Egresos del periodo" textFill="#F5E6D0" />
+                            </children>
+                         </Pane>
+                         <Pane prefHeight="130.0" styleClass="card-kpi-yellow" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
+                            <children>
+                               <Label layoutX="25.0" layoutY="15.0" text="Ticket Promedio" textFill="WHITE">
+                                  <font><Font name="Arial" size="14.0" /></font>
+                               </Label>
+                               <Label fx:id="lblTicketPromedio" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                                  <font><Font name="Arial" size="24.0" /></font>
+                               </Label>
+                               <Label layoutX="25.0" layoutY="95.0" text="Promedio por transacción" textFill="#FDF3E0" />
+                            </children>
+                         </Pane>
+                         <Pane prefHeight="130.0" styleClass="card-kpi-red" stylesheets="@css/PanelPrincipalVista.css" HBox.hgrow="ALWAYS">
+                            <children>
+                               <Label layoutX="25.0" layoutY="15.0" text="Pérdidas de Inventario" textFill="WHITE">
+                                  <font><Font name="Arial" size="14.0" /></font>
+                               </Label>
+                               <Label fx:id="lblPerdidasTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                                  <font><Font name="Arial" size="24.0" /></font>
+                               </Label>
+                               <Label layoutX="25.0" layoutY="95.0" text="Mermas y ajustes manuales" textFill="#FDE8E0" />
+                            </children>
+                         </Pane>
                      </children>
                   </HBox>
 

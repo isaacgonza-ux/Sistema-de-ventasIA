@@ -49,6 +49,9 @@ public class PanelPrincipalEstadisticasController implements Initializable {
     private Label lblPerdidasTotales;
 
     @FXML
+    private Label lblGastosTotales;
+
+    @FXML
     private Label lblTicketPromedio;
 
     @FXML
@@ -193,9 +196,10 @@ public class PanelPrincipalEstadisticasController implements Initializable {
 
         BalanceFinancieroDTO reporte = estadisticaService.obtenerBalance(periodo);
 
-        if (lblIngresosTotales != null && lblUtilidadNeta != null && lblPerdidasTotales != null && lblTicketPromedio != null) {
+        if (lblIngresosTotales != null && lblUtilidadNeta != null && lblPerdidasTotales != null && lblGastosTotales != null && lblTicketPromedio != null) {
             lblIngresosTotales.setText(String.format("$ %.1f", reporte.getIngresosTotales()));
             lblPerdidasTotales.setText(String.format("$ %.1f", reporte.getPerdidasTotales()));
+            lblGastosTotales.setText(String.format("$ %.1f", reporte.getGastosTotales()));
             lblUtilidadNeta.setText(String.format("$ %.1f", reporte.getUtilidadNeta()));
 
             // Calcular ticket promedio: ingresos / cantidad de transacciones (estimado)

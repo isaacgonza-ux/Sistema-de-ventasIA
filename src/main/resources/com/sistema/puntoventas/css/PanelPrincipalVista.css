@@ -1,26 +1,26 @@
 /* =========================================
-   SIDEBAR - ESPRESSO OSCURO
+   SIDEBAR - TEAL OSCURO
    ========================================= */
 .sidebar {
-    -fx-background-color: #2C1810;
+    -fx-background-color: #0D3B35;
     -fx-border-color: rgba(255,255,255,0.05);
     -fx-border-width: 0 1 0 0;
 }
 
 .logo-label {
-    -fx-text-fill: #F5E6D3;
+    -fx-text-fill: #E8F4F0;
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-font-family: "Arial";
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -fx-padding: 0 0 20 0;
 }
 
 .menu-button {
     -fx-background-color: transparent;
-    -fx-text-fill: #B8A59A;
+    -fx-text-fill: #8FB5AC;
     -fx-font-size: 13px;
     -fx-font-weight: 600;
-    -fx-font-family: "Arial";
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -fx-background-radius: 8;
     -fx-padding: 9 13;
     -fx-cursor: hand;
@@ -29,16 +29,16 @@
 
 .menu-button:hover {
     -fx-background-color: rgba(255,255,255,0.08);
-    -fx-text-fill: #F5E6D3;
+    -fx-text-fill: #E8F4F0;
 }
 
 .menu-button-active {
-    -fx-background-color: #D4893B;
+    -fx-background-color: #2EC4B6;
     -fx-text-fill: white;
 }
 
 .menu-button-active:hover {
-    -fx-background-color: #C67B2E;
+    -fx-background-color: #25A99D;
     -fx-text-fill: white;
 }
 
@@ -56,7 +56,7 @@
 }
 
 /* =========================================
-   DASHBOARD CENTRAL - CREMA CÁLIDO
+   DASHBOARD CENTRAL - TEAL CLARO
    ========================================= */
 .scroll-pane {
     -fx-background-color: transparent;
@@ -68,52 +68,52 @@
 .card-menu-item {
     -fx-background-color: white;
     -fx-background-radius: 14;
-    -fx-border-color: #E8D5C4;
+    -fx-border-color: #D1E5DE;
     -fx-border-width: 1;
     -fx-border-radius: 14;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.06), 12, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.06), 12, 0, 0, 4);
 }
 
 .card-menu-item:hover {
-    -fx-effect: dropshadow(gaussian, rgba(212,137,59,0.15), 16, 0, 0, 6);
-    -fx-background-color: #FFFCF8;
-    -fx-border-color: #D4893B;
+    -fx-effect: dropshadow(gaussian, rgba(46,196,182,0.15), 16, 0, 0, 6);
+    -fx-background-color: #F7FDFC;
+    -fx-border-color: #2EC4B6;
     -fx-translate-y: -4;
 }
 
 .label-titulo-card {
     -fx-font-weight: bold;
     -fx-font-size: 18px;
-    -fx-text-fill: #3E2723;
-    -fx-font-family: "Arial";
+    -fx-text-fill: #1A3C38;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* =========================================
-   TARJETAS KPI - SABORES DE CAFETERÍA
+   TARJETAS KPI - TEAL & EMERALD
    ========================================= */
 .card-kpi-blue {
-    -fx-background-color: linear-gradient(to bottom right, #5D4037, #3E2723);
+    -fx-background-color: linear-gradient(to bottom right, #115E53, #0D3B35);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(62,39,35,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(17,94,83,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-green {
-    -fx-background-color: linear-gradient(to bottom right, #D4893B, #B87333);
+    -fx-background-color: linear-gradient(to bottom right, #E8735A, #D4614A);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(212,137,59,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(232,115,90,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-yellow {
-    -fx-background-color: linear-gradient(to bottom right, #C7A684, #B58B6A);
+    -fx-background-color: linear-gradient(to bottom right, #6BAF92, #5A9E82);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(181,139,106,0.25), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(107,175,146,0.25), 14, 0, 0, 6);
 }
 
 .card-kpi-red {
-    -fx-background-color: linear-gradient(to bottom right, #BF6B3F, #9C522E);
+    -fx-background-color: linear-gradient(to bottom right, #E9A84C, #D49540);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(191,107,63,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(233,168,76,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-blue .label,
@@ -124,43 +124,43 @@
 }
 
 .card-kpi-coffee {
-    -fx-background-color: linear-gradient(to bottom right, #5D4037, #3E2723);
+    -fx-background-color: linear-gradient(to bottom right, #115E53, #0D3B35);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(62,39,35,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(17,94,83,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-caramel {
-    -fx-background-color: linear-gradient(to bottom right, #D4893B, #B87333);
+    -fx-background-color: linear-gradient(to bottom right, #E8735A, #D4614A);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(212,137,59,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(232,115,90,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-latte {
-    -fx-background-color: linear-gradient(to bottom right, #C7A684, #B58B6A);
+    -fx-background-color: linear-gradient(to bottom right, #6BAF92, #5A9E82);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(181,139,106,0.25), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(107,175,146,0.25), 14, 0, 0, 6);
 }
 
 .card-kpi-cinnamon {
-    -fx-background-color: linear-gradient(to bottom right, #BF6B3F, #9C522E);
+    -fx-background-color: linear-gradient(to bottom right, #E9A84C, #D49540);
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(three-pass-box, rgba(191,107,63,0.3), 14, 0, 0, 6);
+    -fx-effect: dropshadow(three-pass-box, rgba(233,168,76,0.3), 14, 0, 0, 6);
 }
 
 .card-kpi-mocha {
-    -fx-background-color: linear-gradient(to bottom right, #4E342E, #2C1810);
+    -fx-background-color: linear-gradient(to bottom right, #4A7C8A, #3A6A78);
     -fx-background-radius: 16;
     -fx-padding: 18;
-    -fx-effect: dropshadow(three-pass-box, rgba(44,24,16,0.4), 18, 0, 0, 10);
+    -fx-effect: dropshadow(three-pass-box, rgba(74,124,138,0.4), 18, 0, 0, 10);
     -fx-border-color: rgba(255,255,255,0.06);
     -fx-border-width: 1;
 }
 
 .card-kpi-chai {
-    -fx-background-color: linear-gradient(to bottom right, #D4A373, #BC8F5A);
+    -fx-background-color: linear-gradient(to bottom right, #5CC5B0, #4AB39F);
     -fx-background-radius: 16;
     -fx-padding: 18;
-    -fx-effect: dropshadow(three-pass-box, rgba(188,143,90,0.25), 18, 0, 0, 10);
+    -fx-effect: dropshadow(three-pass-box, rgba(92,197,176,0.25), 18, 0, 0, 10);
     -fx-border-color: rgba(255,255,255,0.06);
     -fx-border-width: 1;
 }
@@ -172,5 +172,5 @@
 .big-value {
     -fx-font-size: 36px;
     -fx-font-weight: bold;
-    -fx-font-family: "Arial";
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

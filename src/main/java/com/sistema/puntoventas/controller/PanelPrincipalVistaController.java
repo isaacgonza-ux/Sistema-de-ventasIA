@@ -38,6 +38,7 @@ public class PanelPrincipalVistaController {
     @FXML private Button btnCategorias;
     @FXML private Button btnIASql;
     @FXML private Button btnConfiguracion;
+    @FXML private Button btnGastos;
 
     // ==============================================================================
     // BOTÓN DE CERRAR SESIÓN
@@ -81,6 +82,9 @@ public class PanelPrincipalVistaController {
         if (btnConfiguracion != null) {
             btnConfiguracion.setOnAction(e -> cargarVistaModulo("PanelConfiguracion.fxml", btnConfiguracion));
         }
+        if (btnGastos != null) {
+            btnGastos.setOnAction(e -> cargarVistaModulo("PanelGastos.fxml", btnGastos));
+        }
 
         // ==============================================================================
         // RESTRICCIÓN DE ACCESOS POR ROL: ADMINISTRADOR vs VENDEDOR
@@ -94,6 +98,7 @@ public class PanelPrincipalVistaController {
             if (btnEstadisticas != null) btnEstadisticas.setDisable(true);
             if (btnInventario != null) btnInventario.setDisable(true);
             if (btnIASql != null) btnIASql.setDisable(true);
+            if (btnGastos != null) btnGastos.setDisable(true);
 
             System.out.println("Seguridad: Se han bloqueado los accesos de Usuarios, Estadísticas e Inventario para el Vendedor.");
 
@@ -206,7 +211,7 @@ public class PanelPrincipalVistaController {
         List<Button> botones = Arrays.asList(
                 btnDashboard, btnUsuarios, btnProductos, btnVentas,
                 btnInventario, btnPlatillos, btnEstadisticas, btnCategorias,
-                btnIASql, btnConfiguracion, btnCerrarSesion
+                btnGastos, btnIASql, btnConfiguracion, btnCerrarSesion
         );
 
         for (Button btn : botones) {

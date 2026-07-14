@@ -185,6 +185,7 @@ public class DbManager {
         crearTablaSesion();
         crearTablaLLM();
         crearTablaHistorialPredicciones();
+        crearTablaGastos();
         System.out.println("Inicialización de todas las tablas completada.");
     }
 
@@ -323,6 +324,25 @@ public class DbManager {
         }
     }
 
+
+    public void crearTablaGastos() {
+        String sql = "CREATE TABLE IF NOT EXISTS gastos ("
+                + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + " nombre TEXT NOT NULL,"
+                + " monto REAL NOT NULL,"
+                + " fecha TEXT NOT NULL DEFAULT (datetime('now','localtime')),"
+                + " idUsuario INTEGER,"
+                + " descripcion TEXT,"
+                + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
+                + ");";
+        try (var conn = DriverManager.getConnection(url);
+             var stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Tabla 'gastos' verificada/creada.");
+        } catch (SQLException e) {
+            System.err.println("Error al crear tabla gastos: " + e.getMessage());
+        }
+    }
 
     public void crearTablaHistorialPredicciones(){
         String sql = "CREATE TABLE IF NOT EXISTS historial_predicciones (\n" +

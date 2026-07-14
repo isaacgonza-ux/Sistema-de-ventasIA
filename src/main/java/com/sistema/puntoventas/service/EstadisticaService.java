@@ -3,8 +3,10 @@ package com.sistema.puntoventas.service;
 import com.sistema.puntoventas.modelo.*;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
+import com.sistema.puntoventas.repository.IGastoRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.impl.AuditoriaRepositoryImpl;
+import com.sistema.puntoventas.repository.impl.GastoRepositoryImpl;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.util.IAManager;
 
@@ -27,6 +29,7 @@ import java.util.Map;
 public class EstadisticaService {
 
     private final IEstadisticasRepository estadisticasRepository;
+    private final IGastoRepository gastoRepository;
     private final IProductoRepository productoRepository;
     private final AuditoriaRepositoryImpl auditoriaRepository;
 
@@ -40,6 +43,7 @@ public class EstadisticaService {
         this.estadisticasRepository = estadisticasRepository;
         this.productoRepository = productoRepository;
         this.auditoriaRepository = new AuditoriaRepositoryImpl();
+        this.gastoRepository = new GastoRepositoryImpl();
     }
 
     /**
@@ -92,22 +96,22 @@ public class EstadisticaService {
     }
 
     /**
-     * Calcula el balance financiero (ingresos - pérdidas) para un periodo específico.
+     * Calcula el balance financiero (ingresos - pérdidas - gastos) para un periodo específico.
      *
      * @param periodo Periodo a consultar. Si es nulo o vacío, retorna un balance en ceros.
-     * @return DTO con el periodo, ingresos, pérdidas y balance.
+     * @return DTO con el periodo, ingresos, pérdidas, gastos y utilidad neta.
      */
     public BalanceFinancieroDTO obtenerBalance(String periodo){
         if(periodo == null || periodo.trim().isEmpty()){
-            return new BalanceFinancieroDTO(periodo, 0.0, 0.0, 0.0);
+            return new BalanceFinancieroDTO(periodo, 0.0, 0.0, 0.0, 0.0);
         }
 
-       double  perdida = estadisticasRepository.obtenerPerdidasTotales(periodo);
+       double perdida = estadisticasRepository.obtenerPerdidasTotales(periodo);
        double ingreso = estadisticasRepository.obtenerIngresosTotales(periodo);
-       double balance = (ingreso - perdida) ;
+       double gastos = gastoRepository.obtenerTotalGastos(periodo);
+       double balance = ingreso - perdida - gastos;
 
-
-        return new BalanceFinancieroDTO(periodo, ingreso, perdida, balance);
+        return new BalanceFinancieroDTO(periodo, ingreso, perdida, gastos, balance);
     }
 
     /**
@@ -295,7 +299,7 @@ public class EstadisticaService {
             BufferedReader reader = new BufferedReader(new InputStreamReader(procesoPython.getInputStream()));
             String linea;
 
-            // ===== PASO 1: Recopilar IDs y demandas del script Python =====
+            //  Recopilar IDs y demandas del script Python =====
             Map<Integer, Double> demandaPorProducto = new HashMap<>();
             while ((linea = reader.readLine()) != null) {
                 if(linea.contains("ERROR")) continue;
@@ -313,12 +317,12 @@ public class EstadisticaService {
             }
             procesoPython.waitFor();
 
-            // ===== PASO 2: Obtener TODOS los productos en UNA sola consulta batch =====
+            //  Obtener TODOS los productos en UNA sola consulta batch =====
             Map<Integer, Producto> productosMap = estadisticasRepository.obtenerProductosPorIds(
                 new ArrayList<>(demandaPorProducto.keySet())
             );
 
-            // ===== PASO 3: Construir DTOs sin más consultas por producto =====
+            //  Construir DTOs sin más consultas por producto =====
             for (Map.Entry<Integer, Double> entry : demandaPorProducto.entrySet()) {
                 int idProducto = entry.getKey();
                 double demandaDiaria = entry.getValue();

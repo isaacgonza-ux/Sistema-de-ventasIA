@@ -4,12 +4,14 @@ public class BalanceFinancieroDTO {
     private String periodo;
     private double ingresosTotales;
     private double perdidasTotales;
+    private double gastosTotales;
     private double utilidadNeta;
 
-    public BalanceFinancieroDTO(String periodo, double ingresosTotales, double perdidasTotales, double utilidadNeta) {
+    public BalanceFinancieroDTO(String periodo, double ingresosTotales, double perdidasTotales, double gastosTotales, double utilidadNeta) {
         this.periodo = periodo;
         this.ingresosTotales = ingresosTotales;
         this.perdidasTotales = perdidasTotales;
+        this.gastosTotales = gastosTotales;
         this.utilidadNeta = utilidadNeta;
     }
 
@@ -38,6 +40,14 @@ public class BalanceFinancieroDTO {
 
     public void setPerdidasTotales(double perdidasTotales) {
         this.perdidasTotales = perdidasTotales;
+    }
+
+    public double getGastosTotales() {
+        return gastosTotales;
+    }
+
+    public void setGastosTotales(double gastosTotales) {
+        this.gastosTotales = gastosTotales;
     }
 
     public double getUtilidadNeta() {

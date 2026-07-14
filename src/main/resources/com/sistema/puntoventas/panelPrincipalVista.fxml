@@ -69,6 +69,11 @@
                                         <Label style="-fx-background-color: #B58B6A;" styleClass="icon-circle" text="E" />
                                     </graphic>
                                 </Button>
+                                <Button fx:id="btnGastos" maxWidth="Infinity" onMouseClicked="#handleNavegacion" styleClass="menu-button" text="Gastos">
+                                    <graphic>
+                                        <Label style="-fx-background-color: #7D8A76;" styleClass="icon-circle" text="G" />
+                                    </graphic>
+                                </Button>
                                 <Button fx:id="btnIASql" maxWidth="Infinity" styleClass="menu-button" text="IA SQL">
                                     <graphic>
                                         <Label style="-fx-background-color: #5D4037;" styleClass="icon-circle" text="AI" />

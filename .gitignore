@@ -20,6 +20,10 @@ datos_ventas.csv
 /modelos_ia
 *.csv
 AGENTS.md
+/.agents
+/.claude
+/.opencode
+/.impeccable
 
 
 # IA SQL - datos sensibles 

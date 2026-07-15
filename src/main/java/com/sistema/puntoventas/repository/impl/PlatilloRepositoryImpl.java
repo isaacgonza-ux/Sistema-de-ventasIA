@@ -360,7 +360,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         List<Platillo> listaPlatillos = new ArrayList<>();
         String sql = "SELECT p.*, c.nombreCategoria FROM platillo p " +
                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
-                     "WHERE p.estado = 1 ORDER BY p.nombre ASC";
+                     "ORDER BY p.nombre ASC,estado DESC";
         
         try (var conn = DriverManager.getConnection(url);
              var stmt = conn.prepareStatement(sql);

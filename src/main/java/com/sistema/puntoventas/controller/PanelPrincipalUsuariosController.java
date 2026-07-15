@@ -116,6 +116,21 @@ public class PanelPrincipalUsuariosController implements Initializable {
         });
 
         // 3. Cargar la Tabla y los KPIs
+        tableUsuarios.setRowFactory(tv -> new TableRow<Usuario>() {
+            @Override
+            protected void updateItem(Usuario item, boolean empty) {
+                super.updateItem(item, empty);
+                if (item == null || empty) {
+                    getStyleClass().remove("row-inactivo");
+                } else if (item.getEstado() != null && !item.getEstado()) {
+                    if (!getStyleClass().contains("row-inactivo")) {
+                        getStyleClass().add("row-inactivo");
+                    }
+                } else {
+                    getStyleClass().remove("row-inactivo");
+                }
+            }
+        });
         cargarUsuarios();
 
         // 4. Asignar acciones a los botones

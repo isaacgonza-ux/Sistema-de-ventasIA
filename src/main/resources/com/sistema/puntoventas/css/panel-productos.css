@@ -193,3 +193,7 @@
 .table-view .scroll-bar .thumb:hover {
     -fx-background-color: #9ACEC5;
 }
+
+.row-inactivo {
+    -fx-opacity: 0.4;
+}

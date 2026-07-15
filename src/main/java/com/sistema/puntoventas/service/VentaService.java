@@ -12,6 +12,7 @@ import com.sistema.puntoventas.modelo.detalleVenta;
 
 import com.sistema.puntoventas.repository.impl.DetalleVentaImpl;
 import com.sistema.puntoventas.repository.impl.MovimientoRepositoryImpl;
+import com.sistema.puntoventas.util.DescuentoStockUtil;
 
 import com.sistema.puntoventas.repository.impl.PlatilloRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.VentaRepositoryimpl;
@@ -356,21 +357,39 @@ public class VentaService {
                                 int cantidadADescontar = (int) detalle.getCantidadIngrediente();
                                 if (latestIng.getStockActual() >= cantidadADescontar) {
                                     movimientoRepo.actualizarStockFisico(idProductoIngrediente, -cantidadADescontar);
-                                    System.out.println("[STOCK] Descontando " + cantidadADescontar + " unidades de " + prod.getNombre());
+                                    System.out.println("[STOCK] " + prod.getNombre()
+                                            + " | ANTES: stockActual=" + latestIng.getStockActual()
+                                            + " | DESCONTADO: " + cantidadADescontar + " unidades"
+                                            + " | DESPUÉS: stockActual=" + (latestIng.getStockActual() - cantidadADescontar));
+                                    System.out.println("==========================================================================================");
                                 } else {
                                     System.err.println("[STOCK] Stock insuficiente para ingrediente: " + prod.getNombre());
                                 }
                             } else {
                                     double cantidadADescontar = detalle.getCantidadIngrediente();
-                                    if (latestIng.getCantidad() - cantidadADescontar <= 0 && latestIng.getStockActual() > 0) {
-                                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, -1);
-                                        double increment = latestIng.getCantidadDefault() - cantidadADescontar;
-                                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, increment);
-                                        System.out.println("[STOCK] Rollover ingrediente: Nueva unidad abierta para " + prod.getNombre());
+                                    DescuentoStockUtil.ResultadoDescuento resultado = DescuentoStockUtil.calcularDescuentoGramos(
+                                            latestIng.getCantidad(), latestIng.getStockActual(),
+                                            latestIng.getCantidadDefault(), cantidadADescontar);
+
+                                    if (resultado.isExitoso()) {
+                                        if (resultado.getCambioStock() != 0) {
+                                            movimientoRepo.actualizarStockFisico(idProductoIngrediente, resultado.getCambioStock());
+                                        }
+                                        if (resultado.getCambioCantidad() != 0) {
+                                            movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, resultado.getCambioCantidad());
+                                        }
+                                        System.out.println("[STOCK] " + prod.getNombre()
+                                                + " | ANTES: stockActual=" + latestIng.getStockActual()
+                                                + ", cantidad=" + latestIng.getCantidad() + "g"
+                                                + ", capacidad=" + latestIng.getCantidadDefault() + "g"
+                                                + " | DESCONTADO: " + cantidadADescontar + "g"
+                                                + " | CAMBIO: stock=" + resultado.getCambioStock()
+                                                + ", cantidad=" + resultado.getCambioCantidad() + "g"
+                                                + " | DESPUÉS: stockActual=" + (latestIng.getStockActual() + resultado.getCambioStock())
+                                                + ", cantidad=" + (latestIng.getCantidad() + resultado.getCambioCantidad()) + "g");
+                                        System.out.println("==========================================================================================");
                                     } else {
-                                    double descuentoReal = Math.min(latestIng.getCantidad(), cantidadADescontar);
-                                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, -descuentoReal);
-                                        System.out.println("[STOCK] Descontando " + descuentoReal + " de " + prod.getNombre());
+                                        System.err.println("[STOCK] Stock insuficiente para ingrediente: " + prod.getNombre());
                                     }
                         }
                         } catch (Exception e) {

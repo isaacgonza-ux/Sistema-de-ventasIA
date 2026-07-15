@@ -409,7 +409,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     @Override
     public List<Categoria> obtenerCategorias() {
         List<Categoria> categorias = new ArrayList<>();
-        String sql = "SELECT * FROM categoria ORDER BY estado DESC, id ASC";
+        String sql = "SELECT * FROM categoria ORDER BY activa DESC, id ASC";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(sql);

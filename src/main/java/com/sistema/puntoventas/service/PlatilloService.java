@@ -6,6 +6,7 @@ import com.sistema.puntoventas.repository.impl.PlatilloRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.repository.moduloProductos.IPlatilloRepository;
 import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
+import com.sistema.puntoventas.util.DescuentoStockUtil;
 
 import java.util.List;
 
@@ -349,6 +350,8 @@ public class PlatilloService {
             throw new Exception("El precio de venta debe ser mayor a cero.");
         }
 
+
+
         if (platillo.getCategoria() == null || platillo.getCategoria().getId() <= 0) {
             throw new Exception("Debe seleccionar una categoría válida.");
         }
@@ -364,6 +367,10 @@ public class PlatilloService {
 
         platillo.setNombre(nombreNormalizado);
         calcularCostoProduccion(platillo);
+
+        if(platillo.getPrecio() < platillo.getCostoProduccion()) {
+            throw new Exception("El precio de venta no puede ser menor al costo de producción.");
+        }
 
         boolean actualizado = platilloRepository.actualizarPlatillo(platillo);
         System.out.println("Platillo actualizado" +platillo.getNombre());
@@ -488,30 +495,34 @@ public class PlatilloService {
             throw new Exception("No hay suficientes ingredientes. Solo se pueden fabricar " + fabricables + " unidades.");
         }
 
-        for (int i = 0; i < cantidad; i++) {
-            for (DetallePlatillo detalle : platillo.getIngrediente()) {
-                Producto prod = detalle.getProducto();
-                if (prod == null) continue;
+        for (DetallePlatillo detalle : platillo.getIngrediente()) {
+            Producto prod = detalle.getProducto();
+            if (prod == null) continue;
 
-                int idProductoIngrediente = prod.getId();
-                Producto latestIng = productoService.obtenerProductoPorId(idProductoIngrediente);
-                if (latestIng == null || latestIng.getUnidadMedida() == null) continue;
+            int idProductoIngrediente = prod.getId();
+            Producto ingredienteActual = productoService.obtenerProductoPorId(idProductoIngrediente);
+            if (ingredienteActual == null || ingredienteActual.getUnidadMedida() == null) continue;
 
-                if (latestIng.getUnidadMedida() == UnidadMedida.UNIDAD) {
-                    int cantidadADescontar = (int) detalle.getCantidadIngrediente();
-                    if (latestIng.getStockActual() >= cantidadADescontar) {
-                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, -cantidadADescontar);
+            if (ingredienteActual.getUnidadMedida() == UnidadMedida.UNIDAD) {
+                int cantidadTotal = cantidad * (int) detalle.getCantidadIngrediente();
+                if (ingredienteActual.getStockActual() >= cantidadTotal) {
+                    movimientoRepo.actualizarStockFisico(idProductoIngrediente, -cantidadTotal);
+                }
+            } else {
+                double cantidadTotal = cantidad * detalle.getCantidadIngrediente();
+                DescuentoStockUtil.ResultadoDescuento resultado = DescuentoStockUtil.calcularDescuentoGramos(
+                        ingredienteActual.getCantidad(), ingredienteActual.getStockActual(),
+                        ingredienteActual.getCantidadDefault(), cantidadTotal);
+
+                if (resultado.isExitoso()) {
+                    if (resultado.getCambioStock() != 0) {
+                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, resultado.getCambioStock());
+                    }
+                    if (resultado.getCambioCantidad() != 0) {
+                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, resultado.getCambioCantidad());
                     }
                 } else {
-                    double cantidadADescontar = detalle.getCantidadIngrediente();
-                    if (latestIng.getCantidad() - cantidadADescontar <= 0 && latestIng.getStockActual() > 0) {
-                        movimientoRepo.actualizarStockFisico(idProductoIngrediente, -1);
-                        double increment = latestIng.getCantidadDefault() - cantidadADescontar;
-                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, increment);
-                    } else {
-                        double descuentoReal = Math.min(latestIng.getCantidad(), cantidadADescontar);
-                        movimientoRepo.actualizarCantidadFisica(idProductoIngrediente, -descuentoReal);
-                    }
+                    System.err.println("[STOCK] Stock insuficiente para ingrediente: " + prod.getNombre());
                 }
             }
         }

@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
@@ -69,12 +70,29 @@ public class PanelPrincipalCategoriasController {
         colDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
         colActiva.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().isActiva() ? "Activa" : "Inactiva"));
 
+        configurarRowFactory();
         cargarCategorias();
         actualizarMetricas();
 
         btnAgregarProducto.setOnAction(e -> abrirRegistroCategoria(null));
         btnEditarProducto.setOnAction(e -> editarCategoria());
         btnEliminarProducto.setOnAction(e -> eliminarCategoria());
+    }
+
+    private void configurarRowFactory() {
+        tableProductos.setRowFactory(tv -> new TableRow<Categoria>() {
+            @Override
+            protected void updateItem(Categoria item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().remove("row-inactivo");
+                if (item == null || empty) {
+                    return;
+                }
+                if (!item.isActiva()) {
+                    getStyleClass().add("row-inactivo");
+                }
+            }
+        });
     }
 
     private void cargarCategorias() {

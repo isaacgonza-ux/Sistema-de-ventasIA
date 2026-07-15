@@ -152,12 +152,23 @@ public class PanelPrincipalProductosController {
             @Override
             protected void updateItem(Producto item, boolean empty) {
                 super.updateItem(item, empty);
-                if (item == null || empty || nombresCriticos == null) {
-                    setStyle("");
-                } else if (nombresCriticos.contains(item.getNombre())) {
+
+                // Limpiar estilos al reciclar la fila
+                getStyleClass().remove("row-inactivo");
+                setStyle("");
+
+                if (item == null || empty) {
+                    return;
+                }
+
+                // Fila inactiva
+                if (item.getActivo() != null && !item.getActivo()) {
+                    getStyleClass().add("row-inactivo");
+                }
+
+                // Stock crítico
+                if (nombresCriticos != null && nombresCriticos.contains(item.getNombre())) {
                     setStyle("-fx-background-color: #ffcccc;");
-                } else {
-                    setStyle("");
                 }
             }
         });

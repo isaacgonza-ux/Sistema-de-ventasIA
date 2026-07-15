@@ -113,6 +113,7 @@ public class PanelPrincipalPlatillosController {
      */
     public void initialize() {
         configurarTabla();
+        configurarRowFactory();
         cargarPlatillos();
         actualizarMetricas();
         System.out.println("Platillos cargados: " + listaPlatillos.size());
@@ -184,6 +185,22 @@ public class PanelPrincipalPlatillosController {
             protected void updateItem(Double price, boolean empty) {
                 super.updateItem(price, empty);
                 setText(empty ? null : "$ " + FormatUtil.formatoMoneda(price));
+            }
+        });
+    }
+
+    private void configurarRowFactory() {
+        tablePlatillos.setRowFactory(tv -> new TableRow<Platillo>() {
+            @Override
+            protected void updateItem(Platillo item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().remove("row-inactivo");
+                if (item == null || empty) {
+                    return;
+                }
+                if (!item.isEstado()) {
+                    getStyleClass().add("row-inactivo");
+                }
             }
         });
     }

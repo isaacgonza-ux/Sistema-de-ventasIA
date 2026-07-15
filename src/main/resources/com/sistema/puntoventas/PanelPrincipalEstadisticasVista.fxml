@@ -7,7 +7,7 @@
 
 <AnchorPane maxHeight="Infinity" maxWidth="Infinity" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sistema.puntoventas.controller.PanelPrincipalEstadisticasController">
    <children>
-      <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-padding: 0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      <ScrollPane fx:id="scrollPane" fitToWidth="true" style="-fx-background-color: transparent; -fx-padding: 0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <content>
             <VBox spacing="20.0" styleClass="panel-root" stylesheets="@css/panel-productos.css">
                <padding>
@@ -176,7 +176,36 @@
                            </columns>
                         </TableView>
                      </children>
-                  </VBox>
+                   </VBox>
+
+                   <Label text="Resumen Mensual" textFill="#5A8F84">
+                      <font>
+                         <Font name="Inter" size="18.0" />
+                      </font>
+                   </Label>
+
+                   <VBox spacing="10.0" styleClass="card" stylesheets="@css/panel-productos.css">
+                      <padding>
+                         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                      </padding>
+                      <children>
+                         <Label text="Ingresos, gastos y utilidad de los últimos 6 meses" textFill="#5A8F84">
+                            <font><Font size="12.0" /></font>
+                         </Label>
+                         <TableView fx:id="tableResumenMensual" prefHeight="250.0" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy>
+                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                            <columns>
+                               <TableColumn fx:id="colMes" prefWidth="150.0" text="Mes" />
+                               <TableColumn fx:id="colIngresosMensuales" prefWidth="160.0" text="Ingresos Brutos" />
+                               <TableColumn fx:id="colGastosMensuales" prefWidth="160.0" text="Gastos Operativos" />
+                               <TableColumn fx:id="colPerdidasMensuales" prefWidth="160.0" text="Pérdidas Inventario" />
+                               <TableColumn fx:id="colUtilidadMensual" prefWidth="160.0" text="Utilidad Real" />
+                            </columns>
+                         </TableView>
+                      </children>
+                   </VBox>
 
                </children>
             </VBox>

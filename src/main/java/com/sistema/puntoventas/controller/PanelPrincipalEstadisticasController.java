@@ -9,6 +9,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -25,7 +26,9 @@ import com.sistema.puntoventas.service.EstadisticaService;
 
 import java.net.URL;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import javafx.concurrent.Task;
 import javafx.application.Platform;
@@ -93,9 +96,40 @@ public class PanelPrincipalEstadisticasController implements Initializable {
     @FXML
     private Button btnEjecutarPrediccion;
 
+    @FXML
+    private TableView<BalanceFinancieroDTO> tableResumenMensual;
+
+    @FXML
+    private ScrollPane scrollPane;
+
+    @FXML
+    private TableColumn<BalanceFinancieroDTO, String> colMes;
+
+    @FXML
+    private TableColumn<BalanceFinancieroDTO, Double> colIngresosMensuales;
+
+    @FXML
+    private TableColumn<BalanceFinancieroDTO, Double> colGastosMensuales;
+
+    @FXML
+    private TableColumn<BalanceFinancieroDTO, Double> colPerdidasMensuales;
+
+    @FXML
+    private TableColumn<BalanceFinancieroDTO, Double> colUtilidadMensual;
+
     private EstadisticaService estadisticaService;
     private Timeline actualizacionAutomatica;
     private static final int INTERVALO_ACTUALIZACION = 30; // segundos
+
+    private static final Map<String, String> MESES_ES = new HashMap<>();
+    static {
+        MESES_ES.put("01", "Enero"); MESES_ES.put("02", "Febrero");
+        MESES_ES.put("03", "Marzo"); MESES_ES.put("04", "Abril");
+        MESES_ES.put("05", "Mayo"); MESES_ES.put("06", "Junio");
+        MESES_ES.put("07", "Julio"); MESES_ES.put("08", "Agosto");
+        MESES_ES.put("09", "Septiembre"); MESES_ES.put("10", "Octubre");
+        MESES_ES.put("11", "Noviembre"); MESES_ES.put("12", "Diciembre");
+    }
 
     /**
      * Inicializa las columnas de predicción y ranking, carga los datos financieros,
@@ -111,11 +145,15 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         // Configurar columnas de la tabla
         configurarColumnasTabla();
 
+        // Configurar velocidad de scroll
+        configurarScrollVelocidad();
+
         // Cargar datos iniciales
         cargarReporteFinanciero();
         cargarRankingProductos();
         cargarVentasUsuarios();
         cargarHistorialActividad();
+        cargarResumenMensual();
 
         // Iniciar actualización automática en tiempo real
         iniciarActualizacionAutomatica();
@@ -128,6 +166,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
             cargarRankingProductos();
             cargarVentasUsuarios();
             cargarHistorialActividad();
+            cargarResumenMensual();
         }));
         
         // El Timeline se repite indefinidamente
@@ -142,6 +181,24 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         if (actualizacionAutomatica != null) {
             actualizacionAutomatica.stop();
         }
+    }
+
+    /**
+     * Configura la velocidad de scroll del panel usando un filtro de eventos
+     * que multiplica el delta del mouse por un factor de aceleración.
+     */
+    private void configurarScrollVelocidad() {
+        if (scrollPane == null) return;
+        scrollPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
+            double factor = 4.0;
+            double delta = e.getDeltaY();
+            double contenido = scrollPane.getContent().boundsInLocalProperty().get().getHeight();
+            if (contenido > 0) {
+                double nuevoValor = scrollPane.getVvalue() - (delta / contenido) * factor;
+                scrollPane.setVvalue(Math.max(0, Math.min(1, nuevoValor)));
+            }
+            e.consume();
+        });
     }
 
     private void configurarColumnasTabla() {
@@ -184,6 +241,77 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         if (tableActividadReciente != null && colActividadReciente != null) {
             colActividadReciente.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue()));
             tableActividadReciente.setPlaceholder(new Label("No hay actividad reciente registrada."));
+        }
+
+        if (colMes != null) {
+            colMes.setCellValueFactory(new PropertyValueFactory<>("periodo"));
+            colMes.setCellFactory(col -> new TableCell<>() {
+                @Override
+                protected void updateItem(String value, boolean empty) {
+                    super.updateItem(value, empty);
+                    if (empty || value == null) {
+                        setText(null);
+                    } else {
+                        String[] partes = value.split("-");
+                        String nombreMes = MESES_ES.getOrDefault(partes[1], partes[1]);
+                        setText(nombreMes + " " + partes[0]);
+                    }
+                }
+            });
+        }
+
+        if (colIngresosMensuales != null) {
+            colIngresosMensuales.setCellValueFactory(new PropertyValueFactory<>("ingresosTotales"));
+            colIngresosMensuales.setCellFactory(col -> new TableCell<>() {
+                @Override
+                protected void updateItem(Double value, boolean empty) {
+                    super.updateItem(value, empty);
+                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                }
+            });
+        }
+
+        if (colGastosMensuales != null) {
+            colGastosMensuales.setCellValueFactory(new PropertyValueFactory<>("gastosTotales"));
+            colGastosMensuales.setCellFactory(col -> new TableCell<>() {
+                @Override
+                protected void updateItem(Double value, boolean empty) {
+                    super.updateItem(value, empty);
+                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                }
+            });
+        }
+
+        if (colPerdidasMensuales != null) {
+            colPerdidasMensuales.setCellValueFactory(new PropertyValueFactory<>("perdidasTotales"));
+            colPerdidasMensuales.setCellFactory(col -> new TableCell<>() {
+                @Override
+                protected void updateItem(Double value, boolean empty) {
+                    super.updateItem(value, empty);
+                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                }
+            });
+        }
+
+        if (colUtilidadMensual != null) {
+            colUtilidadMensual.setCellValueFactory(new PropertyValueFactory<>("utilidadNeta"));
+            colUtilidadMensual.setCellFactory(col -> new TableCell<>() {
+                @Override
+                protected void updateItem(Double value, boolean empty) {
+                    super.updateItem(value, empty);
+                    if (empty || value == null) {
+                        setText(null);
+                        setStyle("");
+                    } else {
+                        setText(String.format("$ %.2f", value));
+                        setStyle(value >= 0 ? "-fx-text-fill: #2D5F56;" : "-fx-text-fill: #D4614A;");
+                    }
+                }
+            });
+        }
+
+        if (tableResumenMensual != null) {
+            tableResumenMensual.setPlaceholder(new Label("No hay datos mensuales para mostrar."));
         }
     }
 
@@ -292,5 +420,21 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         }
 
         tableActividadReciente.setItems(FXCollections.observableArrayList(actividades));
+    }
+
+    /**
+     * Carga el resumen financiero de los últimos 6 meses en la tabla correspondiente.
+     */
+    private void cargarResumenMensual() {
+        if (tableResumenMensual == null) return;
+
+        List<BalanceFinancieroDTO> balances = estadisticaService.obtenerBalanceMensual(6);
+
+        if (balances == null || balances.isEmpty()) {
+            tableResumenMensual.getItems().clear();
+            return;
+        }
+
+        tableResumenMensual.getItems().setAll(balances);
     }
 }

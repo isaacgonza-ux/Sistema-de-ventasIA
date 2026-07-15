@@ -13,6 +13,8 @@ import com.sistema.puntoventas.util.IAManager;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -112,6 +114,28 @@ public class EstadisticaService {
        double balance = ingreso - perdida - gastos;
 
         return new BalanceFinancieroDTO(periodo, ingreso, perdida, gastos, balance);
+    }
+
+    /**
+     * Obtiene el balance financiero de los últimos N meses.
+     *
+     * @param meses Cantidad de meses a consultar (máximo 12).
+     * @return Lista de balances ordenada por periodo ascendente (más antiguo primero).
+     */
+    public List<BalanceFinancieroDTO> obtenerBalanceMensual(int meses) {
+        if (meses <= 0) meses = 6;
+        if (meses > 12) meses = 12;
+
+        List<BalanceFinancieroDTO> balances = new ArrayList<>();
+        LocalDate hoy = LocalDate.now();
+
+        for (int i = meses - 1; i >= 0; i--) {
+            LocalDate mes = hoy.minusMonths(i);
+            String periodo = mes.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+            balances.add(obtenerBalance(periodo));
+        }
+
+        return balances;
     }
 
     /**

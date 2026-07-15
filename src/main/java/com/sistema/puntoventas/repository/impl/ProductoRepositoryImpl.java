@@ -61,7 +61,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         String sql = "SELECT p.*,c.nombreCategoria " +
                      "FROM producto p " +
                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
-                     "ORDER BY nombre ASC, activo DESC";
+                     "ORDER BY activo DESC, id ASC";
         try(Connection conn = DriverManager.getConnection(url);
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)){
@@ -409,7 +409,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     @Override
     public List<Categoria> obtenerCategorias() {
         List<Categoria> categorias = new ArrayList<>();
-        String sql = "SELECT * FROM categoria ORDER BY nombreCategoria ASC";
+        String sql = "SELECT * FROM categoria ORDER BY estado DESC, id ASC";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(sql);

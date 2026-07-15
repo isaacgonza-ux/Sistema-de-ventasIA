@@ -40,6 +40,9 @@ public class PanelRegistroPlatillosController {
     private ComboBox<Producto> cmbIngredientes;
 
     @FXML
+    private CheckBox chkActivo;
+
+    @FXML
     private ComboBox<Categoria> cmbCategoria;
 
     @FXML
@@ -310,7 +313,7 @@ public class PanelRegistroPlatillosController {
             platilloActualizado.setPrecio(Double.parseDouble(txtPrecio.getText().trim()));
             platilloActualizado.setCategoria(cmbCategoria.getValue());
             platilloActualizado.setTipoProducto(TipoProducto.PLATILLO);
-            platilloActualizado.setEstado(platilloAEditar.isEstado());
+            platilloActualizado.setEstado(chkActivo.isSelected());
             platilloActualizado.setStockActual(platilloAEditar.getStockActual());
             platilloActualizado.setFabricados(platilloAEditar.getFabricados());
 
@@ -367,6 +370,9 @@ public class PanelRegistroPlatillosController {
 
         btnRegistrarPlatillo.setText("Actualizar Platillo");
         btnRegistrarPlatillo.setOnAction(this::actualizarPlatillo);
+        chkActivo.setSelected(platillo.isEstado());
+        chkActivo.setVisible(true);
+        chkActivo.setManaged(true);
     }
 
 
@@ -399,6 +405,9 @@ public class PanelRegistroPlatillosController {
         listaIngredientesTemporal.clear();
         tableProductos.refresh();
         actualizarCostoTotalEnPantalla();
+        chkActivo.setSelected(true);
+        chkActivo.setVisible(false);
+        chkActivo.setManaged(false);
     }
 
 }

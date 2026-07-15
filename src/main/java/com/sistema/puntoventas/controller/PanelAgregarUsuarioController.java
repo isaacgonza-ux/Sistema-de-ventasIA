@@ -11,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -27,6 +28,7 @@ import java.util.ResourceBundle;
 public class PanelAgregarUsuarioController implements Initializable {
 
     @FXML private Button btnRegistrar;
+    @FXML private CheckBox chkActivo;
     @FXML private ComboBox<Role> cmbRol;
     @FXML private Label lblEstado;
     @FXML private TextField txtApellido;
@@ -89,6 +91,9 @@ public class PanelAgregarUsuarioController implements Initializable {
             txtContraseña.setText(usuario.getContraseña());
             txtTelefono.setText(usuario.getTelefono());
             cmbRol.setValue(usuario.getRol());
+            chkActivo.setSelected(usuario.getEstado() != null && usuario.getEstado());
+            chkActivo.setVisible(true);
+            chkActivo.setManaged(true);
 
             btnRegistrar.setText("Actualizar");
             lblEstado.setText("Modo Edición Activo");
@@ -121,6 +126,7 @@ public class PanelAgregarUsuarioController implements Initializable {
                 usuarioAEditar.setContraseña(txtContraseña.getText());
                 usuarioAEditar.setTelefono(txtTelefono.getText());
                 usuarioAEditar.setRol(cmbRol.getValue());
+                usuarioAEditar.setEstado(chkActivo.isSelected());
 
                 mensajeRespuesta = usuarioService.actualizarUsuario(usuarioAEditar);
 
@@ -131,6 +137,8 @@ public class PanelAgregarUsuarioController implements Initializable {
                     usuarioAEditar = null;
                     btnRegistrar.setText("Registrar");
                     txtRut.setDisable(false);
+                    chkActivo.setVisible(false);
+                    chkActivo.setManaged(false);
                 } else {
                     mostrarAlerta("Atención", "Error al actualizar", mensajeRespuesta, Alert.AlertType.WARNING);
                 }
@@ -167,6 +175,9 @@ public class PanelAgregarUsuarioController implements Initializable {
         txtContraseña.clear();
         txtTelefono.clear();
         cmbRol.getSelectionModel().clearSelection();
+        chkActivo.setSelected(true);
+        chkActivo.setVisible(false);
+        chkActivo.setManaged(false);
         lblEstado.setText("Usuario registrado correctamente");
     }
 

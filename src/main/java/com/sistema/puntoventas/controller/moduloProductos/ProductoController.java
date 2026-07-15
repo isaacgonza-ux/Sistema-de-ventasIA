@@ -33,6 +33,9 @@ public class ProductoController {
         private Button btnRegistrar;
 
         @FXML
+        private CheckBox chkActivo;
+
+        @FXML
         private Label lblEstado;
 
         @FXML
@@ -355,6 +358,7 @@ public class ProductoController {
                     productoAEditar.setUnidadMedida(cmbUnidadMedida.getValue());
                     productoAEditar.setCantidad(Double.parseDouble(txtCantidad.getText()));
                     productoAEditar.setTipoProducto(cmbTipoProducto.getValue());
+                    productoAEditar.setActivo(chkActivo.isSelected());
 
 
                     productoService.actualizarProducto(productoAEditar); // Llama al UPDATE
@@ -362,6 +366,8 @@ public class ProductoController {
                     lblEstado.setTextFill(Color.GREEN);
                     limpiarFormulario();
                     productoAEditar = null;
+                    chkActivo.setVisible(false);
+                    chkActivo.setManaged(false);
                 }
 
             } catch (NumberFormatException e) {
@@ -394,7 +400,9 @@ public class ProductoController {
         txtStockMinimo.setText(String.valueOf(producto.getStockMinimo()));
         txtFechaVenc.setText(producto.getFechaVenc());
        // txtImagen.setText(producto.getImagen());
-
+        chkActivo.setSelected(producto.getActivo() != null && producto.getActivo());
+        chkActivo.setVisible(true);
+        chkActivo.setManaged(true);
 
         btnRegistrar.setText("Actualizar Producto");
     }
@@ -411,6 +419,9 @@ public class ProductoController {
         cmbUnidadMedida.getSelectionModel().clearSelection();
         cmbTipoProducto.getSelectionModel().clearSelection();
         txtCantidad.clear();
+        chkActivo.setSelected(true);
+        chkActivo.setVisible(false);
+        chkActivo.setManaged(false);
     }
 
 

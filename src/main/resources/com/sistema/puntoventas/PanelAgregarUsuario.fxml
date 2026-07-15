@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
@@ -22,5 +23,6 @@
         <Label layoutX="327.0" layoutY="145.0" prefHeight="18.0" prefWidth="119.0" text="Apellido" />
       <TextField fx:id="txtApellido" layoutX="75.0" layoutY="134.0" promptText="Apellido" styleClass="field" />
       <TextField fx:id="txtTelefono" layoutX="75.0" layoutY="381.0" promptText="Telefono " styleClass="field" />
+      <CheckBox fx:id="chkActivo" layoutX="75.0" layoutY="545.0" text="Activo" visible="false" managed="false" />
     </children>
 </AnchorPane>

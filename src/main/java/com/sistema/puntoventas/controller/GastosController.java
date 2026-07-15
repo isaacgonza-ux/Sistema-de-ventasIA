@@ -2,6 +2,7 @@ package com.sistema.puntoventas.controller;
 
 import com.sistema.puntoventas.modelo.Gasto;
 import com.sistema.puntoventas.service.GastoService;
+import com.sistema.puntoventas.util.FormatUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -45,7 +46,7 @@ public class GastosController implements Initializable {
             protected void updateItem(Double item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) setText(null);
-                else setText(String.format("$ %.2f", item));
+                else setText(FormatUtil.formatoMoneda(item));
             }
         });
 
@@ -59,7 +60,7 @@ public class GastosController implements Initializable {
         tablaGastos.setItems(datos);
 
         double total = lista.stream().mapToDouble(Gasto::getMonto).sum();
-        lblTotalGastos.setText(String.format("$ %.2f", total));
+        lblTotalGastos.setText("$ " + FormatUtil.formatoMoneda(total));
     }
 
     private void abrirModalNuevoGasto() {

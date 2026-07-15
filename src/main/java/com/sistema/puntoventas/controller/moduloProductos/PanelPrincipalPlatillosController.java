@@ -5,6 +5,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.util.MensajesAlerta;
+import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -147,6 +148,13 @@ public class PanelPrincipalPlatillosController {
 
         colPrecio.setCellValueFactory(new PropertyValueFactory<>("precio"));
         colCostoProduccion.setCellValueFactory(new PropertyValueFactory<>("costoProduccion"));
+        colCostoProduccion.setCellFactory(col -> new TableCell<Platillo, Double>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
+            }
+        });
         colStockActual.setCellValueFactory(new PropertyValueFactory<>("stockActual"));
         colStockActual.setText("fabricables");
 
@@ -175,7 +183,7 @@ public class PanelPrincipalPlatillosController {
             @Override
             protected void updateItem(Double price, boolean empty) {
                 super.updateItem(price, empty);
-                setText(empty ? null : String.format("$%.2f", price));
+                setText(empty ? null : "$ " + FormatUtil.formatoMoneda(price));
             }
         });
     }

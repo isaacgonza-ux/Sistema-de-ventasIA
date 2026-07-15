@@ -12,6 +12,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
 import com.sistema.puntoventas.modelo.venta;
 import com.sistema.puntoventas.modelo.ventaAplicacion;
+import com.sistema.puntoventas.util.FormatUtil;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.service.VentaService;
@@ -174,7 +175,7 @@ public class VentaController {
         double total = idTablaVentas.getItems().stream()
             .mapToDouble(va -> va.getVenta().getTotalVenta())
             .sum();
-        lblTotalVenta.setText(String.format("%.0f", total));
+        lblTotalVenta.setText(FormatUtil.formatoMoneda(total));
     }
 
     private void inicializarFechaActual() {

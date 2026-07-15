@@ -1,6 +1,7 @@
 package com.sistema.puntoventas.controller;
 
 import com.sistema.puntoventas.modelo.*;
+import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.animation.KeyFrame;
@@ -266,7 +267,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
                 @Override
                 protected void updateItem(Double value, boolean empty) {
                     super.updateItem(value, empty);
-                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                    setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
                 }
             });
         }
@@ -277,7 +278,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
                 @Override
                 protected void updateItem(Double value, boolean empty) {
                     super.updateItem(value, empty);
-                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                    setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
                 }
             });
         }
@@ -288,7 +289,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
                 @Override
                 protected void updateItem(Double value, boolean empty) {
                     super.updateItem(value, empty);
-                    setText((empty || value == null) ? null : String.format("$ %.2f", value));
+                    setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
                 }
             });
         }
@@ -303,7 +304,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
                         setText(null);
                         setStyle("");
                     } else {
-                        setText(String.format("$ %.2f", value));
+                        setText("$ " + FormatUtil.formatoMoneda(value));
                         setStyle(value >= 0 ? "-fx-text-fill: #2D5F56;" : "-fx-text-fill: #D4614A;");
                     }
                 }
@@ -325,14 +326,13 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         BalanceFinancieroDTO reporte = estadisticaService.obtenerBalance(periodo);
 
         if (lblIngresosTotales != null && lblUtilidadNeta != null && lblPerdidasTotales != null && lblGastosTotales != null && lblTicketPromedio != null) {
-            lblIngresosTotales.setText(String.format("$ %.1f", reporte.getIngresosTotales()));
-            lblPerdidasTotales.setText(String.format("$ %.1f", reporte.getPerdidasTotales()));
-            lblGastosTotales.setText(String.format("$ %.1f", reporte.getGastosTotales()));
-            lblUtilidadNeta.setText(String.format("$ %.1f", reporte.getUtilidadNeta()));
+            lblIngresosTotales.setText("$ " + FormatUtil.formatoMoneda(reporte.getIngresosTotales()));
+            lblPerdidasTotales.setText("$ " + FormatUtil.formatoMoneda(reporte.getPerdidasTotales()));
+            lblGastosTotales.setText("$ " + FormatUtil.formatoMoneda(reporte.getGastosTotales()));
+            lblUtilidadNeta.setText("$ " + FormatUtil.formatoMoneda(reporte.getUtilidadNeta()));
 
-            // Calcular ticket promedio: ingresos / cantidad de transacciones (estimado)
             double ticketPromedio = reporte.getIngresosTotales() > 0 ? reporte.getIngresosTotales() / 20.0 : 0;
-            lblTicketPromedio.setText(String.format("$ %.2f", ticketPromedio));
+            lblTicketPromedio.setText("$ " + FormatUtil.formatoMoneda(ticketPromedio));
         }
     }
 

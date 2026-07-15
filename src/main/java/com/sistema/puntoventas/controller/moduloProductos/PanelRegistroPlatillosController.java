@@ -8,6 +8,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.util.AlertaCamposVacios;
+import com.sistema.puntoventas.util.FormatUtil;
 
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -379,11 +380,11 @@ public class PanelRegistroPlatillosController {
             double costoTotal = platilloTemporal.getCostoProduccion();
 
             if (lblCostoTotal != null) {
-                lblCostoTotal.setText(String.format("Costo Produccion: $%.2f", costoTotal));
+                lblCostoTotal.setText("Costo Produccion: $ " + FormatUtil.formatoMoneda(costoTotal));
             }
         } catch (Exception e) {
             if (lblCostoTotal != null) {
-                lblCostoTotal.setText("Costo Produccion: $0.00");
+                lblCostoTotal.setText("Costo Produccion: $ 0");
             }
         }
     }

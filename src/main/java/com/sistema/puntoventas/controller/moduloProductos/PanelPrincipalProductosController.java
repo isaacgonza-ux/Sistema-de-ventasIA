@@ -7,6 +7,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.MetricasDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.util.MensajesAlerta;
+import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -108,6 +109,20 @@ public class PanelPrincipalProductosController {
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colPrecioCompra.setCellValueFactory(new PropertyValueFactory<>("precioCompra"));
         colPrecioVenta.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
+        colPrecioCompra.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
+            }
+        });
+        colPrecioVenta.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
+            }
+        });
         colCategoria.setCellValueFactory(new PropertyValueFactory<>("categoria"));
         colFechaVenc.setCellValueFactory(new PropertyValueFactory<>("fechaVenc"));
         colStockActual.setCellValueFactory(new PropertyValueFactory<>("stockActual"));
@@ -177,6 +192,21 @@ public class PanelPrincipalProductosController {
         colCantidad.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getCantidad()));
         colTipoProducto.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getTipoProducto() != null ? cellData.getValue().getTipoProducto().name() : "N/A"));
+
+        colPrecioCompra.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
+            }
+        });
+        colPrecioVenta.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                setText((empty || value == null) ? null : "$ " + FormatUtil.formatoMoneda(value));
+            }
+        });
     }
 
     private void cargarVistaAgregarProducto(String fxml) {

@@ -22,7 +22,7 @@
                   <Label layoutX="20.0" layoutY="15.0" text="Total Gastos" textFill="WHITE">
                      <font><Font name="Arial" size="14.0" /></font>
                   </Label>
-                  <Label fx:id="lblTotalGastos" layoutX="20.0" layoutY="45.0" styleClass="label-metrica" text="0.00" textFill="WHITE" />
+                  <Label fx:id="lblTotalGastos" layoutX="20.0" layoutY="45.0" styleClass="label-metrica" text="0" textFill="WHITE" />
                </children>
             </Pane>
             <Pane HBox.hgrow="ALWAYS" />

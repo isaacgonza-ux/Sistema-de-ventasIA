@@ -28,7 +28,7 @@
                                <Label layoutX="25.0" layoutY="15.0" text="Ingresos Brutos" textFill="WHITE">
                                   <font><Font name="Inter" size="14.0" /></font>
                                </Label>
-                               <Label fx:id="lblIngresosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                               <Label fx:id="lblIngresosTotales" layoutX="25.0" layoutY="45.0" text="0" textFill="WHITE">
                                   <font><Font name="Inter" size="24.0" /></font>
                                </Label>
                                <Label layoutX="25.0" layoutY="95.0" text="Total de ventas del periodo" textFill="#E8F4F0" />
@@ -39,7 +39,7 @@
                                <Label layoutX="25.0" layoutY="15.0" text="Utilidad Real" textFill="WHITE">
                                   <font><Font name="Inter" size="14.0" /></font>
                                </Label>
-                               <Label fx:id="lblUtilidadNeta" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                               <Label fx:id="lblUtilidadNeta" layoutX="25.0" layoutY="45.0" text="0" textFill="WHITE">
                                   <font><Font name="Inter" size="24.0" /></font>
                                </Label>
                                <Label layoutX="25.0" layoutY="95.0" text="Ganancia neta calculada" textFill="#E8F4F0" />
@@ -50,7 +50,7 @@
                                <Label layoutX="25.0" layoutY="15.0" text="Gastos Operativos" textFill="WHITE">
                                   <font><Font name="Inter" size="14.0" /></font>
                                </Label>
-                               <Label fx:id="lblGastosTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                               <Label fx:id="lblGastosTotales" layoutX="25.0" layoutY="45.0" text="0" textFill="WHITE">
                                   <font><Font name="Inter" size="24.0" /></font>
                                </Label>
                                <Label layoutX="25.0" layoutY="95.0" text="Egresos del periodo" textFill="#E8F4F0" />
@@ -61,7 +61,7 @@
                                <Label layoutX="25.0" layoutY="15.0" text="Ticket Promedio" textFill="WHITE">
                                   <font><Font name="Inter" size="14.0" /></font>
                                </Label>
-                               <Label fx:id="lblTicketPromedio" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                               <Label fx:id="lblTicketPromedio" layoutX="25.0" layoutY="45.0" text="0" textFill="WHITE">
                                   <font><Font name="Inter" size="24.0" /></font>
                                </Label>
                                <Label layoutX="25.0" layoutY="95.0" text="Promedio por transacción" textFill="#E8F4F0" />
@@ -72,7 +72,7 @@
                                <Label layoutX="25.0" layoutY="15.0" text="Pérdidas de Inventario" textFill="WHITE">
                                   <font><Font name="Inter" size="14.0" /></font>
                                </Label>
-                               <Label fx:id="lblPerdidasTotales" layoutX="25.0" layoutY="45.0" text="₡0.00" textFill="WHITE">
+                               <Label fx:id="lblPerdidasTotales" layoutX="25.0" layoutY="45.0" text="0" textFill="WHITE">
                                   <font><Font name="Inter" size="24.0" /></font>
                                </Label>
                                <Label layoutX="25.0" layoutY="95.0" text="Mermas y ajustes manuales" textFill="#E8F4F0" />

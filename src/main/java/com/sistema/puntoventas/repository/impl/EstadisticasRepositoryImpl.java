@@ -3,7 +3,7 @@ package com.sistema.puntoventas.repository.impl;
 import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
-import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
+import com.sistema.puntoventas.modelo.moduloProducto.*;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
 import java.io.FileWriter;
 import java.io.PrintWriter;
@@ -16,10 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.sistema.puntoventas.modelo.moduloProducto.Producto;
-import com.sistema.puntoventas.modelo.moduloProducto.Categoria;
-import com.sistema.puntoventas.modelo.moduloProducto.UnidadMedida;
-import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
+
 import com.sistema.puntoventas.util.IAManager;
 
 public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
@@ -431,6 +428,34 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
         }
 
         return lista;
+    }
+
+    @Override
+    public MetricasDTO obtenerMetricasGenerales() {
+        String sql = "SELECT " +
+                     "(SELECT COUNT(*) FROM platillo), " +
+                     "(SELECT COUNT(DISTINCT c.id) FROM categoria c " +
+                     "INNER JOIN producto p ON p.idCategoria = c.id WHERE c.activa = 1), " +
+                     "(SELECT COUNT(*) FROM platillo WHERE estado = 1), " +
+                     "(SELECT COUNT(*) FROM producto WHERE activo = 1 AND stockActual <= stockMinimo)";
+
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            if (rs.next()) {
+                int totalPlatillos = rs.getInt(1);
+                long categoriasActivas = rs.getLong(2);
+                long platillosActivos = rs.getLong(3);
+                long bajoStock = rs.getLong(4);
+
+                return new MetricasDTO(totalPlatillos, categoriasActivas, platillosActivos, bajoStock);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener métricas generales: " + e.getMessage());
+        }
+
+        return new MetricasDTO();
     }
 
     /**

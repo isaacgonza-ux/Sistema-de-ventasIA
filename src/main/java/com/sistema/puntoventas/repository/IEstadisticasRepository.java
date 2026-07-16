@@ -2,6 +2,7 @@ package com.sistema.puntoventas.repository;
 
 import com.sistema.puntoventas.modelo.EvaluarPrediccionDTO;
 import com.sistema.puntoventas.modelo.RankingVendedoresDTO;
+import com.sistema.puntoventas.modelo.moduloProducto.MetricasDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 
@@ -101,4 +102,6 @@ public interface IEstadisticasRepository {
      * @return Lista de DTOs con las predicciones guardadas y sus precisiones calculadas.
      */
     List<EvaluarPrediccionDTO> guardarPrediccion();
+
+    MetricasDTO obtenerMetricasGenerales();
 }

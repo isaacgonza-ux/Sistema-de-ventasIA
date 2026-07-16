@@ -18,9 +18,7 @@
                     <children>
                         <VBox layoutX="20.0" layoutY="24.0" spacing="8.0" prefWidth="160.0">
                             <children>
-                                <Label text="Productos activos" textFill="#f7f4f4" wrapText="true">
-                                    <font><Font name="Arial" size="12.0" /></font>
-                                </Label>
+                                <Label text="Productos activos" textFill="#f7f4f4" styleClass="kpi-title" wrapText="true" />
                                 <Label fx:id="lblProductosActivos" styleClass="label-metrica" stylesheets="@css/panel-productos.css" />
                             </children>
                         </VBox>
@@ -30,9 +28,7 @@
                     <children>
                         <VBox layoutX="20.0" layoutY="24.0" spacing="8.0" prefWidth="160.0">
                             <children>
-                                <Label text="Categorias activas" textFill="WHITE" wrapText="true">
-                                    <font><Font name="Arial" size="12.0" /></font>
-                                </Label>
+                                <Label text="Categorias activas" textFill="WHITE" styleClass="kpi-title" wrapText="true" />
                                 <Label fx:id="lblCategoriasActivas" styleClass="label-metrica" />
                             </children>
                         </VBox>
@@ -42,9 +38,7 @@
                     <children>
                         <VBox layoutX="20.0" layoutY="24.0" spacing="8.0" prefWidth="160.0">
                             <children>
-                                <Label text="Platillos activos" textFill="WHITE" wrapText="true">
-                                    <font><Font name="Arial" size="12.0" /></font>
-                                </Label>
+                                <Label text="Platillos activos" textFill="WHITE" styleClass="kpi-title" wrapText="true" />
                                 <Label fx:id="lblPlatillosActivos" styleClass="label-metrica" />
                             </children>
                         </VBox>
@@ -54,9 +48,7 @@
                     <children>
                         <VBox layoutX="20.0" layoutY="24.0" spacing="8.0" prefWidth="160.0">
                             <children>
-                                <Label fx:id="cardBajoStock" text="Productos bajo Stock" textFill="WHITE" wrapText="true">
-                                    <font><Font name="Arial" size="12.0" /></font>
-                                </Label>
+                                <Label fx:id="cardBajoStock" text="Productos bajo Stock" textFill="WHITE" styleClass="kpi-title" wrapText="true" />
                                 <Label fx:id="lblBajoStock" styleClass="label-metrica" />
                             </children>
                         </VBox>

@@ -2,9 +2,13 @@ package com.sistema.puntoventas.controller.moduloProductos;
 
 import com.sistema.puntoventas.modelo.moduloProducto.MetricasDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
+import com.sistema.puntoventas.service.EstadisticaService;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
+import com.sistema.puntoventas.repository.impl.EstadisticasRepositoryImpl;
+import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.util.MensajesAlerta;
+import com.sistema.puntoventas.util.MetricasUtil;
 import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -99,12 +103,14 @@ public class PanelPrincipalPlatillosController {
 
     private PlatilloService platilloService;
     private ProductoService productoService;
+    private EstadisticaService estadisticaService;
     private ObservableList<Platillo> listaPlatillos;
 
 
     public PanelPrincipalPlatillosController() {
         this.platilloService = new PlatilloService();
         this.productoService = new ProductoService();
+        this.estadisticaService = new EstadisticaService(new EstadisticasRepositoryImpl(), new ProductoRepositoryImpl());
     }
 
     /**
@@ -353,16 +359,8 @@ public class PanelPrincipalPlatillosController {
 
     private void actualizarMetricas() {
         try {
-            MetricasDTO metricas = productoService.calcularMetricas();
-
-
-            lblPlatillosActivos.setText(String.valueOf(metricas.getTotalPlatillos()));
-            lblCategoriasActivas.setText(String.valueOf(metricas.getCategoriasActivas()));
-            lblProductosActivos.setText(String.valueOf(metricas.getPlatillosActivos()));
-
-            // Reutilizamos tu misma validación visual para el stock
-            lblBajoStock.setText(metricas.getBajoStock() > 0 ? String.valueOf(metricas.getBajoStock()) : "No hay");
-
+            MetricasUtil.actualizarCards(estadisticaService, lblProductosActivos,
+                    lblCategoriasActivas, lblPlatillosActivos, lblBajoStock);
         } catch (Exception e) {
             System.err.println("Error al actualizar métricas: " + e.getMessage());
         }

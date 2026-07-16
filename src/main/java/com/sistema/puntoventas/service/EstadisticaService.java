@@ -8,6 +8,7 @@ import com.sistema.puntoventas.repository.moduloProductos.IProductoRepository;
 import com.sistema.puntoventas.repository.impl.AuditoriaRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.GastoRepositoryImpl;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
+import com.sistema.puntoventas.modelo.moduloProducto.MetricasDTO;
 import com.sistema.puntoventas.util.IAManager;
 
 import java.io.BufferedReader;
@@ -56,6 +57,10 @@ public class EstadisticaService {
      */
     public double obtenerIngresosTotales(String periodo) {
         return estadisticasRepository.obtenerIngresosTotales(periodo);
+    }
+
+    public MetricasDTO obtenerMetricasGenerales() {
+        return estadisticasRepository.obtenerMetricasGenerales();
     }
 
     /**

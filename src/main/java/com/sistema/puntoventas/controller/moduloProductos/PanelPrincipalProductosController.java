@@ -5,8 +5,12 @@ package com.sistema.puntoventas.controller.moduloProductos;
 import com.sistema.puntoventas.modelo.moduloProducto.DetallePlatillo;
 import com.sistema.puntoventas.modelo.moduloProducto.MetricasDTO;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
+import com.sistema.puntoventas.service.EstadisticaService;
 import com.sistema.puntoventas.service.ProductoService;
+import com.sistema.puntoventas.repository.impl.EstadisticasRepositoryImpl;
+import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.util.MensajesAlerta;
+import com.sistema.puntoventas.util.MetricasUtil;
 import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -96,6 +100,7 @@ public class PanelPrincipalProductosController {
 
 
     private ProductoService productoService;
+    private EstadisticaService estadisticaService;
     private java.util.List<String> nombresCriticos;
 
     
@@ -105,6 +110,13 @@ public class PanelPrincipalProductosController {
      * carga los productos y métricas, y asigna acciones a los botones CRUD.
      */
     public void initialize(){
+        if(productoService == null){
+            productoService = new ProductoService();
+        }
+        if(estadisticaService == null){
+            estadisticaService = new EstadisticaService(new EstadisticasRepositoryImpl(), new ProductoRepositoryImpl());
+        }
+
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colPrecioCompra.setCellValueFactory(new PropertyValueFactory<>("precioCompra"));
@@ -380,17 +392,8 @@ public class PanelPrincipalProductosController {
 
     private void actualizarMetricas(){
         try{
-            if(productoService == null){
-                productoService = new ProductoService();
-            }
-
-            MetricasDTO metricas = productoService.calcularMetricas();
-
-            lblProductosActivos.setText(String.valueOf(metricas.getTotalPlatillos()));
-            lblPlatillosActivos.setText(String.valueOf(metricas.getPlatillosActivos()));
-            lblCategoriasActivas.setText(String.valueOf(metricas.getCategoriasActivas()));
-            lblBajoStock.setText(metricas.getBajoStock() > 0 ? String.valueOf(metricas.getBajoStock()) : "No hay");
-
+            MetricasUtil.actualizarCards(estadisticaService, lblProductosActivos,
+                    lblCategoriasActivas, lblPlatillosActivos, lblBajoStock);
         } catch (Exception e) {
             System.err.println("Error al actualizar metricas: " + e.getMessage());
         }

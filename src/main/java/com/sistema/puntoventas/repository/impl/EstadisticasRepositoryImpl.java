@@ -433,7 +433,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
     @Override
     public MetricasDTO obtenerMetricasGenerales() {
         String sql = "SELECT " +
-                     "(SELECT COUNT(*) FROM platillo), " +
+                     "(SELECT COUNT(*) FROM producto WHERE activo = 1), " +
                      "(SELECT COUNT(DISTINCT c.id) FROM categoria c " +
                      "INNER JOIN producto p ON p.idCategoria = c.id WHERE c.activa = 1), " +
                      "(SELECT COUNT(*) FROM platillo WHERE estado = 1), " +

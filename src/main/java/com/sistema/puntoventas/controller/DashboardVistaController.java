@@ -6,13 +6,10 @@ import com.sistema.puntoventas.service.UsuarioService;
 import com.sistema.puntoventas.service.VentaService;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.input.MouseEvent;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -27,6 +24,7 @@ public class DashboardVistaController {
     @FXML private Label lblTotalUsuarios;
     @FXML private StackPane contentArea;
 
+    private PanelPrincipalVistaController parentController;
     private UsuarioService usuarioService;
     private ProductoService productoService;
     private VentaService ventaService;
@@ -40,6 +38,10 @@ public class DashboardVistaController {
         productoService = new ProductoService();
         ventaService = new VentaService();
         cargarMetricas();
+    }
+
+    public void setParentController(PanelPrincipalVistaController parent) {
+        this.parentController = parent;
     }
 
     private void cargarMetricas() {
@@ -132,15 +134,9 @@ public class DashboardVistaController {
 
     // --- MÉTODO PRINCIPAL PARA CARGAR LOS FXML ---
     private void cargarVista(String fxmlPath) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-            Parent view = loader.load();
-            contentArea.getChildren().setAll(view);
-        } catch (IOException e) {
-            System.err.println(" ERROR FATAL: No se encontró el archivo FXML.");
-            System.err.println(" Ruta intentada: " + fxmlPath);
-            System.err.println(" Solución: Revisa que el archivo exista exactamente con ese nombre (respetando mayúsculas) dentro de tu carpeta 'resources'.");
-            e.printStackTrace();
+        if (parentController != null) {
+            String archivo = fxmlPath.replace("/com/sistema/puntoventas/", "");
+            parentController.navegarA(archivo);
         }
     }
 }

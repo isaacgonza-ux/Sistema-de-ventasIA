@@ -222,8 +222,8 @@ public class PanelPrincipalUsuariosController implements Initializable {
         for (Usuario user : listaUsuarios) {
             if (user.getEstado() != null && user.getEstado()) conteoActivos++;
             if (user.getRol() != null) {
-                if (user.getRol().name().equalsIgnoreCase("ADMIN")) conteoAdmins++;
-                if (user.getRol().name().equalsIgnoreCase("VENDEDOR")) conteoVendedores++;
+                if (user.getRol().name().equalsIgnoreCase("ADMIN") && user.getEstado() == true) conteoAdmins++;
+                if (user.getRol().name().equalsIgnoreCase("VENDEDOR") && user.getEstado() == true) conteoVendedores++;
             }
         }
 

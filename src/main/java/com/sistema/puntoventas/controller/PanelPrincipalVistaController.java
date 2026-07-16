@@ -1,5 +1,6 @@
 package com.sistema.puntoventas.controller;
 
+import com.sistema.puntoventas.controller.moduloProductos.PanelPrincipalProductosController;
 import com.sistema.puntoventas.modelo.Usuario;
 import com.sistema.puntoventas.service.SesionService;
 import com.sistema.puntoventas.util.MensajesAlerta; // Importación de tu utilidad de alertas
@@ -187,6 +188,10 @@ public class PanelPrincipalVistaController {
             if (archivoFxml.equals("DashboardVista.fxml")) {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/sistema/puntoventas/" + archivoFxml));
                 vista = loader.load();
+                DashboardVistaController dashboardCtrl = loader.getController();
+                if (dashboardCtrl != null) {
+                    dashboardCtrl.setParentController(this);
+                }
             } else if (archivoFxml.equals("panelVentas.fxml") && vistasCache.containsKey(archivoFxml)) {
                 vista = vistasCache.get(archivoFxml);
             } else {
@@ -205,6 +210,26 @@ public class PanelPrincipalVistaController {
             System.err.println("Error al cargar la vista interna: " + archivoFxml);
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Navega a un módulo por nombre de archivo FXML.
+     * Utilizado por el Dashboard para delegar la navegación al sidebar.
+     */
+    public void navegarA(String archivoFxml) {
+        Button boton = null;
+        if (archivoFxml.equals("PanelPrincipalProductos.fxml")) boton = btnProductos;
+        else if (archivoFxml.equals("PanelPrincipalPlatillosVista.fxml")) boton = btnPlatillos;
+        else if (archivoFxml.equals("PanelPrincipalCategorias.fxml")) boton = btnCategorias;
+        else if (archivoFxml.equals("panelVentas.fxml")) boton = btnVentas;
+        else if (archivoFxml.equals("PanelPrincipalUsuarios.fxml")) boton = btnUsuarios;
+        else if (archivoFxml.equals("PanelPrincipalEstadisticasVista.fxml")) boton = btnEstadisticas;
+        else if (archivoFxml.equals("PanelInventario.fxml")) boton = btnInventario;
+        else if (archivoFxml.equals("vistaIASql.fxml")) boton = btnIASql;
+        else if (archivoFxml.equals("PanelGastos.fxml")) boton = btnGastos;
+        else if (archivoFxml.equals("PanelConfiguracion.fxml")) boton = btnConfiguracion;
+
+        cargarVistaModulo(archivoFxml, boton);
     }
 
     private void actualizarEstiloBotones(Button botonActivo) {

@@ -87,7 +87,6 @@ public class PanelAgregarUsuarioController implements Initializable {
             txtNombre.setText(usuario.getNombre());
             txtApellido.setText(usuario.getApellido());
             txtRut.setText(usuario.getRut());
-            txtRut.setDisable(true); // El RUT no se edita por ser la Clave Primaria de búsqueda
             txtContraseña.setText(usuario.getContraseña());
             txtTelefono.setText(usuario.getTelefono());
             cmbRol.setValue(usuario.getRol());
@@ -121,6 +120,7 @@ public class PanelAgregarUsuarioController implements Initializable {
             String mensajeRespuesta;
 
             if (modoEdicion) {
+                usuarioAEditar.setRut(txtRut.getText());
                 usuarioAEditar.setNombre(txtNombre.getText());
                 usuarioAEditar.setApellido(txtApellido.getText());
                 usuarioAEditar.setContraseña(txtContraseña.getText());

@@ -45,9 +45,7 @@ public class UsuarioService {
         this.ventaRepository = ventaRepository;
     }
 
-    // ==============================================================================
-    // VALIDACIÓN ESTRICTA: Fuerza a que todos los campos tengan texto real y formato válido
-    // ==============================================================================
+
 
     /**
      * Valida todos los campos obligatorios de un usuario: nombre, apellido, RUT (formato chileno),
@@ -150,6 +148,10 @@ public class UsuarioService {
         Usuario existente = usuarioRepository.obtenerUsuarioPorRut(usuario.getRut().trim());
         if (existente != null && existente.getId() != usuario.getId()) {
             return "El RUT ingresado ya está registrado por otro usuario.";
+        }
+
+        if (existente == null) {
+            existente = usuarioRepository.obtenerUsuarioPorId(usuario.getId());
         }
 
         String password = usuario.getContraseña();

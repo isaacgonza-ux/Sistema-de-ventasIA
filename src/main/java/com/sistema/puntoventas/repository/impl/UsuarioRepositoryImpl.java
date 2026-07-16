@@ -151,19 +151,20 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
     @Override
     public boolean actualizarUsuario(Usuario usuario) {
-        // El RUT no se cambia (es el WHERE), actualizamos el resto
-        String sql = "UPDATE Usuario SET nombre = ?, apellido = ?, password = ?, telefono = ?, rol = ?, estado = ? WHERE rut = ?";
+
+        String sql = "UPDATE Usuario SET rut = ?,nombre = ?, apellido = ?, password = ?, telefono = ?, rol = ?, estado = ? WHERE id = ?";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, usuario.getNombre());
-            ps.setString(2, usuario.getApellido());
-            ps.setString(3, usuario.getContraseña());
-            ps.setString(4, usuario.getTelefono());
-            ps.setString(5, usuario.getRol().name());
-            ps.setBoolean(6, usuario.getEstado());
-            ps.setString(7, usuario.getRut()); // El filtro por RUT
+            ps.setString(1, usuario.getRut());
+            ps.setString(2, usuario.getNombre());
+            ps.setString(3, usuario.getApellido());
+            ps.setString(4, usuario.getContraseña());
+            ps.setString(5, usuario.getTelefono());
+            ps.setString(6, usuario.getRol().name());
+            ps.setBoolean(7, usuario.getEstado());
+            ps.setInt(8, usuario.getId());
 
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;

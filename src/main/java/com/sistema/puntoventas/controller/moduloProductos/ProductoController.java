@@ -381,6 +381,7 @@ public class ProductoController {
         txtNombre.setText(producto.getNombre());
         txtPrecioCompra.setText(String.valueOf(producto.getPrecioCompra()));
         txtPrecioVenta.setText(String.valueOf(producto.getPrecioVenta()));
+        txtStockActual.setDisable(true);
         txtStockActual.setText(String.valueOf(producto.getStockActual()));
         txtStockMinimo.setText(String.valueOf(producto.getStockMinimo()));
         txtFechaVenc.setText(producto.getFechaVenc());

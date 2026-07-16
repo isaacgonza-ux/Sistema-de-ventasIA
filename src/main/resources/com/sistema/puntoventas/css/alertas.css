@@ -1,0 +1,143 @@
+/* =========================================
+   ALERTAS Y CONFIRMACIONES - TEAL & EMERALD
+   ========================================= */
+
+/* Contenedor principal del diálogo */
+.alert-custom.dialog-pane {
+    -fx-background-color: #F7FDFC;
+    -fx-border-color: #D1E5DE;
+    -fx-border-width: 1;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 0;
+}
+
+/* Header teal oscuro */
+.alert-custom .header-panel {
+    -fx-background-color: #0D3B35;
+    -fx-padding: 12 16;
+    -fx-background-radius: 14 14 0 0;
+}
+
+.alert-custom .header-panel .label {
+    -fx-text-fill: #E8F4F0;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Ocultar icono por defecto de JavaFX */
+.alert-custom .header-panel .graphic-panel {
+    -fx-padding: 0;
+}
+
+.alert-custom .header-panel .graphic-panel .icon {
+    -fx-padding: 0;
+    -fx-max-width: 0;
+    -fx-max-height: 0;
+    -fx-visible: false;
+}
+
+/* Contenido del diálogo */
+.alert-custom .content-panel {
+    -fx-background-color: #F7FDFC;
+    -fx-padding: 20 24;
+}
+
+.alert-custom .content-panel .label {
+    -fx-text-fill: #1A3C38;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-wrap-text: true;
+    -fx-text-alignment: left;
+}
+
+/* Separador entre header y contenido */
+.alert-custom .header-panel + .content-panel {
+    -fx-padding: 20 24;
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+/* Contenedor de botones */
+.alert-custom .button-bar {
+    -fx-padding: 0 16 14 16;
+}
+
+.alert-custom .button-bar .container {
+    -fx-spacing: 10;
+}
+
+/* Botón primario (OK, Aceptar, Sí) */
+.alert-custom .button-bar .button {
+    -fx-background-color: #2EC4B6;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 8 20;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+.alert-custom .button-bar .button:hover {
+    -fx-background-color: #25A99D;
+}
+
+.alert-custom .button-bar .button:pressed {
+    -fx-background-color: #1A7A6A;
+}
+
+/* Botón secundario (Cancelar, No) */
+.alert-custom .button-bar .button:cancel {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2D5F56;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-background-radius: 10;
+    -fx-border-color: #D1E5DE;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-padding: 8 20;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+.alert-custom .button-bar .button:cancel:hover {
+    -fx-background-color: #EFF9F7;
+    -fx-border-color: #9ACEC5;
+}
+
+.alert-custom .button-bar .button:cancel:pressed {
+    -fx-background-color: #E0F0EC;
+}
+
+/* =========================================
+   BORDE INFERIOR DEL HEADER (separador)
+   ========================================= */
+
+.alert-custom .header-panel {
+    -fx-border-color: #115E53;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* =========================================
+   SOMBRa SUTIL EN EL DIÁLOGO
+   ========================================= */
+
+.alert-custom.dialog-pane {
+    -fx-effect: dropshadow(gaussian, rgba(13,59,53,0.2), 24, 0, 0, 8);
+}
+
+/* =========================================
+   RESPONSIVE - Wrap en contenido largo
+   ========================================= */
+
+.alert-custom .content-panel .text {
+    -fx-wrap-text: true;
+}

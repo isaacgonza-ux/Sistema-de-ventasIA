@@ -4,8 +4,6 @@ import com.sistema.puntoventas.modelo.*;
 import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -16,7 +14,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
 import com.sistema.puntoventas.modelo.moduloProducto.RankingProductosDTO;
 import com.sistema.puntoventas.repository.IEstadisticasRepository;
@@ -39,7 +36,7 @@ import javafx.application.Platform;
  * Muestra reporte financiero (ingresos, pérdidas, utilidad neta, ticket promedio),
  * ranking de productos más vendidos, ventas por vendedor, actividad reciente
  * y predicción de stock con alertas de riesgo.
- * Actualiza automáticamente los datos cada 30 segundos.
+ * Los datos se cargan al navegar al panel.
  */
 public class PanelPrincipalEstadisticasController implements Initializable {
 
@@ -119,8 +116,6 @@ public class PanelPrincipalEstadisticasController implements Initializable {
     private TableColumn<BalanceFinancieroDTO, Double> colUtilidadMensual;
 
     private EstadisticaService estadisticaService;
-    private Timeline actualizacionAutomatica;
-    private static final int INTERVALO_ACTUALIZACION = 30; // segundos
 
     private static final Map<String, String> MESES_ES = new HashMap<>();
     static {
@@ -134,8 +129,7 @@ public class PanelPrincipalEstadisticasController implements Initializable {
 
     /**
      * Inicializa las columnas de predicción y ranking, carga los datos financieros,
-     * el ranking de productos, ventas por vendedor, actividad reciente
-     * e inicia la actualización automática periódica.
+     * el ranking de productos, ventas por vendedor, actividad reciente y resumen mensual.
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -155,33 +149,6 @@ public class PanelPrincipalEstadisticasController implements Initializable {
         cargarVentasUsuarios();
         cargarHistorialActividad();
         cargarResumenMensual();
-
-        // Iniciar actualización automática en tiempo real
-        iniciarActualizacionAutomatica();
-    }
-
-    private void iniciarActualizacionAutomatica() {
-        // Crear Timeline que se ejecuta cada 30 segundos
-        actualizacionAutomatica = new Timeline(new KeyFrame(Duration.seconds(INTERVALO_ACTUALIZACION), event -> {
-            cargarReporteFinanciero();
-            cargarRankingProductos();
-            cargarVentasUsuarios();
-            cargarHistorialActividad();
-            cargarResumenMensual();
-        }));
-        
-        // El Timeline se repite indefinidamente
-        actualizacionAutomatica.setCycleCount(Timeline.INDEFINITE);
-        actualizacionAutomatica.play();
-    }
-
-    /**
-     * Detiene la actualización automática periódica del panel.
-     */
-    public void detenerActualizacion() {
-        if (actualizacionAutomatica != null) {
-            actualizacionAutomatica.stop();
-        }
     }
 
     /**

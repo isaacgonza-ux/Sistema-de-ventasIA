@@ -71,14 +71,14 @@
          <columns>
             <TableColumn fx:id="colId" prefWidth="60.0" text="id" />
             <TableColumn fx:id="colNombre" prefWidth="130.0" text="nombre " />
-            <TableColumn fx:id="colPrecioCompra" prefWidth="100.0" text="precio compra" />
+            <TableColumn fx:id="colPrecioCompra" prefWidth="120.0" text="precio compra" />
             <TableColumn fx:id="colPrecioVenta" prefWidth="100.0" text="precio venta" />
             <TableColumn fx:id="colCategoria" prefWidth="120.0" text="categoria" />
             <TableColumn fx:id="colFechaVenc" prefWidth="100.0" text="fecha venc" />
-            <TableColumn fx:id="colStockActual" prefWidth="90.0" text="stock actual" />
+            <TableColumn fx:id="colStockActual" prefWidth="115.0" text="stock actual" />
             <TableColumn fx:id="colStockMin" prefWidth="90.0" text="stock min" />
-            <TableColumn fx:id="colUnidadMedida" prefWidth="100.0" text="unidad medida" />
-            <TableColumn fx:id="colCantidad" prefWidth="80.0" text="cantidad" />
+            <TableColumn fx:id="colUnidadMedida" prefWidth="125.0" text="unidad medida" />
+            <TableColumn fx:id="colCantidad" prefWidth="105.0" text="cantidad" />
             <TableColumn fx:id="colTipoProducto" prefWidth="110.0" text="tipo producto" />
          </columns>
       </TableView>

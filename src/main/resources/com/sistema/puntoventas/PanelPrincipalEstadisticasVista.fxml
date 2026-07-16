@@ -167,7 +167,7 @@
                         <Label text="Monitoreo de ventas e inventario recientes" textFill="#5A8F84">
                            <font><Font size="12.0" /></font>
                         </Label>
-                        <TableView fx:id="tableActividadReciente" prefHeight="250.0" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="tableActividadReciente" prefHeight="400.0" VBox.vgrow="ALWAYS">
                            <columnResizePolicy>
                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                            </columnResizePolicy>
@@ -192,7 +192,7 @@
                          <Label text="Ingresos, gastos y utilidad de los últimos 6 meses" textFill="#5A8F84">
                             <font><Font size="12.0" /></font>
                          </Label>
-                         <TableView fx:id="tableResumenMensual" prefHeight="250.0" VBox.vgrow="ALWAYS">
+                         <TableView fx:id="tableResumenMensual" prefHeight="400.0" VBox.vgrow="ALWAYS">
                             <columnResizePolicy>
                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                             </columnResizePolicy>

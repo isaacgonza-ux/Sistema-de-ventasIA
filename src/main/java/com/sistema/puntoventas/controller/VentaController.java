@@ -31,6 +31,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -62,7 +63,7 @@ public class VentaController {
     @FXML private TextField textFieldProducto;
     @FXML private TextField textfieldDescripcion;
     @FXML private TextField textfieldFecha;
-    @FXML private TextField textfieldTipoPago;
+    @FXML private ComboBox<String> cmbTipoPago;
     @FXML private TextField textfieldTotal;
     @FXML private TextField textfieldCantidad;
     @FXML private TableColumn<ventaAplicacion, Double> ColTotalUnitario;
@@ -103,10 +104,13 @@ public class VentaController {
         configurarCalculoTotal();
 
         //para la primera vez que carga la vista, marca en rojo el textfield si no hay texto
-        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad); 
+        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTotal, textfieldFecha, textfieldCantidad); 
 
         // Configurar validación automática para los campos requeridos usando resaltarSiVacio
-        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTipoPago, textfieldTotal, textfieldFecha, textfieldCantidad);
+        AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTotal, textfieldFecha, textfieldCantidad);
+
+        cmbTipoPago.setItems(FXCollections.observableArrayList("Efectivo", "Transferencia", "Débito", "Crédito"));
+        cmbTipoPago.setValue("Efectivo");
 
         configurarColumnasHistorial();
 
@@ -227,7 +231,7 @@ public class VentaController {
                 textfieldTotal.getText(),
                 cantidad,
                 textfieldFecha.getText(),
-                textfieldTipoPago.getText(),
+                cmbTipoPago.getValue(),
                 textfieldDescripcion.getText(),
                 productosMultiplicados,
                 platillosMultiplicados
@@ -247,7 +251,7 @@ public class VentaController {
 
     private boolean esFormularioInvalido() {
         return textfieldFecha.getText().isEmpty() || textfieldTotal.getText().isEmpty() ||
-               textfieldTipoPago.getText().isEmpty() || textFieldProducto.getText().isEmpty();
+               cmbTipoPago.getValue() == null || textFieldProducto.getText().isEmpty();
     }
 
     /**
@@ -461,7 +465,7 @@ public class VentaController {
     private void limpiarCamposVenta() {
         textFieldProducto.clear();
         textfieldDescripcion.clear();
-        textfieldTipoPago.clear();
+        cmbTipoPago.setValue("Efectivo");
         textfieldTotal.clear();
         textfieldCantidad.clear();
     }

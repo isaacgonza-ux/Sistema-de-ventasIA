@@ -45,7 +45,7 @@
                                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
                                                           <children>
                                                              <Label minWidth="80.0" styleClass="field-label" text="Tipo Pago" />
-                                                            <TextField fx:id="textfieldTipoPago" styleClass="field" HBox.hgrow="ALWAYS" />
+                                                             <ComboBox fx:id="cmbTipoPago" styleClass="field" HBox.hgrow="ALWAYS" />
                                                          </children>
                                                       </HBox>
                                                       <HBox alignment="CENTER_LEFT" spacing="10.0">

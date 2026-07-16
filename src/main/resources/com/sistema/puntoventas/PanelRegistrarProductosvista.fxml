@@ -26,7 +26,7 @@
       <TextField fx:id="txtStockActual" layoutX="526.0" layoutY="110.0" promptText="Stock actual" styleClass="field" />
       <TextField fx:id="txtStockMinimo" layoutX="529.0" layoutY="176.0" promptText="Stock mínimo" styleClass="field" />
       <ComboBox fx:id="cmbUnidadMedida" layoutX="525.0" layoutY="250.0" prefWidth="220.0" promptText="Selecciona unidad" styleClass="field" />
-      <Label fx:id="lblEstado" layoutX="479.0" layoutY="561.0" prefHeight="38.0" prefWidth="578.0" styleClass="status" text="Listo para registrar" AnchorPane.bottomAnchor="1.0" />
+      <Label fx:id="lblEstado" layoutX="479.0" layoutY="555.0" prefHeight="40.0" prefWidth="400.0" styleClass="status" text="Listo para registrar" wrapText="true" AnchorPane.bottomAnchor="5.0" />
       <Button fx:id="btnRegistrar" layoutX="494.0" layoutY="471.0" mnemonicParsing="false" onAction="#registrarProducto" styleClass="btn-primary" text="Registrar" AnchorPane.bottomAnchor="90.0" />
       <Label layoutX="322.0" layoutY="119.0" prefHeight="18.0" prefWidth="119.0" text="elige tipo producto" />
       <TextField fx:id="txtCantidad" layoutX="529.0" layoutY="328.0" promptText="Cantidad" styleClass="field" />

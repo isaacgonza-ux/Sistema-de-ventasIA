@@ -11,7 +11,6 @@ import javafx.fxml.FXML;
 import javafx.event.ActionEvent;
 
 import javafx.scene.control.*;
-import javafx.scene.paint.Color;
 import javafx.util.StringConverter;
 
 import java.util.List;
@@ -235,8 +234,7 @@ public class ProductoController {
 
 
                 if(nombreIngresado.isEmpty()){
-                    lblEstado.setText("Error: El nombre del producto no puede estar vacío.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("El nombre del producto no puede estar vacío.");
                     return;
                 }
 
@@ -246,20 +244,17 @@ public class ProductoController {
                 int idAExcluir = (productoAEditar != null) ? productoAEditar.getId() : 0;
 
                 if (productoService.existeNombre(nombreIngresado, idAExcluir)) {
-                    lblEstado.setText("Error: Ya existe otro producto con ese nombre.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("Ya existe otro producto con ese nombre.");
                     return;
                 }
 
                 if(cmbUnidadMedida.getValue() == null){
-                    lblEstado.setText("Error: Debe seleccionar una unidad de medida.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("Seleccione una unidad de medida.");
                     return;
                 }
 
                 if(cmbTipoProducto.getValue() == null){
-                    lblEstado.setText("Error: Debe seleccionar un tipo de producto.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("Seleccione un tipo de producto.");
                     return;
                 }
 
@@ -268,8 +263,7 @@ public class ProductoController {
                         txtStockMinimo.getText().trim().isEmpty() ||
                         txtCantidad.getText().trim().isEmpty()) {
 
-                    lblEstado.setText("Error: Los precios, stocks y cantidad son campos obligatorios.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("Los precios, stocks y cantidad son obligatorios.");
                     return;
                 }
 
@@ -281,8 +275,7 @@ public class ProductoController {
 
 
                 if(precioCompra <=0){
-                    lblEstado.setText("Error: El precio de compra debe ser mayor a 0.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("El precio de compra debe ser mayor a 0.");
                     return;
                 }
 
@@ -296,22 +289,19 @@ public class ProductoController {
                     double precioMinimoVenta = precioCompra * 1.10; // Costo + 10% mínimo
 
                     if (precioVenta < precioMinimoVenta) {
-                        lblEstado.setText("Protección de Margen: El precio de venta debe ser al menos un 10% mayor al precio de compra.");
-                        lblEstado.setTextFill(Color.RED);
+                        mostrarError("Precio venta debe ser ≥10% mayor al precio de compra.");
                         return;
                     }
                 }
 
 
                 if(stockActual <=0 ){
-                    lblEstado.setText("Error: El stock actual debe ser mayor a 0.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("El stock actual debe ser mayor a 0.");
                     return;
                 }
 
                 if(stockMinimo <=0){
-                    lblEstado.setText("Error: El stock mínimo debe ser mayor a 0.");
-                    lblEstado.setTextFill(Color.RED);
+                    mostrarError("El stock mínimo debe ser mayor a 0.");
                     return;
                 }
 
@@ -332,18 +322,17 @@ public class ProductoController {
                     nuevoProducto.setCantidad(Double.parseDouble(txtCantidad.getText()));
                     nuevoProducto.setTipoProducto(cmbTipoProducto.getValue());
                     lblEstado.setText("");
+                    lblEstado.getStyleClass().removeAll("status-error", "status-success", "status-info");
 
                 try{
                     //lo enviamos al service para hacer validaciones necesarias
                     productoService.registrarProducto(nuevoProducto);
                     System.err.println("Producto registrado: " + nuevoProducto.getNombre());
-                    lblEstado.setText("¡Producto registrado con éxito!");
-                    lblEstado.setTextFill(Color.GREEN); // Pintamos el texto de verde
+                    mostrarExito("Producto registrado con éxito.");
                     limpiarFormulario();
                 } catch (RuntimeException e) {
                     System.err.println("Advertencia: El producto se guardó, pero falló el historial: " + e.getMessage());
-                    lblEstado.setText("¡Producto registrado con éxito! (Sin historial)");
-                    lblEstado.setTextFill(Color.GREEN);
+                    mostrarExito("Producto registrado (sin historial).");
                     limpiarFormulario();
                 }
                 }else {
@@ -362,8 +351,7 @@ public class ProductoController {
 
 
                     productoService.actualizarProducto(productoAEditar); // Llama al UPDATE
-                    lblEstado.setText("¡Producto actualizado con éxito!");
-                    lblEstado.setTextFill(Color.GREEN);
+                    mostrarExito("Producto actualizado con éxito.");
                     limpiarFormulario();
                     productoAEditar = null;
                     chkActivo.setVisible(false);
@@ -371,12 +359,9 @@ public class ProductoController {
                 }
 
             } catch (NumberFormatException e) {
-                lblEstado.setText("Error: Los precios y el stock deben ser números válidos.");
-                lblEstado.setTextFill(Color.RED);
+                mostrarError("Precios y stock deben ser números válidos.");
             } catch (Exception e) {
-
-                lblEstado.setText(e.getMessage());
-                lblEstado.setTextFill(Color.RED);
+                mostrarError(e.getMessage());
             }
 
         }
@@ -445,6 +430,16 @@ public class ProductoController {
             return Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
     }
 
+    private void mostrarError(String mensaje) {
+        lblEstado.getStyleClass().removeAll("status", "status-success", "status-info");
+        lblEstado.getStyleClass().add("status-error");
+        lblEstado.setText(mensaje);
+    }
 
+    private void mostrarExito(String mensaje) {
+        lblEstado.getStyleClass().removeAll("status", "status-error", "status-info");
+        lblEstado.getStyleClass().add("status-success");
+        lblEstado.setText(mensaje);
+    }
 
 }

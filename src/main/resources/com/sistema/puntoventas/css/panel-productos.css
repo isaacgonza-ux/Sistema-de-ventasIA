@@ -53,9 +53,41 @@
 .status {
     -fx-background-color: #EFF9F7;
     -fx-text-fill: #2D5F56;
-    -fx-padding: 10 12;
+    -fx-padding: 10 14;
     -fx-background-radius: 10;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-wrap-text: true;
+}
+
+.status-error {
+    -fx-background-color: #FDECEA;
+    -fx-text-fill: #B33A3A;
+    -fx-padding: 10 14;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-wrap-text: true;
+}
+
+.status-success {
+    -fx-background-color: #E6F7F2;
+    -fx-text-fill: #1A7A6A;
+    -fx-padding: 10 14;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-wrap-text: true;
+}
+
+.status-info {
+    -fx-background-color: #E8F4FD;
+    -fx-text-fill: #2D6B8A;
+    -fx-padding: 10 14;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-wrap-text: true;
 }
 
 .btn-primary {

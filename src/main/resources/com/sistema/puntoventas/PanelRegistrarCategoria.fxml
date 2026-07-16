@@ -16,7 +16,7 @@
 
         <CheckBox fx:id="chkActiva" layoutX="80.0" layoutY="205.0" text="Categoria activa" />
 
-        <Label fx:id="lblEstado" layoutX="80.0" layoutY="260.0" prefHeight="32.0" prefWidth="480.0" styleClass="status" text="Listo para registrar" />
+        <Label fx:id="lblEstado" layoutX="80.0" layoutY="255.0" prefHeight="40.0" prefWidth="480.0" styleClass="status" text="Listo para registrar" wrapText="true" />
         <Button fx:id="btnRegistrar" layoutX="80.0" layoutY="320.0" mnemonicParsing="false" onAction="#registrarCategoria" styleClass="btn-primary" text="Registrar" />
         <Button fx:id="btnCancelar" layoutX="210.0" layoutY="320.0" mnemonicParsing="false" onAction="#cancelar" styleClass="btn-primary" stylesheets="@css/panel-productos.css" text="Cancelar" />
     </children>

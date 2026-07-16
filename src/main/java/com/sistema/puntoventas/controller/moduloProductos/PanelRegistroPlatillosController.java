@@ -10,6 +10,7 @@ import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.util.AlertaCamposVacios;
 import com.sistema.puntoventas.util.FormatUtil;
 
+import com.sistema.puntoventas.util.MensajesAlerta;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -17,7 +18,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.event.ActionEvent;
-import javafx.scene.paint.Color;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -170,16 +170,14 @@ public class PanelRegistroPlatillosController {
         String cantidadStr = txtCantidad.getText().trim();
         
         if (prodSeleccionado == null || cantidadStr.isEmpty()) {
-            lblEstado.setText("Error: Seleccione un ingrediente y digite su cantidad.");
-            lblEstado.setTextFill(Color.RED);
+            mostrarError("Seleccione un ingrediente y digite la cantidad.");
             return;
         }
         
         try {
             double cantidad = Double.parseDouble(cantidadStr);
             if (cantidad <= 0) {
-                lblEstado.setText("Error: La cantidad debe ser mayor a 0.");
-                lblEstado.setTextFill(Color.RED);
+                mostrarError("La cantidad debe ser mayor a 0.");
                 return;
             }
             
@@ -196,15 +194,12 @@ public class PanelRegistroPlatillosController {
             
             cmbIngredientes.getSelectionModel().clearSelection();
             txtCantidad.clear();
-            lblEstado.setText("Ingrediente agregado temporalmente.");
-            lblEstado.setTextFill(Color.BLUE);
+            mostrarInfo("Ingrediente agregado temporalmente.");
             
         } catch (NumberFormatException e) {
-            lblEstado.setText("Error: Cantidad inválida.");
-            lblEstado.setTextFill(Color.RED);
+            mostrarError("Cantidad inválida.");
         } catch (Exception e) {
-            lblEstado.setText("Error: " + e.getMessage());
-            lblEstado.setTextFill(Color.RED);
+            mostrarError(e.getMessage());
             System.err.println("Error al agregar ingrediente: " + e.getMessage());
         }
     }
@@ -218,23 +213,23 @@ public class PanelRegistroPlatillosController {
         try {
             // 1. Validaciones básicas
             if (txtNombre.getText().trim().isEmpty() || txtPrecio.getText().trim().isEmpty()) {
-                lblEstado.setText("Error: El nombre y el precio son obligatorios.");
-                lblEstado.setTextFill(Color.RED);
+                //mostrarError("Nombre y precio son obligatorios.");
+                MensajesAlerta.mostrarMensaje("Campos obligatorios", "Nombre y precio son obligatorios.", Alert.AlertType.WARNING);
                 return;
             }
 
             double precio = Double.parseDouble(txtPrecio.getText().trim());
             if(precio <= 0){
-                lblEstado.setText("Error: Precio debe ser mayor a cero");
-                lblEstado.setTextFill(Color.RED);
+               // mostrarError("Precio debe ser mayor a 0.");
+                MensajesAlerta.mostrarMensaje("Precio inválido", "El precio debe ser mayor a 0.", Alert.AlertType.WARNING);
                 return;
             }
 
 
 
             if (cmbCategoria.getValue() == null) {
-                lblEstado.setText("Error: Debes seleccionar una categoría.");
-                lblEstado.setTextFill(Color.RED);
+                //mostrarError("Seleccione una categoría.");
+                MensajesAlerta.mostrarMensaje("Categoría no seleccionada", "Seleccione una categoría.", Alert.AlertType.WARNING);
                 return;
             }
 
@@ -254,8 +249,8 @@ public class PanelRegistroPlatillosController {
 
             // Asignar lista de ingredientes
             if (listaIngredientesTemporal.isEmpty()) {
-                lblEstado.setText("Error: El platillo debe tener al menos un ingrediente.");
-                lblEstado.setTextFill(Color.RED);
+                //mostrarError("El platillo debe tener al menos un ingrediente.");
+                MensajesAlerta.mostrarMensaje("Sin ingredientes", "El platillo debe tener al menos un ingrediente.", Alert.AlertType.WARNING);
                 return;
             }
             nuevoPlatillo.setIngrediente(new ArrayList<>(listaIngredientesTemporal));
@@ -267,18 +262,18 @@ public class PanelRegistroPlatillosController {
             platilloService.registrarPlatillo(nuevoPlatillo);
 
             // 5. Mensaje de éxito y limpieza
-            lblEstado.setText("¡Platillo registrado con éxito!");
-            lblEstado.setTextFill(Color.GREEN);
+            mostrarExito("Platillo registrado con éxito.");
             limpiarFormulario(); // Tu método de limpieza
 
             // (remove) cierre automatico del modal
 
         } catch (NumberFormatException e) {
-            lblEstado.setText("Error: El precio debe ser un número válido.");
-            lblEstado.setTextFill(Color.RED);
+            //mostrarError("El precio debe ser un número válido.");
+            MensajesAlerta.mostrarMensaje("Error", "El precio debe ser un número válido.", Alert.AlertType.ERROR);
+
         } catch (Exception e) {
-            lblEstado.setText("Error: " + e.getMessage());
-            lblEstado.setTextFill(Color.RED);
+            //mostrarError(e.getMessage());
+            MensajesAlerta.mostrarMensaje("Error al registrar platillo", e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
@@ -290,20 +285,19 @@ public class PanelRegistroPlatillosController {
     public void actualizarPlatillo(ActionEvent event) {
         try {
             if (platilloAEditar == null) {
-                lblEstado.setText("Error: No hay un platillo seleccionado para actualizar.");
-                lblEstado.setTextFill(Color.RED);
+                //mostrarError("No hay un platillo seleccionado para actualizar.");
+                MensajesAlerta.mostrarMensaje("Platillo no seleccionado", "No hay un platillo seleccionado para actualizar.", Alert.AlertType.WARNING);
                 return;
             }
 
             if (txtNombre.getText().trim().isEmpty() || txtPrecio.getText().trim().isEmpty()) {
-                lblEstado.setText("Error: El nombre y el precio son obligatorios.");
-                lblEstado.setTextFill(Color.RED);
+                //mostrarError("Nombre y precio son obligatorios.");
+                MensajesAlerta.mostrarMensaje("Campos incompletos", "Nombre y precio son obligatorios.", Alert.AlertType.WARNING);
                 return;
             }
 
             if (cmbCategoria.getValue() == null) {
-                lblEstado.setText("Error: Debes seleccionar una categoría.");
-                lblEstado.setTextFill(Color.RED);
+                mostrarError("Seleccione una categoría.");
                 return;
             }
 
@@ -326,17 +320,17 @@ public class PanelRegistroPlatillosController {
 
             platilloService.actualizarPlatillo(platilloActualizado);
 
-            lblEstado.setText("¡Platillo actualizado con éxito!");
-            lblEstado.setTextFill(Color.GREEN);
+            //mostrarExito("Platillo actualizado con éxito.");
+            MensajesAlerta.mostrarMensaje("Éxito", "Platillo actualizado con éxito.", Alert.AlertType.INFORMATION);
 
             // (remove) cierre automatico del modal
 
         } catch (NumberFormatException e) {
-            lblEstado.setText("Error: El precio debe ser un número válido.");
-            lblEstado.setTextFill(Color.RED);
+            //mostrarError("El precio debe ser un número válido.");
+            MensajesAlerta.mostrarMensaje("Error", "El precio debe ser un número válido.", Alert.AlertType.ERROR);
         } catch (Exception e) {
-            lblEstado.setText("Error: " + e.getMessage());
-            lblEstado.setTextFill(Color.RED);
+            //mostrarError(e.getMessage());
+            MensajesAlerta.mostrarMensaje("Error al actualizar platillo", e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
@@ -408,6 +402,24 @@ public class PanelRegistroPlatillosController {
         chkActivo.setSelected(true);
         chkActivo.setVisible(false);
         chkActivo.setManaged(false);
+    }
+
+    private void mostrarError(String mensaje) {
+        lblEstado.getStyleClass().removeAll("status", "status-success", "status-info");
+        lblEstado.getStyleClass().add("status-error");
+        lblEstado.setText(mensaje);
+    }
+
+    private void mostrarExito(String mensaje) {
+        lblEstado.getStyleClass().removeAll("status", "status-error", "status-info");
+        lblEstado.getStyleClass().add("status-success");
+        lblEstado.setText(mensaje);
+    }
+
+    private void mostrarInfo(String mensaje) {
+        lblEstado.getStyleClass().removeAll("status", "status-error", "status-success");
+        lblEstado.getStyleClass().add("status-info");
+        lblEstado.setText(mensaje);
     }
 
 }

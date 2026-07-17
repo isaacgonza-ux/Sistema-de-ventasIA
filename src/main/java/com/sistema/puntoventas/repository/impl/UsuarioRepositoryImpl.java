@@ -39,13 +39,12 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     }
 
     @Override
-    public Usuario iniciarSesion(String rut, String contraseña) {
-        String sql = "SELECT * FROM Usuario WHERE rut = ? AND password = ?";
+    public Usuario iniciarSesion(String rut) {
+        String sql = "SELECT * FROM Usuario WHERE rut = ?";
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
-            ps.setString(2, contraseña);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -151,8 +150,12 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
     @Override
     public boolean actualizarUsuario(Usuario usuario) {
-
-        String sql = "UPDATE Usuario SET rut = ?,nombre = ?, apellido = ?, password = ?, telefono = ?, rol = ?, estado = ? WHERE id = ?";
+        String sql;
+        if (usuario.getContraseña() != null && !usuario.getContraseña().trim().isEmpty()) {
+            sql = "UPDATE Usuario SET rut = ?, nombre = ?, apellido = ?, password = ?, telefono = ?, rol = ?, estado = ? WHERE id = ?";
+        } else {
+            sql = "UPDATE Usuario SET rut = ?, nombre = ?, apellido = ?, telefono = ?, rol = ?, estado = ? WHERE id = ?";
+        }
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -160,11 +163,19 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
             ps.setString(1, usuario.getRut());
             ps.setString(2, usuario.getNombre());
             ps.setString(3, usuario.getApellido());
-            ps.setString(4, usuario.getContraseña());
-            ps.setString(5, usuario.getTelefono());
-            ps.setString(6, usuario.getRol().name());
-            ps.setBoolean(7, usuario.getEstado());
-            ps.setInt(8, usuario.getId());
+
+            if (usuario.getContraseña() != null && !usuario.getContraseña().trim().isEmpty()) {
+                ps.setString(4, usuario.getContraseña());
+                ps.setString(5, usuario.getTelefono());
+                ps.setString(6, usuario.getRol().name());
+                ps.setBoolean(7, usuario.getEstado());
+                ps.setInt(8, usuario.getId());
+            } else {
+                ps.setString(4, usuario.getTelefono());
+                ps.setString(5, usuario.getRol().name());
+                ps.setBoolean(6, usuario.getEstado());
+                ps.setInt(7, usuario.getId());
+            }
 
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;

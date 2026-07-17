@@ -1,6 +1,6 @@
 package com.sistema.puntoventas.conexion;
 
-import com.sistema.puntoventas.util.Encriptador;
+import com.sistema.puntoventas.util.PasswordHasher;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -196,7 +196,7 @@ public class DbManager {
             pstmt.setString(1, "Admin");
             pstmt.setString(2, "Admin");
             pstmt.setString(3, "12345678-9");
-            pstmt.setString(4, "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"); //admin
+            pstmt.setString(4, PasswordHasher.hash("admin"));
             pstmt.setString(5, "99999999");
             pstmt.setString(6, "ADMIN");
             pstmt.setInt(7, 1);
@@ -215,7 +215,7 @@ public class DbManager {
             pstmt.setString(1, "Vendedor");
             pstmt.setString(2, "Juan");
             pstmt.setString(3, "98765432-1"); // RUT de ejemplo para el vendedor
-            pstmt.setString(4, Encriptador.hashPassword("vendedor123"));  // Contraseña de acceso
+            pstmt.setString(4, PasswordHasher.hash("vendedor123"));
             pstmt.setString(5, "88888888");
             pstmt.setString(6, "VENDEDOR");    // Rol configurado exactamente como tu Enum (Role.VENDEDOR)
             pstmt.setInt(7, 1);                // Estado Activo (1)

@@ -51,13 +51,13 @@ public interface IUsuarioRepository {
     Usuario obtenerUsuarioPorId(int id);
 
     /**
-     * Autentica un usuario verificando RUT y contraseña hasheada.
+     * Busca un usuario por su RUT para autenticación.
+     * La verificación de contraseña se realiza en la capa de servicio con BCrypt.
      *
-     * @param rut        RUT del usuario.
-     * @param contraseña Contraseña ya hasheada con SHA-256.
-     * @return El usuario autenticado si las credenciales son correctas, o {@code null} si falla.
+     * @param rut RUT del usuario.
+     * @return El usuario si existe, o {@code null} si no se encontró.
      */
-    Usuario iniciarSesion (String rut, String contraseña);
+    Usuario iniciarSesion(String rut);
 
     /**
      * Elimina permanentemente un usuario de la base de datos.

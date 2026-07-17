@@ -6,7 +6,7 @@ import com.sistema.puntoventas.modelo.venta;
 import com.sistema.puntoventas.repository.IUsuarioRepository;
 import com.sistema.puntoventas.repository.impl.UsuarioRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.VentaRepositoryimpl;
-import com.sistema.puntoventas.util.Encriptador;
+import com.sistema.puntoventas.util.PasswordHasher;
 
 import java.util.List;
 
@@ -114,7 +114,7 @@ public class UsuarioService {
         }
 
         String passwordPlano = usuario.getContraseña();
-        String passwordHash = Encriptador.hashPassword(passwordPlano);
+        String passwordHash = PasswordHasher.hash(passwordPlano);
         usuario.setContraseña(passwordHash);
 
         boolean registrado = usuarioRepository.registrarUsuario(usuario);
@@ -156,9 +156,7 @@ public class UsuarioService {
 
         String password = usuario.getContraseña();
         if (password != null && !password.trim().isEmpty()) {
-            if (existente == null || !password.equals(existente.getContraseña())) {
-                usuario.setContraseña(Encriptador.hashPassword(password));
-            }
+            usuario.setContraseña(PasswordHasher.hash(password));
         }
 
         boolean actualizado = usuarioRepository.actualizarUsuario(usuario);
@@ -188,18 +186,15 @@ public class UsuarioService {
             throw new Exception("El rut o contraseña son obligatorios");
         }
 
-        String passwordHash = Encriptador.hashPassword(contraseña);
-        Usuario usuario = usuarioRepository.iniciarSesion(rut, passwordHash);
+        Usuario usuario = usuarioRepository.iniciarSesion(rut);
 
-        if(usuario == null){
+        if (usuario == null || !PasswordHasher.verificar(contraseña, usuario.getContraseña())) {
             throw new Exception("El rut o contraseña son incorrectos");
         }
 
-        if(!usuario.getEstado()){
+        if (!usuario.getEstado()) {
             throw new Exception("El usuario se encuentra inactivo, no puede iniciar sesión");
         }
-
-
 
         return usuario;
     }

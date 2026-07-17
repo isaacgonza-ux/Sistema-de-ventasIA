@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 
@@ -32,7 +33,7 @@ public class PanelAgregarUsuarioController implements Initializable {
     @FXML private ComboBox<Role> cmbRol;
     @FXML private Label lblEstado;
     @FXML private TextField txtApellido;
-    @FXML private TextField txtContraseña;
+    @FXML private PasswordField txtContraseña;
     @FXML private TextField txtNombre;
     @FXML private TextField txtRut;
     @FXML private TextField txtTelefono;
@@ -87,7 +88,7 @@ public class PanelAgregarUsuarioController implements Initializable {
             txtNombre.setText(usuario.getNombre());
             txtApellido.setText(usuario.getApellido());
             txtRut.setText(usuario.getRut());
-            txtContraseña.setText(usuario.getContraseña());
+            txtContraseña.setPromptText("Dejar vacío para no cambiar");
             txtTelefono.setText(usuario.getTelefono());
             cmbRol.setValue(usuario.getRol());
             chkActivo.setSelected(usuario.getEstado() != null && usuario.getEstado());
@@ -123,7 +124,9 @@ public class PanelAgregarUsuarioController implements Initializable {
                 usuarioAEditar.setRut(txtRut.getText());
                 usuarioAEditar.setNombre(txtNombre.getText());
                 usuarioAEditar.setApellido(txtApellido.getText());
-                usuarioAEditar.setContraseña(txtContraseña.getText());
+                if (!txtContraseña.getText().isEmpty()) {
+                    usuarioAEditar.setContraseña(txtContraseña.getText());
+                }
                 usuarioAEditar.setTelefono(txtTelefono.getText());
                 usuarioAEditar.setRol(cmbRol.getValue());
                 usuarioAEditar.setEstado(chkActivo.isSelected());

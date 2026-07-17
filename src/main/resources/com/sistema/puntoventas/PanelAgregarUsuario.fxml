@@ -4,6 +4,7 @@
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 
@@ -16,7 +17,7 @@
         <Label layoutX="343.0" layoutY="484.0" styleClass="field-label" text="Rol" />
         <TextField fx:id="txtNombre" layoutX="75.0" layoutY="59.0" promptText="Nombre" styleClass="field" />
         <TextField fx:id="txtRut" layoutX="75.0" layoutY="214.0" promptText="Rut" styleClass="field" />
-        <TextField fx:id="txtContraseña" layoutX="75.0" layoutY="298.0" promptText="Contraseña" styleClass="field" />
+        <PasswordField fx:id="txtContraseña" layoutX="75.0" layoutY="298.0" promptText="Contraseña" styleClass="field" />
         <ComboBox fx:id="cmbRol" layoutX="51.0" layoutY="479.0" prefWidth="220.0" promptText="Rol" styleClass="field" />
         <Label fx:id="lblEstado" layoutX="316.0" layoutY="645.0" prefHeight="38.0" prefWidth="401.0" styleClass="status" text="Listo para registrar" />
         <Button fx:id="btnRegistrar" layoutX="316.0" layoutY="585.0" mnemonicParsing="false" onAction="#registrarUsuario" styleClass="btn-primary" text="Registrar" />

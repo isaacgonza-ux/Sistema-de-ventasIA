@@ -12,6 +12,7 @@ public class ventaAplicacion {
     private venta venta;
     private List<Producto> detalleVentas;
     private List<Platillo> detallePlatillos;
+    private double precioUnitario;
 
     public ventaAplicacion() {
     }
@@ -72,6 +73,15 @@ public class ventaAplicacion {
     public void setDetalleVentas(List<Producto> detalleVentas) {
         this.detalleVentas = detalleVentas;
     }
+
+    public double getPrecioUnitario() {
+        return precioUnitario;
+    }
+
+    public void setPrecioUnitario(double precioUnitario) {
+        this.precioUnitario = precioUnitario;
+    }
+
     @Override
     public String toString() {
         return "ventaAplicacion{" +

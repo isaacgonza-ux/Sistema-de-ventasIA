@@ -57,7 +57,7 @@ public class VentaController {
     @FXML private TableColumn<ventaAplicacion, String> ColProductos;
     @FXML private TableColumn<ventaAplicacion, Integer> ColCantidad;
     @FXML private TableColumn<ventaAplicacion, String> ColTipoPago;
-    @FXML private TableColumn<ventaAplicacion, Double> ColTotalVenta;
+    @FXML private TableColumn<ventaAplicacion, String> ColTotalVenta;
     @FXML private TableColumn<ventaAplicacion, String> ColDescripcion;
 
     @FXML private TextField textFieldProducto;
@@ -66,14 +66,14 @@ public class VentaController {
     @FXML private ComboBox<String> cmbTipoPago;
     @FXML private TextField textfieldTotal;
     @FXML private TextField textfieldCantidad;
-    @FXML private TableColumn<ventaAplicacion, Double> ColTotalUnitario;
+    @FXML private TableColumn<ventaAplicacion, String> ColTotalUnitario;
     @FXML private Label lblTotalVenta;
 
     @FXML private TableView<ventaAplicacion> tablaHistorialVentas;
     @FXML private TableColumn<ventaAplicacion, String> colHistFecha;
     @FXML private TableColumn<ventaAplicacion, String> colHistProductos;
     @FXML private TableColumn<ventaAplicacion, String> colHistTipoPago;
-    @FXML private TableColumn<ventaAplicacion, Double> colHistTotal;
+    @FXML private TableColumn<ventaAplicacion, String> colHistTotal;
     @FXML private TableColumn<ventaAplicacion, String> colHistDescripcion;
 
     // --- Servicios y Estado del Controlador ---
@@ -143,9 +143,9 @@ public class VentaController {
         ColFecha.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
         ColTotalVenta.setCellValueFactory(cellData -> 
-            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+            new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getVenta().getTotalVenta())));
         ColTotalUnitario.setCellValueFactory(cellData -> 
-            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+            new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getPrecioUnitario())));
         ColProductos.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
         ColCantidad.setCellValueFactory(cellData -> 
@@ -166,7 +166,7 @@ public class VentaController {
         colHistFecha.setCellValueFactory(cellData -> 
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
         colHistTotal.setCellValueFactory(cellData -> 
-            new SimpleObjectProperty<>(cellData.getValue().getVenta().getTotalVenta()));
+            new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getVenta().getTotalVenta())));
         colHistProductos.setCellValueFactory(cellData -> 
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
         colHistDescripcion.setCellValueFactory(cellData -> 
@@ -428,6 +428,7 @@ public class VentaController {
            
             productosAgregados.clear();
             platillosAgregados.clear();
+            idTablaVentas.getItems().clear();
 
             System.out.println("[VENTA] Stock actualizado con éxito.");
             mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Las ventas se han guardado correctamente.");

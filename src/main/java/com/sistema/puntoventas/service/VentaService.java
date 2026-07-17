@@ -289,7 +289,22 @@ public class VentaService {
         nuevaVentaApp.setVenta(v);
         nuevaVentaApp.setDetalleVentas(productos);
         nuevaVentaApp.setDetallePlatillos(platillos);
+        nuevaVentaApp.setPrecioUnitario(calcularPrecioUnitario(total, cantidad));
         return nuevaVentaApp;
+    }
+
+    /**
+     * Calcula el precio unitario de un producto o platillo dividiendo el total entre la cantidad.
+     *
+     * @param total    Total de la venta.
+     * @param cantidad Cantidad de unidades.
+     * @return Precio por unidad. Retorna 0.0 si la cantidad es 0.
+     */
+    public double calcularPrecioUnitario(double total, int cantidad) {
+        if (cantidad <= 0) {
+            return 0.0;
+        }
+        return total / cantidad;
     }
 
     /**

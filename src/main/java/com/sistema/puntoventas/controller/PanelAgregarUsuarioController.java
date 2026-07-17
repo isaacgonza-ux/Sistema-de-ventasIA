@@ -126,6 +126,8 @@ public class PanelAgregarUsuarioController implements Initializable {
                 usuarioAEditar.setApellido(txtApellido.getText());
                 if (!txtContraseña.getText().isEmpty()) {
                     usuarioAEditar.setContraseña(txtContraseña.getText());
+                } else {
+                    usuarioAEditar.setContraseña(null);
                 }
                 usuarioAEditar.setTelefono(txtTelefono.getText());
                 usuarioAEditar.setRol(cmbRol.getValue());

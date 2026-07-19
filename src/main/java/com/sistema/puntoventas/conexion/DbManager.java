@@ -186,7 +186,9 @@ public class DbManager {
         crearTablaLLM();
         crearTablaHistorialPredicciones();
         crearTablaGastos();
-        System.out.println("Inicialización de todas las tablas completada.");
+        crearIndices();
+        optimizar();
+        System.out.println("Inicialización de todas las tablas e índices completada.");
     }
 
     public void crearUsuarioAdmin() {
@@ -361,6 +363,37 @@ public class DbManager {
             System.out.println("Tabla 'historial_predicciones' verificada/creada.");
         } catch (SQLException e) {
             System.err.println("Error al crear tabla historial_predicciones: " + e.getMessage());
+        }
+    }
+
+    public void crearIndices() {
+        try (var conn = DriverManager.getConnection(url);
+             var stmt = conn.createStatement()) {
+
+
+            stmt.execute("CREATE INDEX IF NOT EXISTS idx_producto_nombre ON producto(nombre);");
+            stmt.execute("CREATE INDEX IF NOT EXISTS idx_venta_fecha ON venta(fechaHora);");
+            stmt.execute("CREATE INDEX IF NOT EXISTS idx_venta_usuario ON venta(idUsuario);");
+            stmt.execute("CREATE INDEX IF NOT EXISTS idx_platillo_nombre ON platillo(nombre);");
+
+            System.out.println("Índices verificados/creados con éxito en la base de datos.");
+        } catch (SQLException e) {
+            System.err.println("Error al crear índices: " + e.getMessage());
+        }
+    }
+
+    public void optimizar() {
+        try (var conn = DriverManager.getConnection(url);
+             var stmt = conn.createStatement()) {
+
+            // Ejecutamos cada interruptor por separado para asegurar que SQLite los aplique todos
+            stmt.execute("PRAGMA journal_mode = WAL;");
+            stmt.execute("PRAGMA synchronous = NORMAL;");
+            stmt.execute("PRAGMA foreign_keys = ON;");
+
+            System.out.println("Optimización de la base de datos aplicada (WAL, NORMAL, FK activados).");
+        } catch (SQLException e) {
+            System.err.println("Error al optimizar la base de datos: " + e.getMessage());
         }
     }
 

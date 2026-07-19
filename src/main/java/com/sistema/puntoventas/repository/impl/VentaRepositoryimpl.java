@@ -76,6 +76,17 @@ public class VentaRepositoryimpl implements IventaRepository {
     }
 
     public boolean registrarTabladeVentaCompleta(ArrayList<ventaAplicacion> tablaVentaAplicacion) {
+        if (tablaVentaAplicacion == null || tablaVentaAplicacion.isEmpty()) return false;
+
+        ventaAplicacion primero = tablaVentaAplicacion.get(0);
+
+        double totalConsolidado = 0;
+        int cantidadConsolidada = 0;
+        for (ventaAplicacion va : tablaVentaAplicacion) {
+            totalConsolidado += va.getVenta().getTotalVenta();
+            cantidadConsolidada += va.getVenta().getCantidad();
+        }
+
         String sqlVenta = "INSERT INTO venta (fechaHora,cantidad, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?,?)";
         String sqlDetalle = "INSERT INTO detalle_venta (idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)";
 
@@ -85,21 +96,20 @@ public class VentaRepositoryimpl implements IventaRepository {
             try (PreparedStatement pstmtVenta = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement pstmtDetalle = conn.prepareStatement(sqlDetalle)) {
 
-                for (ventaAplicacion va : tablaVentaAplicacion) {
-                    venta v = va.getVenta();
-                    pstmtVenta.setString(1, v.getFechaHora());
-                    pstmtVenta.setInt(2, v.getCantidad());
-                    pstmtVenta.setInt(3, v.getIdUsuario());
-                    pstmtVenta.setDouble(4, v.getTotalVenta());
-                    pstmtVenta.setString(5, v.getTipoPago());
-                    pstmtVenta.setString(6, v.getDescripcion());
-                    pstmtVenta.setInt(7, 1); // Estado activa
+                pstmtVenta.setString(1, primero.getVenta().getFechaHora());
+                pstmtVenta.setInt(2, cantidadConsolidada);
+                pstmtVenta.setInt(3, primero.getVenta().getIdUsuario());
+                pstmtVenta.setDouble(4, totalConsolidado);
+                pstmtVenta.setString(5, primero.getVenta().getTipoPago());
+                pstmtVenta.setString(6, primero.getVenta().getDescripcion());
+                pstmtVenta.setInt(7, 1);
 
-                    pstmtVenta.executeUpdate();
+                pstmtVenta.executeUpdate();
 
-                    try (ResultSet generatedKeys = pstmtVenta.getGeneratedKeys()) {
-                        if (generatedKeys.next()) {
-                            int idVenta = generatedKeys.getInt(1);
+                try (ResultSet generatedKeys = pstmtVenta.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        int idVenta = generatedKeys.getInt(1);
+                        for (ventaAplicacion va : tablaVentaAplicacion) {
                             for (Producto producto : va.getDetalleVentas()) {
                                 pstmtDetalle.setInt(1, idVenta);
                                 pstmtDetalle.setInt(2, producto.getId());
@@ -112,8 +122,8 @@ public class VentaRepositoryimpl implements IventaRepository {
                                 pstmtDetalle.setInt(3, platillo.getId());
                                 pstmtDetalle.addBatch();
                             }
-                            pstmtDetalle.executeBatch();
                         }
+                        pstmtDetalle.executeBatch();
                     }
                 }
                 conn.commit();

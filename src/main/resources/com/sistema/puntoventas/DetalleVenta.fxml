@@ -22,7 +22,7 @@
                 <TableView fx:id="tablaDetalle" prefHeight="280.0">
                     <columns>
                         <TableColumn fx:id="colNombre" prefWidth="200.0" text="Nombre" />
-                        <TableColumn fx:id="colCantidad" prefWidth="70.0" text="Cantidad" />
+                        <TableColumn fx:id="colCantidad" prefWidth="80.0" text="Cantidad" />
                         <TableColumn fx:id="colTipo" prefWidth="80.0" text="Tipo" />
                         <TableColumn fx:id="colPrecio" prefWidth="130.0" text="Subtotal" />
                     </columns>

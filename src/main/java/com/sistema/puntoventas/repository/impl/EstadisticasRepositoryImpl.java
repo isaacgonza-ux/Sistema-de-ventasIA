@@ -20,7 +20,6 @@ import java.util.Map;
 import com.sistema.puntoventas.util.IAManager;
 
 public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
-    private static final String url = DatabaseConfig.getUrl();
 
     public double obtenerIngresosTotales(String periodo) {
         if (periodo == null || periodo.trim().isEmpty()) {
@@ -32,7 +31,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 + "FROM venta "
                 + "WHERE fechaHora LIKE ? AND estado = 1";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, "%" + periodo.trim() + "%");
@@ -64,7 +63,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 "ORDER BY totalCantidadVendida DESC " +
                 "LIMIT ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, limite);
@@ -101,7 +100,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                     "FROM venta " +
                     "WHERE idUsuario = ? AND estado = 1";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, idUsuario);
 
@@ -126,7 +125,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                       "GROUP BY DATE(fechaHora) " +
                       "ORDER BY DATE(fechaHora) ASC";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery();
              FileWriter fw = new FileWriter(rutaArchivo);
@@ -182,7 +181,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 "GROUP BY idProducto, ds " +
                 "ORDER BY idProducto, ds ASC";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery();
              FileWriter fw = new FileWriter(rutaArchivo);
@@ -218,7 +217,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 + "WHERE h.tipoMovimiento IN ('MERMA', 'AJUSTE') "
                 + "AND h.fecha LIKE ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, "%" + periodo.trim() + "%");
@@ -247,7 +246,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 "ORDER BY total DESC " +
                 "LIMIT ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, limite);
@@ -292,7 +291,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                 + "INNER JOIN producto p ON p.id = h.idProducto) "
                 + "ORDER BY datetime(fechaOrdenada) DESC LIMIT ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, limite);
@@ -337,7 +336,7 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                      "fechaVenc,activo, unidadMedida, cantidad, tipoProducto " +
                      "FROM producto WHERE id IN (" + placeholders + ")";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             // Asignar IDs a los placeholders
@@ -388,11 +387,11 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                      "LEFT JOIN detalle_venta dv ON dv.idVenta = v.idVenta AND dv.idProducto = h.productoId " +
                      "WHERE h.fechaObjetivo <= DATE('now', 'localtime') " +
                      "GROUP BY h.id, h.productoId, p.nombre, h.fechaPrediccion, h.fechaObjetivo, h.cantidadPredicha " +
-                     "ORDER BY h.fechaObjetivo DESC";
+                      "ORDER BY h.fechaObjetivo DESC";
 
         String updateSql = "UPDATE historial_predicciones SET cantidadReal = ?, precision = ? WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -436,10 +435,10 @@ public class EstadisticasRepositoryImpl implements IEstadisticasRepository {
                      "(SELECT COUNT(*) FROM producto WHERE activo = 1), " +
                      "(SELECT COUNT(DISTINCT c.id) FROM categoria c " +
                      "INNER JOIN producto p ON p.idCategoria = c.id WHERE c.activa = 1), " +
-                     "(SELECT COUNT(*) FROM platillo WHERE estado = 1), " +
-                     "(SELECT COUNT(*) FROM producto WHERE activo = 1 AND stockActual <= stockMinimo)";
+                      "(SELECT COUNT(*) FROM platillo WHERE estado = 1), " +
+                      "(SELECT COUNT(*) FROM producto WHERE activo = 1 AND stockActual <= stockMinimo)";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 

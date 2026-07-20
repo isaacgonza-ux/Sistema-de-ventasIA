@@ -22,15 +22,13 @@ import java.util.List;
 import java.util.Observable;
 
 public class VentaRepositoryimpl implements IventaRepository {
-
-    private static final String url = DatabaseConfig.getUrl();
  
     @Override
     public Boolean registrarVentaCompleta(venta venta, List<Integer> idProductos, List<Integer> idPlatillos) {
         String sqlVenta = "INSERT INTO venta (fechaHora,cantidad, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?,?)";
         String sqlDetalle = "INSERT INTO detalle_venta (idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)";
     
-        try (Connection conn = DriverManager.getConnection(url)) {
+        try (Connection conn = DatabaseConfig.getConnection()) {
             conn.setAutoCommit(false);
             try (PreparedStatement pstmt = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement pstmtDetalle = conn.prepareStatement(sqlDetalle)) {
@@ -90,7 +88,7 @@ public class VentaRepositoryimpl implements IventaRepository {
         String sqlVenta = "INSERT INTO venta (fechaHora,cantidad, idUsuario, totalVenta, tipoPago, descripcion, estado) VALUES (?, ?, ?, ?, ?, ?,?)";
         String sqlDetalle = "INSERT INTO detalle_venta (idVenta, idProducto, idPlatillo) VALUES (?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(url)) {
+        try (Connection conn = DatabaseConfig.getConnection()) {
             conn.setAutoCommit(false);
 
             try (PreparedStatement pstmtVenta = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS);
@@ -143,7 +141,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     @Override
     public boolean actualizarVenta(venta venta) {
         String sql = "UPDATE venta SET fechaHora = ?, idUsuario = ?, totalVenta = ? , estado = ? WHERE idVenta = ?";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, venta.getFechaHora());
             pstmt.setInt(2, venta.getIdUsuario());
@@ -163,7 +161,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     public venta obtenerVentaPorId(int id) {
         venta v = new venta();
         String sql = "SELECT * FROM venta WHERE idVenta = ?";
-        try (Connection connect = DriverManager.getConnection(url);
+        try (Connection connect = DatabaseConfig.getConnection();
              PreparedStatement ps = connect.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -194,7 +192,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     public List<venta> obtenerVentas() {
         List<venta> listaVentas = new ArrayList<>();
         String sql = "SELECT * FROM venta ORDER BY fechaHora DESC LIMIT 10";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement();
              var rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
@@ -224,7 +222,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     public void anularVenta(int id) {
         String sql = "UPDATE venta SET estado = 0 WHERE idVenta = ?";
         
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
@@ -238,7 +236,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     public void activarVenta(int id) {
         String sql = "UPDATE venta SET estado = 1 WHERE idVenta = ?";
         
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
@@ -253,7 +251,7 @@ public class VentaRepositoryimpl implements IventaRepository {
         List<String> listaFechas = new ArrayList<>();
         String sql = "SELECT fechaHora FROM venta";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
                 try (var rs = pstmt.executeQuery()) {
                     while (rs.next()) {

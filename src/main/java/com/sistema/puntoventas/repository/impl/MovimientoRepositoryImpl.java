@@ -21,14 +21,13 @@ import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 
 public class MovimientoRepositoryImpl implements IMovimientoRepository {
 
-    private final String url = DatabaseConfig.getUrl();
     private IProductoRepository productoRepo;
 
     @Override
     public boolean registrarMovimiento(MovimientoInventario movimiento) {
         String sql = "INSERT INTO historial_inventario (idProducto, nombreProducto, tipoMovimiento, cantidad, motivo, idUsuario,nombreUsuario, fecha) VALUES (?, ?, ?, ?, ?, ?, ?,?)";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, movimiento.getIdProducto());
@@ -64,7 +63,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
         // Si 'cantidad' es negativa (ej. -5 por una venta o merma), automáticamente restará.
         String sql = "UPDATE producto SET stockActual = stockActual + ? WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, cantidad);
@@ -80,7 +79,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
     }
     public boolean actualizarCantidadFisica(int idProducto, Double cantidad){
         String sql = "UPDATE producto SET cantidad = cantidad + ? WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setDouble(1, cantidad);
@@ -101,7 +100,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
         // Busca los productos cuyo stock actual es menor o igual al stock mínimo
         String sql = "SELECT id, nombre, stockActual, stockMinimo FROM producto WHERE stockActual <= stockMinimo";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -134,7 +133,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
         List<MovimientoInventario> lista = new ArrayList<>();
         String sql = "SELECT * FROM historial_inventario WHERE idProducto = ? ORDER BY fecha DESC";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, idProducto);
@@ -156,7 +155,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
         // Obtiene los últimos 15 movimientos a nivel general, ideal para el panel principal
         String sql = "SELECT * FROM historial_inventario ORDER BY fecha DESC LIMIT 15";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 

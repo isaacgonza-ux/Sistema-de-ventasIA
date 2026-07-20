@@ -9,7 +9,7 @@ public class DbManager {
     private final String url = DatabaseConfig.getUrl();
 
     public void conectarBD() {
-        try (var conn = DriverManager.getConnection(this.url)) {
+        try (var conn = DatabaseConfig.getConnection()) {
             System.out.println("Conexión a SQLite establecida correctamente.");
         } catch (SQLException e) {
             System.err.println("Error al conectar: " + e.getMessage());
@@ -34,7 +34,7 @@ public class DbManager {
                 + " estado INTEGER"
                 + ");";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'usuario' verificada/creada.");
@@ -61,7 +61,7 @@ public class DbManager {
                 + " FOREIGN KEY (idCategoria) REFERENCES categoria(id) ON UPDATE CASCADE ON DELETE RESTRICT"
                 + ");";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'producto' verificada/creada.");
@@ -82,7 +82,7 @@ public class DbManager {
                 + " estado INTEGER,"
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'venta' verificada/creada.");
@@ -101,7 +101,7 @@ public class DbManager {
                 + " FOREIGN KEY (idProducto) REFERENCES producto(id),"
                 + " FOREIGN KEY (idPlatillo) REFERENCES platillo(id)"
                 + ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'detalle_venta' verificada/creada.");
@@ -125,7 +125,7 @@ public class DbManager {
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             // Agregar columna si la tabla ya existía sin ella
@@ -148,7 +148,7 @@ public class DbManager {
                 + " fechaCreacion TEXT NOT NULL,"
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'sesion' verificada/creada.");
@@ -162,7 +162,7 @@ public class DbManager {
                 + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + " key TEXT NOT NULL"
                 + ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'llm' verificada/creada.");
@@ -193,7 +193,7 @@ public class DbManager {
 
     public void crearUsuarioAdmin() {
         String sql = "INSERT OR IGNORE INTO usuario (nombre, apellido, rut, password, telefono, rol, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, "Admin");
             pstmt.setString(2, "Admin");
@@ -211,7 +211,7 @@ public class DbManager {
 
     public void crearUsuarioVendedor() {
         String sql = "INSERT OR IGNORE INTO usuario (nombre, apellido, rut, password, telefono, rol, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, "Vendedor");
@@ -238,7 +238,7 @@ public class DbManager {
                 +  "activa boolean"
                 + ");";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'categoria' verificada/creada.");
@@ -250,7 +250,7 @@ public class DbManager {
     //insertar categoria "otros" por defecto en tabla categoria , para cuando se inicia el programa por primera vez y no hay datos
     public void insertarCategoriaPorDefecto() {
         String sql = "INSERT OR IGNORE INTO categoria (nombreCategoria, descripcion, activa) VALUES (?, ?, ?)";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, "Otros");
             pstmt.setString(2, "Categoría por defecto para productos sin clasificación específica");
@@ -276,7 +276,7 @@ public class DbManager {
             + " tipoProducto TEXT DEFAULT 'PLATILLO', "
             + " FOREIGN KEY (idCategoria) REFERENCES categoria(id) ON UPDATE CASCADE ON DELETE RESTRICT"
             + ");";
-        try(var conn = DriverManager.getConnection(url);
+        try(var conn = DatabaseConfig.getConnection();
             var stmt = conn.createStatement()){
             stmt.execute(sql);
             System.out.println("Tabla 'platillo ' verificada/creada.");
@@ -295,7 +295,7 @@ public class DbManager {
             + " FOREIGN KEY (idPlatillo) REFERENCES platillo(id) ON DELETE CASCADE, "
             + " FOREIGN KEY (idProducto) REFERENCES producto(id)"
             + ");";
-        try(var conn = DriverManager.getConnection(url);
+        try(var conn = DatabaseConfig.getConnection();
             var stmt = conn.createStatement()){
             stmt.execute(sql);
             System.out.println("Tabla 'detalle_platillo' verificada/creada.");
@@ -317,7 +317,7 @@ public class DbManager {
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'auditoria_eventos' verificada/creada.");
@@ -337,7 +337,7 @@ public class DbManager {
                 + " descripcion TEXT,"
                 + " FOREIGN KEY (idUsuario) REFERENCES usuario(id)"
                 + ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'gastos' verificada/creada.");
@@ -357,7 +357,7 @@ public class DbManager {
                 "    precision REAL DEFAULT NULL, " +
                 "    FOREIGN KEY(productoId) REFERENCES producto(id)" +
                 ");";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
             stmt.execute(sql);
             System.out.println("Tabla 'historial_predicciones' verificada/creada.");
@@ -367,7 +367,7 @@ public class DbManager {
     }
 
     public void crearIndices() {
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
 
 
@@ -383,7 +383,7 @@ public class DbManager {
     }
 
     public void optimizar() {
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement()) {
 
             // Ejecutamos cada interruptor por separado para asegurar que SQLite los aplique todos

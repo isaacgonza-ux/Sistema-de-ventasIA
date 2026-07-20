@@ -14,14 +14,12 @@ import java.util.List;
 
 public class AuditoriaRepositoryImpl implements IAuditoriaRepository {
 
-    private final String url = DatabaseConfig.getUrl();
-
     @Override
     public List<AuditoriaEvento> obtenerUltimosEventos(int limite) {
         List<AuditoriaEvento> lista = new ArrayList<>();
         String sql = "SELECT id, fecha, modulo, entidad, accion, idEntidad, detalle, idUsuario FROM auditoria_eventos ORDER BY datetime(fecha) DESC LIMIT ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, limite);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -51,8 +49,8 @@ public class AuditoriaRepositoryImpl implements IAuditoriaRepository {
         String sql = "INSERT INTO auditoria_eventos (fecha, modulo, entidad, accion, idEntidad, detalle, idUsuario) " +
                      "VALUES (datetime('now','localtime'), ?, ?, ?, ?, ?, ?)";
 
-            try (Connection conn = DriverManager.getConnection(url);
-                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            try (Connection conn = DatabaseConfig.getConnection();
+                  PreparedStatement pstmt = conn.prepareStatement(sql)) {
                 pstmt.setString(1, auditoriaEvento.getModulo());
                 pstmt.setString(2, auditoriaEvento.getEntidad());
                 pstmt.setString(3, auditoriaEvento.getAccion());

@@ -1,5 +1,6 @@
 package com.sistema.puntoventas;
 
+import com.sistema.puntoventas.conexion.DatabaseConfig;
 import com.sistema.puntoventas.conexion.DbManager;
 import com.sistema.puntoventas.conexion.RespaldoDb;
 import com.sistema.puntoventas.controller.LoginController;
@@ -67,5 +68,12 @@ public class HelloApplication extends Application {
 
             stage.show();
         }
+    }
+
+
+    @Override
+    public void stop() {
+        System.out.println("Aplicación cerrándose, liberando recursos...");
+        DatabaseConfig.cerrarPool();
     }
 }

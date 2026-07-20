@@ -11,13 +11,11 @@ import java.util.List;
 
 public class UsuarioRepositoryImpl implements IUsuarioRepository {
 
-    private static final String url = DatabaseConfig.getUrl();
-
     @Override
     public boolean registrarUsuario(Usuario usuario) {
         // Se cambia 'contraseña' por 'password' para evitar errores de caracteres especiales
         String sql = "INSERT INTO Usuario (nombre, apellido, rut, password, telefono, rol, estado) VALUES (?,?,?,?,?,?,?)";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, usuario.getNombre());
@@ -41,7 +39,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public Usuario iniciarSesion(String rut) {
         String sql = "SELECT * FROM Usuario WHERE rut = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
@@ -60,7 +58,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public Usuario obtenerUsuarioPorId(int id) {
         String sql = "SELECT * FROM Usuario WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -77,7 +75,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public Usuario obtenerUsuarioPorRut(String rut) {
         String sql = "SELECT * FROM Usuario WHERE rut = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
@@ -97,7 +95,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
         List<Usuario> usuarios = new ArrayList<>();
         String sql = "SELECT * FROM Usuario " +
                      "ORDER BY estado DESC, id ASC";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -116,7 +114,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
         if (usuario == null) return null;
 
         String sql = "DELETE FROM Usuario WHERE rut = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, rut);
@@ -157,7 +155,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
             sql = "UPDATE Usuario SET rut = ?, nombre = ?, apellido = ?, telefono = ?, rol = ?, estado = ? WHERE id = ?";
         }
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, usuario.getRut());
@@ -189,7 +187,7 @@ public class UsuarioRepositoryImpl implements IUsuarioRepository {
     @Override
     public boolean desactivarUsuario(int id) {
         String sql = "UPDATE Usuario SET estado = false WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             int filasAfectadas = ps.executeUpdate();

@@ -19,12 +19,10 @@ import com.sistema.puntoventas.modelo.ventaAplicacion;
 
 public class DetalleVentaImpl implements IDetalleVenta {
 
-    String url = DatabaseConfig.getUrl();
-    
     public List<detalleVenta> obtenerDetalleVentasporIdVenta(int id) {  //id de la venta
         List<detalleVenta> listaDetalleVenta = new ArrayList<>();
         String sql = "SELECT * FROM detalle_venta WHERE idVenta = ?";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
             try(ResultSet rs = pstmt.executeQuery()){
@@ -59,7 +57,7 @@ public class DetalleVentaImpl implements IDetalleVenta {
                      "LEFT JOIN producto p ON p.id = dv.idProducto " +
                      "LEFT JOIN platillo pl ON pl.id = dv.idPlatillo " +
                      "WHERE v.idVenta = ?";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -97,7 +95,7 @@ public class DetalleVentaImpl implements IDetalleVenta {
                      "LEFT JOIN producto p ON dv.idProducto = p.id " +
                      "LEFT JOIN platillo pl ON dv.idPlatillo = pl.id";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -157,7 +155,7 @@ public class DetalleVentaImpl implements IDetalleVenta {
                      "LEFT JOIN platillo pl ON dv.idPlatillo = pl.id " +
                      "WHERE v.fechaHora LIKE ?";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             // ASIGNAR EL PARÁMETRO DE LA FECHA
             pstmt.setString(1, fecha);

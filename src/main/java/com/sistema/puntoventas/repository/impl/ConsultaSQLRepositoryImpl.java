@@ -11,17 +11,12 @@ import java.util.Properties;
 
 public class ConsultaSQLRepositoryImpl implements IConsultaSQLRepository {
 
-    private static final String URL_BD = DatabaseConfig.getUrl();
-
     @Override
     public ResultadoConsulta ejecutarSelect(String sql) {
         List<String> columnas = new ArrayList<>();
         List<List<String>> filas = new ArrayList<>();
 
-        Properties config = new Properties();
-        config.setProperty("open_mode", "1");
-
-        try (Connection conn = DriverManager.getConnection(URL_BD, config);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 

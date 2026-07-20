@@ -15,14 +15,12 @@ import java.util.List;
 
 public class PlatilloRepositoryImpl implements IPlatilloRepository {
 
-    private static final String url = DatabaseConfig.getUrl();
-
     @Override
     public boolean registrarPlatillo(Platillo platillo) {
         String sqlPlatillo = "INSERT INTO platillo (nombre, precio, idCategoria, estado, costoProduccion, tipoProducto) VALUES (?, ?, ?, ?, ?, ?)";
         String sqlDetalle = "INSERT INTO detalle_platillo (idPlatillo, idProducto, cantidadIngrediente) VALUES (?, ?, ?)";
         
-        try(Connection conn = DriverManager.getConnection(url)) {
+        try(Connection conn = DatabaseConfig.getConnection()) {
             conn.setAutoCommit(false);
 
             try (PreparedStatement stmtPlatillo = conn.prepareStatement(sqlPlatillo, Statement.RETURN_GENERATED_KEYS)) {
@@ -83,7 +81,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         String sql = "SELECT p.*, c.id as catId, c.nombreCategoria FROM platillo p " +
                      "LEFT JOIN categoria c ON p.idCategoria = c.id " +
                      "ORDER BY p.id ASC, estado DESC";
-        try(Connection conn = DriverManager.getConnection(url);
+        try(Connection conn = DatabaseConfig.getConnection();
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)) {
 
@@ -161,7 +159,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         String sql = "SELECT p.*,c.nombreCategoria FROM platillo p " +
                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
                      " WHERE p.nombre LIKE ? AND p.estado = 1 ORDER BY p.nombre ASC"; // Solo platillos activos
-        try(Connection conn = DriverManager.getConnection(url);
+        try(Connection conn = DatabaseConfig.getConnection();
             var stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, "%" + nombre + "%");
@@ -195,7 +193,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         String sqlDeleteDetalle = "DELETE FROM detalle_platillo WHERE idPlatillo = ?";
         String sqlInsertDetalle = "INSERT INTO detalle_platillo (idPlatillo, idProducto, cantidadIngrediente) VALUES (?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(url)) {
+        try (Connection conn = DatabaseConfig.getConnection()) {
             conn.setAutoCommit(false); // Iniciar transacción
 
             try (PreparedStatement stmtPlatillo = conn.prepareStatement(sqlUpdatePlatillo)) {
@@ -245,7 +243,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
         String sqlDeleteDetalle = "DELETE FROM detalle_platillo WHERE idPlatillo = ?";
         String sqlDeletePlatillo = "DELETE FROM platillo WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(url)) {
+        try (Connection conn = DatabaseConfig.getConnection()) {
             conn.setAutoCommit(false);
 
             try (PreparedStatement stmtDetalle = conn.prepareStatement(sqlDeleteDetalle)) {
@@ -273,7 +271,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
     @Override
     public boolean desactivarPlatillo(int id) {
         String sql = "UPDATE platillo SET estado = 0 WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
@@ -289,7 +287,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
     @Override
     public boolean existeNombre(String nombre, int id) {
         String sql = "SELECT COUNT(*) FROM platillo WHERE nombre = ? AND id != ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, nombre);
@@ -309,7 +307,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
     @Override
     public Platillo obtenerPlatilloPorId(int id) {
         String sql = "SELECT * FROM platillo WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
@@ -335,7 +333,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
     @Override
     public boolean estaAsociadoVenta(int id) {
         String sql = "SELECT COUNT(*) FROM detalle_venta WHERE idPlatillo = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
@@ -359,10 +357,10 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
     public List<Platillo> obtenerPlatillosConRecetaCompleta() {
         List<Platillo> listaPlatillos = new ArrayList<>();
         String sql = "SELECT p.*, c.nombreCategoria FROM platillo p " +
-                     "INNER JOIN categoria c ON p.idCategoria = c.id " +
-                     "ORDER BY p.estado DESC, p.id ASC";
+                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
+                      "ORDER BY p.estado DESC, p.id ASC";
         
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var stmt = conn.prepareStatement(sql);
              var rs = stmt.executeQuery()) {
             
@@ -431,7 +429,7 @@ public class PlatilloRepositoryImpl implements IPlatilloRepository {
 
     public boolean actualizarFabricados(int idPlatillo, int fabricados) {
         String sql = "UPDATE platillo SET fabricados = ? WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, fabricados);
             stmt.setInt(2, idPlatillo);

@@ -417,6 +417,7 @@ public class VentaController {
             return;
         }
 
+
         ArrayList<ventaAplicacion> tablaVentaAplicacion = new ArrayList<>(idTablaVentas.getItems());
         if (ventaService.subirTablaBD(tablaVentaAplicacion)) {
             System.out.println("[VENTA] Venta guardada en BD. Procediendo a descontar stock de " 

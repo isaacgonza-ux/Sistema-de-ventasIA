@@ -184,6 +184,7 @@ public class MovimientoRepositoryImpl implements IMovimientoRepository {
         mov.setCantidad(rs.getInt("cantidad"));
         mov.setMotivo(rs.getString("motivo"));
         mov.setIdUsuario(rs.getInt("idUsuario"));
+        mov.setNombreUsuario(rs.getString("nombreUsuario"));
 
         // Fallback: si no hay nombre guardado, obtenerlo del repositorio
         if (mov.getNombreProducto() == null && productoRepo != null) {

@@ -1,6 +1,12 @@
 package com.sistema.puntoventas.conexion;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.pool.HikariPool;
+
 import java.io.File;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
  * Provee la configuración de conexión a la base de datos SQLite del sistema PuntoVentas.
@@ -11,6 +17,26 @@ import java.io.File;
  */
 public class DatabaseConfig {
     private static final String DB_NAME = "DBventasInventario.db";
+    private static HikariDataSource dataSource;
+
+    static {
+        try{
+            HikariConfig hikariConfig = new HikariConfig();
+            hikariConfig.setJdbcUrl(getUrl());
+            hikariConfig.setDriverClassName("org.sqlite.JDBC");
+            hikariConfig.setMaximumPoolSize(5);
+            hikariConfig.setMinimumIdle(2);
+            hikariConfig.setIdleTimeout(30000);
+            hikariConfig.setConnectionTimeout(10000);
+
+            dataSource = new HikariDataSource(hikariConfig);
+
+        }catch (Exception e){
+            System.err.println("Error fatal al inicializar el Pool de Conexiones: " + e.getMessage());
+            throw new RuntimeException(e);
+
+        }
+    }
 
     private static String getDbDir() {
         String appData = System.getenv("APPDATA");
@@ -32,6 +58,18 @@ public class DatabaseConfig {
      */
     public static String getUrl() {
         return "jdbc:sqlite:" + getDbDir() + File.separator + DB_NAME + "?foreign_keys=on";
+    }
+
+
+    public static Connection getConnection() throws SQLException {
+        return dataSource.getConnection();
+    }
+
+    public static void cerrarPool(){
+        if(dataSource != null && !dataSource.isClosed()){
+            dataSource.close();
+            System.out.println("Pool de conexiones cerrado correctamente.");
+        }
     }
 
     /**

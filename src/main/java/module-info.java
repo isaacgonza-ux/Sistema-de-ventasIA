@@ -20,6 +20,7 @@ module com.sistema.puntoventas {
     requires net.datafaker;
     requires static lombok;
     requires jbcrypt;
+    requires com.zaxxer.hikari;
 
     // --- CONFIGURACIÓN DE ACCESOS Y PERMISOS ---
 

@@ -30,7 +30,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
 
     @Override
     public boolean registrarProducto(Producto producto) {
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(SQL_INSERT)) {
             pstmt.setString(1, producto.getNombre());
             pstmt.setDouble(2, producto.getPrecioCompra());
@@ -62,7 +62,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
                      "FROM producto p " +
                      "INNER JOIN categoria c ON p.idCategoria = c.id " +
                      "ORDER BY activo DESC, id ASC";
-        try(Connection conn = DriverManager.getConnection(url);
+        try(Connection conn = DatabaseConfig.getConnection();
             var stmt = conn.createStatement();
             var rs = stmt.executeQuery(sql)){
             // Recorremos los resultados fila por fila
@@ -101,7 +101,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     public List<Producto> obtenerProductoPorNombre(String nombre) {
         List<Producto> listaProductos = new ArrayList<>();
         String sql = "SELECT * FROM producto WHERE nombre LIKE ?";
-        try(Connection connect = DriverManager.getConnection(url);
+        try(Connection connect = DatabaseConfig.getConnection();
             PreparedStatement ps  = connect.prepareStatement(sql)){
             ps.setString(1,"%" + nombre + "%");
             try(ResultSet rs =  ps.executeQuery()){
@@ -141,7 +141,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         String sql = "UPDATE producto SET nombre = ?, precioCompra = ?, precioVenta = ?, idcategoria = ?, " +
                 "fechaVenc = ?, stockActual = ?, stockMinimo = ?,activo = ?, unidadMedida = ?, cantidad = ?, tipoProducto = ?, cantidadDefault = ? WHERE id = ?";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, producto.getNombre());
             pstmt.setDouble(2, producto.getPrecioCompra());
@@ -171,7 +171,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     @Override
     public boolean eliminarProducto(int id) {
         String sql = "DELETE FROM producto WHERE id = ?";
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
@@ -191,7 +191,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     @Override
     public boolean desactivarProducto(int id) {
         String sql = "UPDATE producto SET activo = '0' WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
@@ -210,7 +210,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         Producto producto = null;
         String sql = "SELECT * FROM producto WHERE id = ?";
 
-        try(Connection connect = DriverManager.getConnection(url);
+        try(Connection connect = DatabaseConfig.getConnection();
             PreparedStatement ps  = connect.prepareStatement(sql)){
             ps.setInt(1, id);
 
@@ -251,7 +251,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
 
         String sql = "SELECT COUNT(*) FROM producto WHERE nombre = ? AND id != ?";
 
-        try (var conn = DriverManager.getConnection(url);
+        try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, nombre);
@@ -273,7 +273,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         List<Producto> productosStockCritico = new ArrayList<>();
         String sql = "SELECT p.*, c.nombreCategoria FROM producto p INNER JOIN categoria c ON p.idCategoria = c.id WHERE p.stockActual <= p.stockMinimo";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -318,7 +318,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         List<String> nombres = new ArrayList<>();
         String sql = "SELECT p.nombre FROM producto p WHERE p.stockActual <= p.stockMinimo";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -343,7 +343,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         String sqlExiste = "SELECT 1 FROM categoria WHERE nombreCategoria = ? LIMIT 1";
         String sqlInsert = "INSERT INTO categoria (nombreCategoria, descripcion, activa) VALUES (?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmtExiste = conn.prepareStatement(sqlExiste);
              PreparedStatement pstmtInsert = conn.prepareStatement(sqlInsert)) {
 
@@ -369,7 +369,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     public boolean tieneProductosAsociados(int id){
         String sql = "SELECT COUNT(*) FROM producto WHERE idCategoria = ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
@@ -391,7 +391,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
     public boolean existeCategoria(String nombre) {
         String sql = "SELECT 1 FROM categoria WHERE nombreCategoria = ? LIMIT 1";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, nombre);
@@ -411,7 +411,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         List<Categoria> categorias = new ArrayList<>();
         String sql = "SELECT * FROM categoria ORDER BY activa DESC, id ASC";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -444,7 +444,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         }
 
         String sql = "UPDATE categoria SET nombreCategoria = ?, descripcion = ?, activa = ? WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, categoria.getNombreCategoria());
@@ -468,7 +468,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         String sqlAsociada = "SELECT COUNT(*) AS total FROM producto WHERE id = ?";
         String sqlEliminar = "DELETE FROM categoria WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmtBuscar = conn.prepareStatement(sqlBuscarNombre);
              PreparedStatement pstmtAsociada = conn.prepareStatement(sqlAsociada);
              PreparedStatement pstmtEliminar = conn.prepareStatement(sqlEliminar)) {
@@ -502,7 +502,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         List<Producto> productosPorTipo = new ArrayList<>();
         String sql = "SELECT p.*, c.nombreCategoria FROM producto p INNER JOIN categoria c ON p.idCategoria = c.id WHERE p.tipoProducto = ?";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, tipoProducto.name());
@@ -554,7 +554,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
                 "SELECT 1 FROM detalle_platillo WHERE idProducto = ?" +
                 ")";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
@@ -577,7 +577,7 @@ public class ProductoRepositoryImpl implements IProductoRepository, ICategoriaRe
         }
 
         String sql = "SELECT stockActual FROM producto WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);

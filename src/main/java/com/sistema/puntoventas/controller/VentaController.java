@@ -17,6 +17,7 @@ import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.service.VentaService;
 import com.sistema.puntoventas.util.AlertaCamposVacios;
+import com.sistema.puntoventas.util.MensajesAlerta;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -104,7 +105,7 @@ public class VentaController {
         configurarCalculoTotal();
 
         //para la primera vez que carga la vista, marca en rojo el textfield si no hay texto
-        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTotal, textfieldFecha, textfieldCantidad); 
+        AlertaCamposVacios.resaltarSiVacio(textFieldProducto, textfieldTotal, textfieldFecha, textfieldCantidad);
 
         // Configurar validación automática para los campos requeridos usando resaltarSiVacio
         AlertaCamposVacios.configurarValidacionAutomatica(textFieldProducto, textfieldTotal, textfieldFecha, textfieldCantidad);
@@ -125,8 +126,8 @@ public class VentaController {
             }
         });
     }
-   
-    
+
+
 
     /**
      * Configura el mapeo de las celdas y el redimensionamiento de las columnas.
@@ -140,19 +141,19 @@ public class VentaController {
         ColTotalVenta.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
         ColDescripcion.prefWidthProperty().bind(idTablaVentas.widthProperty().multiply(0.15));
 
-        ColFecha.setCellValueFactory(cellData -> 
+        ColFecha.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
-        ColTotalVenta.setCellValueFactory(cellData -> 
+        ColTotalVenta.setCellValueFactory(cellData ->
             new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getVenta().getTotalVenta())));
-        ColTotalUnitario.setCellValueFactory(cellData -> 
+        ColTotalUnitario.setCellValueFactory(cellData ->
             new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getPrecioUnitario())));
-        ColProductos.setCellValueFactory(cellData -> 
+        ColProductos.setCellValueFactory(cellData ->
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
-        ColCantidad.setCellValueFactory(cellData -> 
+        ColCantidad.setCellValueFactory(cellData ->
             new SimpleObjectProperty<>(cellData.getValue().getVenta().getCantidad()));
-        ColDescripcion.setCellValueFactory(cellData -> 
+        ColDescripcion.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
-        ColTipoPago.setCellValueFactory(cellData -> 
+        ColTipoPago.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
     }
 
@@ -163,15 +164,15 @@ public class VentaController {
         colHistTotal.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
         colHistDescripcion.prefWidthProperty().bind(tablaHistorialVentas.widthProperty().multiply(0.2));
 
-        colHistFecha.setCellValueFactory(cellData -> 
+        colHistFecha.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getFechaHora()));
-        colHistTotal.setCellValueFactory(cellData -> 
+        colHistTotal.setCellValueFactory(cellData ->
             new SimpleStringProperty(FormatUtil.formatoMoneda(cellData.getValue().getVenta().getTotalVenta())));
-        colHistProductos.setCellValueFactory(cellData -> 
+        colHistProductos.setCellValueFactory(cellData ->
             new SimpleObjectProperty<>(cellData.getValue().getNombreProducto()));
-        colHistDescripcion.setCellValueFactory(cellData -> 
+        colHistDescripcion.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getDescripcion()));
-        colHistTipoPago.setCellValueFactory(cellData -> 
+        colHistTipoPago.setCellValueFactory(cellData ->
             new SimpleStringProperty(cellData.getValue().getVenta().getTipoPago()));
     }
 
@@ -207,7 +208,7 @@ public class VentaController {
     @FXML
     void agregarVenta(ActionEvent event) {
         if (esFormularioInvalido()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", 
+            mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos",
                 "Por favor, complete todos los campos requeridos.");
             return;
         }
@@ -217,6 +218,20 @@ public class VentaController {
 
             ventaAplicacion tempVA = new ventaAplicacion();
             ventaService.resolverItemsVenta(textFieldProducto.getText(), productosDisponibles, platillosDisponibles, tempVA);
+
+            VentaService.ResultadoValidacionStock resultado = ventaService.validarStockDisponible(
+                tempVA.getDetalleVentas(), tempVA.getDetallePlatillos(), cantidad);
+
+            if (resultado.hayBloqueos()) {
+                String mensaje = "No se puede agregar:\n- " + String.join("\n- ", resultado.bloqueos());
+                mostrarAlerta(Alert.AlertType.ERROR, "Sin stock", mensaje);
+                return;
+            }
+
+            if (resultado.hayAdvertencias()) {
+                String mensaje = "Stock parcial:\n- " + String.join("\n- ", resultado.advertencias());
+                mostrarAlerta(Alert.AlertType.WARNING, "Stock insuficiente", mensaje);
+            }
 
             List<Producto> productosMultiplicados = new ArrayList<>();
             for (Producto p : tempVA.getDetalleVentas()) {
@@ -238,10 +253,10 @@ public class VentaController {
             );
 
             idTablaVentas.getItems().add(nuevaVentaApp);
-            
+
             productosAgregados.addAll(nuevaVentaApp.getDetalleVentas());
             platillosAgregados.addAll(nuevaVentaApp.getDetallePlatillos());
-            
+
            // mostrarAlerta(Alert.AlertType.INFORMATION, "Venta añadida", "Venta agregada exitosamente a la tabla.");
             limpiarCamposVenta();
         } catch (Exception e) {
@@ -356,7 +371,7 @@ public class VentaController {
             dialog.getDialogPane().setContent(root);
             dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
             dialog.setTitle("Cargar Venta");
-            
+
             Stage stage = (Stage) dialog.getDialogPane().getScene().getWindow();
             stage.showAndWait();
 
@@ -420,13 +435,13 @@ public class VentaController {
 
         ArrayList<ventaAplicacion> tablaVentaAplicacion = new ArrayList<>(idTablaVentas.getItems());
         if (ventaService.subirTablaBD(tablaVentaAplicacion)) {
-            System.out.println("[VENTA] Venta guardada en BD. Procediendo a descontar stock de " 
+            System.out.println("[VENTA] Venta guardada en BD. Procediendo a descontar stock de "
                                + productosAgregados.size() + " productos y " + platillosAgregados.size() + " platillos.");
             // Descontamos del inventario los productos y ingredientes de platillos procesados
             ventaService.descontarProductoyPlatillo(productosAgregados, platillosAgregados);
 
             // Limpiar las listas de seguimiento tras el éxito
-           
+
             productosAgregados.clear();
             platillosAgregados.clear();
             idTablaVentas.getItems().clear();

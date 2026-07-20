@@ -39,6 +39,7 @@ public class VentaService {
     VentaRepositoryimpl ventaRepositoryimpl;
     ProductoService productoService;
     MovimientoRepositoryImpl movimientoRepo;
+    PlatilloService platilloService;
 
     /**
      * Constructor para inyección de dependencias (usado en tests unitarios).
@@ -54,6 +55,7 @@ public class VentaService {
         this.ventaRepositoryimpl = ventaRepositoryimpl;
         this.productoService = productoService;
         this.movimientoRepo = movimientoRepo;
+        this.platilloService = new PlatilloService();
     }
 
     /**
@@ -64,6 +66,7 @@ public class VentaService {
         this.ventaRepositoryimpl = new VentaRepositoryimpl();
         this.productoService = new ProductoService();
         this.movimientoRepo = new MovimientoRepositoryImpl();
+        this.platilloService = new PlatilloService();
     }
 
     /**
@@ -308,6 +311,76 @@ public class VentaService {
     }
 
     /**
+     * Valida el stock disponible de productos y platillos antes de agregarlos a la tabla de ventas.
+     * <p>
+     * Para productos: verifica que el stock actual sea mayor o igual a la cantidad solicitada.
+     * Para platillos: verifica que haya fabricados disponibles o ingredientes suficientes.
+     * Retorna bloqueos (sin stock total, impide agregar) y advertencias (stock parcial, permite agregar).
+     * </p>
+     *
+     * @param productos Lista de productos a validar.
+     * @param platillos Lista de platillos a validar.
+     * @param cantidad  Cantidad solicitada por el usuario.
+     * @return Resultado con listas de bloqueos y advertencias.
+     */
+    public ResultadoValidacionStock validarStockDisponible(List<Producto> productos, List<Platillo> platillos, int cantidad) {
+        List<String> bloqueos = new ArrayList<>();
+        List<String> advertencias = new ArrayList<>();
+
+        if (productos != null) {
+            for (Producto p : productos) {
+                try {
+                    Producto producto = productoService.obtenerProductoPorId(p.getId());
+                    if (producto == null) continue;
+
+                    if (producto.getStockActual() <= 0) {
+                        bloqueos.add(p.getNombre() + " no tiene stock disponible.");
+                    } else if (producto.getStockActual() < cantidad) {
+                        advertencias.add(p.getNombre() + " tiene stock insuficiente (disponible: " + producto.getStockActual() + ", solicitado: " + cantidad + ").");
+                    }
+                } catch (Exception e) {
+                    System.err.println("[STOCK] Error al validar stock de producto: " + e.getMessage());
+                }
+            }
+        }
+
+        if (platillos != null && !platillos.isEmpty()) {
+            List<Platillo> platillosConReceta;
+            try {
+                platillosConReceta = platilloService.obtenerPlatillosConRecetaCompleta();
+            } catch (Exception e) {
+                System.err.println("[STOCK] Error al cargar catálogo de platillos: " + e.getMessage());
+                return new ResultadoValidacionStock(bloqueos, advertencias);
+            }
+
+            for (Platillo pl : platillos) {
+                try {
+                    Platillo platillo = platillosConReceta.stream()
+                        .filter(p -> p.getId() == pl.getId())
+                        .findFirst()
+                        .orElse(null);
+                    if (platillo == null) continue;
+
+                    if (platillo.getFabricados() >= cantidad) {
+                        continue;
+                    }
+
+                    int fabricables = platilloService.calcularStockDisponibleTiempoReal(platillo);
+                    if (fabricables <= 0) {
+                        bloqueos.add(pl.getNombre() + " no tiene stock ni ingredientes suficientes.");
+                    } else if (fabricables < cantidad) {
+                        advertencias.add(pl.getNombre() + " tiene stock insuficiente (disponible: " + fabricables + ", solicitado: " + cantidad + ").");
+                    }
+                } catch (Exception e) {
+                    bloqueos.add(pl.getNombre() + " no se pudo validar su stock.");
+                }
+            }
+        }
+
+        return new ResultadoValidacionStock(bloqueos, advertencias);
+    }
+
+    /**
      * Descuenta el stock de productos y los ingredientes de los platillos vendidos.
      * <p>
      * Para productos: descuenta 1 unidad del stock actual.
@@ -417,7 +490,9 @@ public class VentaService {
         System.out.println("[STOCK] Proceso de descuento finalizado.");
     }
 
-
-    
+    public record ResultadoValidacionStock(List<String> bloqueos, List<String> advertencias) {
+        public boolean hayBloqueos() { return !bloqueos.isEmpty(); }
+        public boolean hayAdvertencias() { return !advertencias.isEmpty(); }
+    }
 
 }

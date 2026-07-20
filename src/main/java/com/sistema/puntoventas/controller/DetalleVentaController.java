@@ -5,6 +5,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
 import com.sistema.puntoventas.modelo.moduloProducto.Producto;
 import com.sistema.puntoventas.util.FormatUtil;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -15,6 +16,9 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Stage;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Controlador del modal de detalle de venta.
@@ -39,6 +43,9 @@ public class DetalleVentaController {
     private TableColumn<DetalleItem, String> colTipo;
 
     @FXML
+    private TableColumn<DetalleItem, Integer> colCantidad;
+
+    @FXML
     private TableColumn<DetalleItem, Double> colPrecio;
 
     @FXML
@@ -54,7 +61,8 @@ public class DetalleVentaController {
     public void initialize() {
         colNombre.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().nombre));
         colTipo.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().tipo));
-        colPrecio.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().precio).asObject());
+        colCantidad.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().cantidad).asObject());
+        colPrecio.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().subtotal).asObject());
         colPrecio.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Double value, boolean empty) {
@@ -82,15 +90,25 @@ public class DetalleVentaController {
         ObservableList<DetalleItem> items = FXCollections.observableArrayList();
 
         if (ventaApp.getDetalleVentas() != null) {
+            Map<String, DetalleItem> agrupados = new LinkedHashMap<>();
             for (Producto p : ventaApp.getDetalleVentas()) {
-                items.add(new DetalleItem(p.getNombre(), "Producto", p.getPrecioVenta()));
+                agrupados.merge(p.getNombre(),
+                    new DetalleItem(p.getNombre(), "Producto", p.getPrecioVenta(), 1),
+                    (existente, nuevo) -> new DetalleItem(existente.nombre, existente.tipo,
+                        existente.precioUnitario, existente.cantidad + 1));
             }
+            items.addAll(agrupados.values());
         }
 
         if (ventaApp.getDetallePlatillos() != null) {
+            Map<String, DetalleItem> agrupados = new LinkedHashMap<>();
             for (Platillo pl : ventaApp.getDetallePlatillos()) {
-                items.add(new DetalleItem(pl.getNombre(), "Platillo", pl.getPrecio()));
+                agrupados.merge(pl.getNombre(),
+                    new DetalleItem(pl.getNombre(), "Platillo", pl.getPrecio(), 1),
+                    (existente, nuevo) -> new DetalleItem(existente.nombre, existente.tipo,
+                        existente.precioUnitario, existente.cantidad + 1));
             }
+            items.addAll(agrupados.values());
         }
 
         tablaDetalle.setItems(items);
@@ -104,12 +122,16 @@ public class DetalleVentaController {
     public static class DetalleItem {
         final String nombre;
         final String tipo;
-        final double precio;
+        final double precioUnitario;
+        final int cantidad;
+        final double subtotal;
 
-        DetalleItem(String nombre, String tipo, double precio) {
+        DetalleItem(String nombre, String tipo, double precioUnitario, int cantidad) {
             this.nombre = nombre;
             this.tipo = tipo;
-            this.precio = precio;
+            this.precioUnitario = precioUnitario;
+            this.cantidad = cantidad;
+            this.subtotal = precioUnitario * cantidad;
         }
     }
 }

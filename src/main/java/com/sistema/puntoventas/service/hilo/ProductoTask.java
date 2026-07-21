@@ -21,9 +21,11 @@ public class ProductoTask extends ProductoService {
         return new Service<List<Producto>>() {
 
             protected Task<List<Producto>> createTask () {
-                return new Task() {
+                return new Task<List<Producto>>() {
                     @Override
                     protected List<Producto> call() throws Exception {
+                        //Thread.sleep(3000);
+                        System.out.println("Obteniendo productos en segundo plano..." + Thread.currentThread().getName());
                         return productoService.obtenerProductos();
                     }
                 };

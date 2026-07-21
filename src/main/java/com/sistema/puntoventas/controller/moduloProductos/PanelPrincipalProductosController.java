@@ -9,6 +9,7 @@ import com.sistema.puntoventas.service.EstadisticaService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.repository.impl.EstadisticasRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
+import com.sistema.puntoventas.service.hilo.ProductoTask;
 import com.sistema.puntoventas.util.MensajesAlerta;
 import com.sistema.puntoventas.util.MetricasUtil;
 import com.sistema.puntoventas.util.FormatUtil;
@@ -102,6 +103,9 @@ public class PanelPrincipalProductosController {
     private ProductoService productoService;
     private EstadisticaService estadisticaService;
     private java.util.List<String> nombresCriticos;
+    private ProductoTask productoTask;
+
+    private javafx.concurrent.Service<java.util.List<Producto>> obtenerProductosService;
 
     
     
@@ -115,6 +119,10 @@ public class PanelPrincipalProductosController {
         }
         if(estadisticaService == null){
             estadisticaService = new EstadisticaService(new EstadisticasRepositoryImpl(), new ProductoRepositoryImpl());
+        }
+
+        if(productoTask == null){
+            productoTask = new ProductoTask(productoService);
         }
 
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -143,6 +151,7 @@ public class PanelPrincipalProductosController {
         colCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
         colTipoProducto.setCellValueFactory(new PropertyValueFactory<>("tipoProducto"));
 
+        configurarServicioProductos();
         configurarRowFactory();
         obtenerProductos();
         actualizarMetricas();
@@ -283,6 +292,39 @@ public class PanelPrincipalProductosController {
         }
     }
 
+
+    private void configurarServicioProductos(){
+
+        obtenerProductosService = productoTask.obtenerProductosService();
+
+        obtenerProductosService.setOnSucceeded(event -> {
+            System.out.println("Productos obtenidos correctamente en segundo plano: " + Thread.currentThread().getName());
+                    java.util.List<Producto> productos = obtenerProductosService.getValue();
+
+                    if (productos == null || productos.isEmpty()){
+                        if (tableProductos != null) {
+                            tableProductos.getItems().clear();
+                        }
+                        MensajesAlerta.mostrarMensaje("AVISO", "No hay productos para mostrar", Alert.AlertType.INFORMATION);
+                        return;
+                    }
+
+                    if(tableProductos != null){
+                        tableProductos.getItems().setAll(productos);
+                    }
+
+
+        });
+
+        obtenerProductosService.setOnFailed(event -> {
+            Throwable e = obtenerProductosService.getException();
+            MensajesAlerta.mostrarMensaje("ERROR", "Error al obtener productos: " + e.getMessage(), Alert.AlertType.ERROR);
+            if (e != null) {
+                e.printStackTrace();
+            }
+        });
+    }
+
     /**
      * Carga los productos desde el servicio en la tabla
      * y actualiza la lista de nombres con stock crítico para el resaltado visual.
@@ -299,24 +341,10 @@ public class PanelPrincipalProductosController {
             nombresCriticos = productoService.obtenerNombreStockCritico();
 
 
-            java.util.List<Producto> productos = productoService.obtenerProductos();
-
-            // Si no hay productos, limpiamos la tabla y mostramos aviso
-            if (productos == null || productos.isEmpty()){
-                if (tableProductos != null) {
-                    tableProductos.getItems().clear();
-                }
-                MensajesAlerta.mostrarMensaje("AVISO","No hay productos para mostrar", Alert.AlertType.INFORMATION);
-                return;
+            if (obtenerProductosService != null) {
+                obtenerProductosService.restart();
             }
 
-            // Poblamos la tabla 
-            if (tableProductos != null) {
-                
-                @SuppressWarnings("unchecked")
-                javafx.collections.ObservableList<Producto> items = (javafx.collections.ObservableList<Producto>) tableProductos.getItems();
-                items.setAll(productos);
-            }
 
             //MensajesAlerta.mostrarMensaje("ÉXITO","Productos cargados correctamente: " + productos.size(), Alert.AlertType.INFORMATION);
         }catch (Exception e){

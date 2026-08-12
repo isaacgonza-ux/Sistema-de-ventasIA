@@ -382,7 +382,9 @@ public class GeneradorDataSet {
                     insertarDetalleVenta(conn, idVenta, itemsVenta, detalleTienePlatillo);
                     for (ProductoSeed p : itemsVenta) {
                         if (p.tipo == TipoProducto.PLATILLO) {
-                            descontarIngredientesPlatillo(conn, p.id, productos, fechaHora, idUsuario);
+                            if (detalleTienePlatillo) {
+                                descontarIngredientesPlatillo(conn, p.id, productos, fechaHora, idUsuario);
+                            }
                         } else {
                             insertarMovimiento(conn, p.id, TipoMovimiento.SALIDA_VENTA, 1, fechaHora, "Venta IA", idUsuario);
                         }
@@ -436,6 +438,10 @@ public class GeneradorDataSet {
                 : "INSERT INTO detalle_venta(idVenta, idProducto) VALUES (?, ?)";
 
         for (ProductoSeed item : items) {
+            if (!tieneIdPlatillo && item.tipo == TipoProducto.PLATILLO) {
+                continue;
+            }
+
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, idVenta);
 

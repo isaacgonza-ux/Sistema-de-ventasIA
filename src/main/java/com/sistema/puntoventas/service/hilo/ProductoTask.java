@@ -8,9 +8,9 @@ import javafx.concurrent.Task;
 
 import java.util.List;
 
-public class ProductoTask extends ProductoService {
+public class ProductoTask{
 
-    private ProductoService productoService;
+    private final ProductoService productoService;
 
     public ProductoTask(ProductoService productoService) {
         this.productoService = productoService;

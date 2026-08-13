@@ -8,7 +8,9 @@ import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
 import com.sistema.puntoventas.service.InventarioService;
 
 import com.sistema.puntoventas.controller.LoginController;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
+import javafx.util.Duration;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -18,6 +20,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.util.Duration;
 
 import java.net.URL;
 import java.time.LocalDateTime;
@@ -59,6 +62,7 @@ public class PanelInventarioController implements Initializable {
 
     private final ContextMenu contextMenu = new ContextMenu();
     private final List<Producto> productosDisponibles = new ArrayList<>();
+    private PauseTransition pausa;
 
     // --- VARIABLES DEL BACKEND ---
     private MovimientoRepositoryImpl movimientoRepo;
@@ -78,6 +82,7 @@ public class PanelInventarioController implements Initializable {
         // Conectar el repositorio de productos al de movimientos
         movimientoRepo.setProductoRepo(productoRepo);
         inventarioService = new InventarioService(movimientoRepo, productoRepo);
+        pausa = new PauseTransition(Duration.millis(250));
 
         // 2. Configurar el ComboBox con los valores del Enum
         CmbComboBox.setItems(FXCollections.observableArrayList(TipoMovimiento.values()));
@@ -111,10 +116,13 @@ public class PanelInventarioController implements Initializable {
         // 5. Cargar productos para el autocomplete
         cargarProductos();
 
-        // 6. Configurar autocomplete en el campo de producto
+        // 6. Configurar debounce para autocomplete
+        pausa = new PauseTransition(Duration.millis(250));
+
+        // 7. Configurar autocomplete en el campo de producto
         configurarAutoComplete();
 
-        // 7. Asignar la acción al botón directamente aquí
+        // 8. Asignar la acción al botón directamente aquí
         BtnRegistrarMovimiento.setOnAction(this::registrarMovimientoAction);
     }
 
@@ -138,32 +146,37 @@ public class PanelInventarioController implements Initializable {
                 return;
             }
 
-            List<String> sugerencias = productosDisponibles.stream()
-                .map(Producto::getNombre)
-                .filter(n -> n.toLowerCase().contains(newVal.trim().toLowerCase()))
-                .collect(Collectors.toList());
-
-            if (sugerencias.isEmpty()) {
-                contextMenu.hide();
-                return;
-            }
-
-            contextMenu.getItems().clear();
-            for (String s : sugerencias) {
-                MenuItem item = new MenuItem(s);
-                item.setOnAction(e -> {
-                    TxtProductoNombre.setText(s);
-                    TxtProductoNombre.positionCaret(s.length());
-                    contextMenu.hide();
-                });
-                contextMenu.getItems().add(item);
-            }
-            contextMenu.show(TxtProductoNombre, Side.BOTTOM, 0, 0);
+            pausa.setOnFinished(e -> ejecutarBusquedaInventario(newVal.trim().toLowerCase()));
+            pausa.playFromStart();
         });
 
         TxtProductoNombre.focusedProperty().addListener((obs, oldVal, isFocused) -> {
             if (!isFocused) contextMenu.hide();
         });
+    }
+
+    private void ejecutarBusquedaInventario(String filtro) {
+        List<String> sugerencias = productosDisponibles.stream()
+            .map(Producto::getNombre)
+            .filter(n -> n.toLowerCase().contains(filtro))
+            .collect(Collectors.toList());
+
+        if (sugerencias.isEmpty()) {
+            contextMenu.hide();
+            return;
+        }
+
+        contextMenu.getItems().clear();
+        for (String s : sugerencias) {
+            MenuItem item = new MenuItem(s);
+            item.setOnAction(e -> {
+                TxtProductoNombre.setText(s);
+                TxtProductoNombre.positionCaret(s.length());
+                contextMenu.hide();
+            });
+            contextMenu.getItems().add(item);
+        }
+        contextMenu.show(TxtProductoNombre, Side.BOTTOM, 0, 0);
     }
 
     /**

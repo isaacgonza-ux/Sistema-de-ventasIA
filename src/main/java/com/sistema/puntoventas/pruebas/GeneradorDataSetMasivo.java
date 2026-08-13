@@ -180,7 +180,6 @@ public class GeneradorDataSetMasivo {
         ejecutar(conn, "DELETE FROM sesion");
         ejecutar(conn, "DELETE FROM gastos");
         ejecutar(conn, "DELETE FROM historial_predicciones");
-        ejecutar(conn, "DELETE FROM llm");
         ejecutar(conn, "DELETE FROM venta");
         ejecutar(conn, "DELETE FROM platillo");
         ejecutar(conn, "DELETE FROM producto");

@@ -7,6 +7,7 @@ import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
 import com.sistema.puntoventas.repository.impl.EstadisticasRepositoryImpl;
 import com.sistema.puntoventas.repository.impl.ProductoRepositoryImpl;
+import com.sistema.puntoventas.service.hilo.PlatilloTask;
 import com.sistema.puntoventas.util.MensajesAlerta;
 import com.sistema.puntoventas.util.MetricasUtil;
 import com.sistema.puntoventas.util.FormatUtil;
@@ -105,6 +106,8 @@ public class PanelPrincipalPlatillosController {
     private ProductoService productoService;
     private EstadisticaService estadisticaService;
     private ObservableList<Platillo> listaPlatillos;
+    private PlatilloTask platilloTask;
+    private javafx.concurrent.Service<java.util.List<Platillo>> obtenerPlatillosConRecetaService;
 
 
     public PanelPrincipalPlatillosController() {
@@ -120,9 +123,13 @@ public class PanelPrincipalPlatillosController {
     public void initialize() {
         configurarTabla();
         configurarRowFactory();
+        if(platilloTask == null){
+            platilloTask = new PlatilloTask(platilloService);
+        }
+        configurarServicioPlatillos();
         cargarPlatillos();
         actualizarMetricas();
-        System.out.println("Platillos cargados: " + listaPlatillos.size());
+
 
         // Configurar botones
         if (btnAgregarPlatillo != null) {
@@ -140,6 +147,8 @@ public class PanelPrincipalPlatillosController {
         if (btnVerPlatillos != null) {
             btnVerPlatillos.setOnAction(event -> cargarPlatillos());
         }
+
+
     }
 
     private void configurarTabla() {
@@ -213,30 +222,56 @@ public class PanelPrincipalPlatillosController {
 
     /**
      * Carga la lista de platillos con receta completa, calcula el stock disponible
-     * en tiempo real (fabricables) para cada uno y actualiza la tabla.
+     * .
      */
     private void cargarPlatillos() {
-        try {
+       if(obtenerPlatillosConRecetaService != null){
+           obtenerPlatillosConRecetaService.restart();
+       }
 
-            List<Platillo> platillos = platilloService.obtenerPlatillosConRecetaCompleta();
+    }
+
+    /**
+     * Carga la lista de platillos con receta completa en una tarea de segundo plano, que se le entregara a cargar platillos
+     * y calcula los fabricables de platillo en tiempo real*/
+    private void configurarServicioPlatillos(){
+        obtenerPlatillosConRecetaService = platilloTask.obtenerPlatillosConRecetaCompleta();
+
+        obtenerPlatillosConRecetaService.setOnSucceeded(event -> {
+            System.out.println("Obteniendo platillos en segundo plano: " + Thread.currentThread().getName());
+            List<Platillo> platillos = obtenerPlatillosConRecetaService.getValue();
+
+            if (platillos == null || platillos.isEmpty()) {
+                System.out.println("No se encontraron platillos");
+                tablePlatillos.setItems(FXCollections.observableArrayList());
+                return;
+            }
 
             for (Platillo p : platillos) {
                 try {
                     int fabricables = platilloService.calcularStockDisponibleTiempoReal(p);
                     p.setStockActual(fabricables);
+                    System.out.println("Stock calculado para " + p.getNombre() + ": " + fabricables);
+
                 } catch (Exception e) {
-                    // Si un platillo tiene ingredientes mal configurados, le dejamos 0 por seguridad
                     p.setStockActual(0);
-                    System.err.println("No se pudo calcular el stock del platillo " + p.getNombre() + ": " + e.getMessage());
+                    System.err.println("No se pudo calcular el stock del " + p.getNombre() + ": " + e.getMessage());
                 }
             }
+
             listaPlatillos = FXCollections.observableArrayList(platillos);
             tablePlatillos.setItems(listaPlatillos);
-            //MensajesAlerta.mostrarMensaje("Éxito", "Platillos cargados correctamente", Alert.AlertType.INFORMATION);
-        } catch (Exception e) {
-            System.err.println("Error al cargar platillos: " + e.getMessage());
-            MensajesAlerta.mostrarMensaje("Error", "No se pudieron cargar los platillos", Alert.AlertType.ERROR);
-        }
+            System.out.println("Platillos cargados: " + listaPlatillos.size());
+        });
+
+        obtenerPlatillosConRecetaService.setOnFailed(event -> {
+            Throwable e = obtenerPlatillosConRecetaService.getException();
+            mostrarMensaje("Error", "Error al cargar platillos: " + e.getMessage(), Alert.AlertType.ERROR);
+
+            if(e != null){
+                e.printStackTrace();
+            }
+        });
     }
 
     /**

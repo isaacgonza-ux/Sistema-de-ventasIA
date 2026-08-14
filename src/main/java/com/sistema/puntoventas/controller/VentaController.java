@@ -12,6 +12,7 @@ import com.sistema.puntoventas.modelo.moduloProducto.TipoProducto;
 import com.sistema.puntoventas.modelo.moduloProducto.Platillo;
 import com.sistema.puntoventas.modelo.venta;
 import com.sistema.puntoventas.modelo.ventaAplicacion;
+import com.sistema.puntoventas.service.hilo.VentaTask;
 import com.sistema.puntoventas.util.FormatUtil;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
@@ -23,6 +24,8 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
+import javafx.concurrent.Service;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -90,6 +93,11 @@ public class VentaController {
     private final List<Platillo> platillosAgregados = new ArrayList<>();
     private final ContextMenu contextMenu = new ContextMenu();
 
+    //Tareas en segundo plano
+
+    private VentaTask ventaTask;
+    private Service<List<ventaAplicacion>> traerVentasService;
+
     /**
      * Configura las columnas de ambas tablas (venta actual e historial),
      * carga catálogos de productos y platillos, establece autocomplete,
@@ -98,6 +106,10 @@ public class VentaController {
      */
     @FXML
     public void initialize() {
+
+        if(ventaTask == null){
+            ventaTask = new VentaTask(ventaService);
+        }
         configurarColumnasTabla();
         inicializarFechaActual();
         cargarCatalogos();
@@ -422,7 +434,7 @@ public class VentaController {
     }
 
     /**
-     * Persiste todas las ventas de la tabla en la base de datos,
+     * Persiste todas las ventas de la tabla en la base de datos en un hilo separado,
      * descuenta el stock de productos y platillos, y limpia las listas de seguimiento.
      */
     @FXML
@@ -432,23 +444,28 @@ public class VentaController {
             return;
         }
 
-
         ArrayList<ventaAplicacion> tablaVentaAplicacion = new ArrayList<>(idTablaVentas.getItems());
-        if (ventaService.subirTablaBD(tablaVentaAplicacion)) {
-            System.out.println("[VENTA] Venta guardada en BD. Procediendo a descontar stock de "
-                               + productosAgregados.size() + " productos y " + platillosAgregados.size() + " platillos.");
-            // Descontamos del inventario los productos y ingredientes de platillos procesados
-            ventaService.descontarProductoyPlatillo(productosAgregados, platillosAgregados);
 
-            // Limpiar las listas de seguimiento tras el éxito
+        Service<Boolean> service = ventaTask.subirTablaBD(tablaVentaAplicacion);
 
-            productosAgregados.clear();
-            platillosAgregados.clear();
-            idTablaVentas.getItems().clear();
+        service.setOnSucceeded(e -> {
+            if (service.getValue()) {
+                System.out.println("[VENTA] Venta guardada en BD. Descontando stock de "
+                                   + productosAgregados.size() + " productos y " + platillosAgregados.size() + " platillos.");
+                ventaService.descontarProductoyPlatillo(productosAgregados, platillosAgregados);
+                productosAgregados.clear();
+                platillosAgregados.clear();
+                idTablaVentas.getItems().clear();
+                System.out.println("[VENTA] Stock actualizado con éxito.");
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Las ventas se han guardado correctamente.");
+            }
+        });
 
-            System.out.println("[VENTA] Stock actualizado con éxito.");
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Las ventas se han guardado correctamente.");
-        }
+        service.setOnFailed(e -> {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo guardar la venta en la base de datos.");
+        });
+
+        service.start();
     }
 
     private void abrirDetalleVenta(ventaAplicacion ventaApp) {

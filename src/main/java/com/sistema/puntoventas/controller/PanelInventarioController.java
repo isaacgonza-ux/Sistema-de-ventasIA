@@ -20,7 +20,6 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.util.Duration;
 
 import java.net.URL;
 import java.time.LocalDateTime;
@@ -116,10 +115,7 @@ public class PanelInventarioController implements Initializable {
         // 5. Cargar productos para el autocomplete
         cargarProductos();
 
-        // 6. Configurar debounce para autocomplete
-        pausa = new PauseTransition(Duration.millis(250));
-
-        // 7. Configurar autocomplete en el campo de producto
+        // 6. Configurar autocomplete en el campo de producto
         configurarAutoComplete();
 
         // 8. Asignar la acción al botón directamente aquí

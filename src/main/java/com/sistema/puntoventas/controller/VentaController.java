@@ -20,6 +20,7 @@ import com.sistema.puntoventas.service.VentaService;
 import com.sistema.puntoventas.util.AlertaCamposVacios;
 import com.sistema.puntoventas.util.MensajesAlerta;
 
+import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -45,6 +46,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Controlador principal del módulo de ventas.
@@ -92,6 +94,7 @@ public class VentaController {
     private final List<Producto> productosAgregados = new ArrayList<>();
     private final List<Platillo> platillosAgregados = new ArrayList<>();
     private final ContextMenu contextMenu = new ContextMenu();
+    private PauseTransition pausa;
 
     //Tareas en segundo plano
 
@@ -113,6 +116,7 @@ public class VentaController {
         configurarColumnasTabla();
         inicializarFechaActual();
         cargarCatalogos();
+        pausa = new PauseTransition(Duration.millis(250));
         configurarAutoComplete();
         configurarCalculoTotal();
 
@@ -284,6 +288,7 @@ public class VentaController {
     /**
      * Configura el comportamiento de autocompletado para el campo de productos.
      * Permite buscar sugerencias basándose en el último fragmento después de una coma.
+     * Utiliza debounce de 250ms para evitar congelamiento de la UI con catálogos grandes.
      */
     private void configurarAutoComplete() {
         textFieldProducto.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -291,53 +296,61 @@ public class VentaController {
                 contextMenu.hide();
                 return;
             }
-
-            String[] partes = newVal.split(",");
-            String ultimaParte = partes[partes.length - 1].trim();
-
-            if (ultimaParte.isBlank()) {
-                contextMenu.hide();
-                return;
-            }
-
-            List<String> sugerenciasProductos = productosDisponibles.stream()
-                .filter(p -> p.getTipoProducto() == TipoProducto.DIRECTO)
-                .map(Producto::getNombre)
-                .filter(p -> p.toLowerCase().contains(ultimaParte.toLowerCase()))
-                .collect(Collectors.toList());
-
-            List<String> sugerenciasPlatillos = platillosDisponibles.stream()
-                .map(Platillo::getNombre)
-                .filter(pl -> pl.toLowerCase().contains(ultimaParte.toLowerCase()))
-                .collect(Collectors.toList());
-
-            List<String> filtrados = new ArrayList<>(sugerenciasProductos);
-            filtrados.addAll(sugerenciasPlatillos);
-
-            if (filtrados.isEmpty()) {
-                contextMenu.hide();
-                return;
-            }
-
-            contextMenu.getItems().clear();
-            for (String sugerencia : filtrados) {
-                MenuItem item = new MenuItem(sugerencia);
-                item.setOnAction(e -> {
-                    String textoActual = textFieldProducto.getText();
-                    int lastSep = textoActual.lastIndexOf(",");
-                    String prefijo = lastSep >= 0 ? textoActual.substring(0, lastSep + 1) + " " : "";
-                    textFieldProducto.setText(prefijo + sugerencia);
-                    textFieldProducto.positionCaret(textFieldProducto.getText().length());
-                    contextMenu.hide();
-                });
-                contextMenu.getItems().add(item);
-            }
-            contextMenu.show(textFieldProducto, Side.BOTTOM, 0, 0);
+            pausa.setOnFinished(e -> ejecutarBusquedaProductos(newVal));
+            pausa.playFromStart();
         });
 
         textFieldProducto.focusedProperty().addListener((obs, oldVal, isFocused) -> {
             if (!isFocused) contextMenu.hide();
         });
+    }
+
+    /**
+     * Ejecuta la búsqueda de sugerencias de productos y platillos tras el debounce.
+     * Filtra por el último fragmento después de una coma.
+     */
+    private void ejecutarBusquedaProductos(String texto) {
+        String[] partes = texto.split(",");
+        String ultimaParte = partes[partes.length - 1].trim();
+
+        if (ultimaParte.isBlank()) {
+            contextMenu.hide();
+            return;
+        }
+
+        List<String> sugerenciasProductos = productosDisponibles.stream()
+            .filter(p -> p.getTipoProducto() == TipoProducto.DIRECTO)
+            .map(Producto::getNombre)
+            .filter(p -> p.toLowerCase().contains(ultimaParte.toLowerCase()))
+            .collect(Collectors.toList());
+
+        List<String> sugerenciasPlatillos = platillosDisponibles.stream()
+            .map(Platillo::getNombre)
+            .filter(pl -> pl.toLowerCase().contains(ultimaParte.toLowerCase()))
+            .collect(Collectors.toList());
+
+        List<String> filtrados = new ArrayList<>(sugerenciasProductos);
+        filtrados.addAll(sugerenciasPlatillos);
+
+        if (filtrados.isEmpty()) {
+            contextMenu.hide();
+            return;
+        }
+
+        contextMenu.getItems().clear();
+        for (String sugerencia : filtrados) {
+            MenuItem item = new MenuItem(sugerencia);
+            item.setOnAction(e -> {
+                String textoActual = textFieldProducto.getText();
+                int lastSep = textoActual.lastIndexOf(",");
+                String prefijo = lastSep >= 0 ? textoActual.substring(0, lastSep + 1) + " " : "";
+                textFieldProducto.setText(prefijo + sugerencia);
+                textFieldProducto.positionCaret(textFieldProducto.getText().length());
+                contextMenu.hide();
+            });
+            contextMenu.getItems().add(item);
+        }
+        contextMenu.show(textFieldProducto, Side.BOTTOM, 0, 0);
     }
 
     /**

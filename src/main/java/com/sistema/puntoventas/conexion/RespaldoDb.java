@@ -104,11 +104,42 @@ public class RespaldoDb {
     }
 
     /**
+     * Espera a que el archivo deje de estar bloqueado por otro proceso.
+     * <p>
+     * Reintenta con backoff lineal (100ms, 200ms, 300ms...) hasta maxIntentos.
+     * Usa {@code Files.move(archivo, archivo)} como test: es un no-op exitoso si el archivo
+     * no está bloqueado, y lanza excepción si el SO aún mantiene un lock.
+     *
+     * @param archivo    Archivo a verificar.
+     * @param maxIntentos Número máximo de intentos.
+     * @return {@code true} si el archivo está libre, {@code false} si sigue bloqueado.
+     */
+    private static boolean esperarArchivoLibre(File archivo, int maxIntentos) {
+        for (int i = 0; i < maxIntentos; i++) {
+            try {
+                java.nio.file.Files.move(archivo.toPath(), archivo.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                return true;
+            } catch (Exception e) {
+                try {
+                    Thread.sleep(100L * (i + 1));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Restaura una copia de seguridad en segundo plano reemplazando la base de datos activa.
      * <p>
-     * Implementa un mecanismo seguro de dos fases: (1) renombra la BD activa a {@code .bak}
-     * como paracaídas, (2) copia el respaldo como nueva BD activa. Si la copia falla, restaura
+     * Implementa un mecanismo seguro de tres fases: (1) cierra el pool de conexiones para
+     * liberar el lock del archivo en Windows, (2) renombra la BD activa a {@code .bak}
+     * como paracaídas, (3) copia el respaldo como nueva BD activa. Si la copia falla, restaura
      * automáticamente el archivo {@code .bak} para evitar pérdida total de datos.
+     * Re-inicializa el pool de conexiones al finalizar (éxito o fallo).
      *
      * @param nombreArchivoRespaldo Nombre del archivo de respaldo (ej: {@code respaldo_bd_2026-07-13_10-30.db}).
      * @return {@code CompletableFuture} que retorna {@code true} si la restauración fue exitosa.
@@ -122,16 +153,45 @@ public class RespaldoDb {
             File bdActiva = DatabaseConfig.getDbFile();
 
             if(!archivoRespaldo.exists()){
-                System.out.println("No existe base de datos de respaldo en la ruta" + archivoRespaldo.getAbsolutePath());
+                System.out.println("No existe base de datos de respaldo en la ruta: " + archivoRespaldo.getAbsolutePath());
                 return false;
             }
 
-            if(!archivoRespaldo.getName().startsWith("respaldo_db") || !archivoRespaldo.getName().endsWith(".db")){
-                System.out.println("Error: Archivo de respaldo no válido" + archivoRespaldo.getName());
+            if(!archivoRespaldo.getName().startsWith("respaldo_bd_") || !archivoRespaldo.getName().endsWith(".db")){
+                System.out.println("Error: Archivo de respaldo no válido: " + archivoRespaldo.getName());
                 return false;
             }
 
             File bdTemporalBak = new File(bdActiva.getParent(), bdActiva.getName() + ".bak");
+
+            // Hacer checkpoint de WAL para fusionar transacciones pendientes y liberar locks nativos
+            try (Connection conn = DatabaseConfig.getConnection();
+                 Statement stmt = conn.createStatement()) {
+                stmt.execute("PRAGMA wal_checkpoint(TRUNCATE)");
+                System.out.println("[Restaurador] WAL checkpoint completado.");
+            } catch (SQLException e) {
+                System.err.println("Error al hacer WAL checkpoint: " + e.getMessage());
+            }
+
+            // Cerrar pool para liberar el lock del archivo en Windows
+            DatabaseConfig.cerrarPool();
+
+            // Forzar GC para liberar handles nativos del driver SQLite JDBC
+            System.gc();
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                DatabaseConfig.iniciarPool();
+                return false;
+            }
+
+            // Esperar a que el SO libere los handles del archivo (backoff: 100ms, 200ms, 300ms...)
+            if (!esperarArchivoLibre(bdActiva, 10)) {
+                System.err.println("No se pudo liberar el archivo de BD después de cerrar el pool.");
+                DatabaseConfig.iniciarPool();
+                return false;
+            }
 
             try {
                 if (bdActiva.exists()) {
@@ -148,19 +208,30 @@ public class RespaldoDb {
                     }
 
                     System.out.println("Restauración física completada con éxito desde: " + archivoRespaldo.getName());
+
+                    // Re-inicializar pool con la nueva BD
+                    DatabaseConfig.iniciarPool();
+
                     return true;
 
                 } catch (Exception e) {
                     System.err.println("Error durante la copia del respaldo. Activando plan de evacuación...");
                     if (bdTemporalBak.exists()) {
+                        esperarArchivoLibre(bdTemporalBak, 5);
                         java.nio.file.Files.move(bdTemporalBak.toPath(), bdActiva.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                         System.out.println("[Restaurador] Sistema revertido a su estado original para evitar pérdida total.");
                     }
+
+                    // Re-inicializar pool incluso en rollback
+                    DatabaseConfig.iniciarPool();
+
                     throw e;
                 }
 
             } catch (Exception e) {
-                System.err.println(" Falló crítico en la restauración: " + e.getMessage());
+                System.err.println("Error crítico en la restauración: " + e.getMessage());
+                // Asegurar que el pool se re-inicialice aunque falle todo
+                DatabaseConfig.iniciarPool();
                 return false;
             }
         });

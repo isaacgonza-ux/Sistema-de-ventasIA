@@ -2,7 +2,6 @@ package com.sistema.puntoventas.conexion;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import com.zaxxer.hikari.pool.HikariPool;
 
 import java.io.File;
 import java.sql.Connection;
@@ -20,7 +19,22 @@ public class DatabaseConfig {
     private static HikariDataSource dataSource;
 
     static {
-        try{
+        iniciarPool();
+    }
+
+    /**
+     * Inicializa el pool de conexiones HikariCP a la base de datos SQLite.
+     * <p>
+     * Si ya existe un pool activo, lo cierra primero para evitar fugas de recursos.
+     * Se utiliza para restaurar las conexiones después de operaciones que requieren
+     * cerrar el pool (como restaurar un respaldo de la base de datos).
+     */
+    public static synchronized void iniciarPool() {
+        if (dataSource != null && !dataSource.isClosed()) {
+            dataSource.close();
+        }
+
+        try {
             HikariConfig hikariConfig = new HikariConfig();
             hikariConfig.setJdbcUrl(getUrl());
             hikariConfig.setDriverClassName("org.sqlite.JDBC");
@@ -31,10 +45,9 @@ public class DatabaseConfig {
 
             dataSource = new HikariDataSource(hikariConfig);
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.err.println("Error fatal al inicializar el Pool de Conexiones: " + e.getMessage());
             throw new RuntimeException(e);
-
         }
     }
 

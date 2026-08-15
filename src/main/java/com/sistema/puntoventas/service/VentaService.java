@@ -40,6 +40,7 @@ public class VentaService {
     ProductoService productoService;
     MovimientoRepositoryImpl movimientoRepo;
     PlatilloService platilloService;
+    private final AuditoriaService auditoriaService = new AuditoriaService();
 
     /**
      * Constructor para inyección de dependencias (usado en tests unitarios).
@@ -488,6 +489,102 @@ public class VentaService {
             }
         }
         System.out.println("[STOCK] Proceso de descuento finalizado.");
+    }
+
+    /**
+     * Anula una venta marcada como activa, restaura el stock descontado y registra auditoría.
+     * <p>
+     * Para productos: restaura +1 al stock actual.
+     * Para platillos: si tiene fabricados disponibles, restaura +1 fabricado.
+     * Si no tiene fabricados, restaura los ingredientes según su unidad de medida.
+     * </p>
+     *
+     * @param idVenta ID de la venta a anular.
+     * @return {@code true} si la anulación fue exitosa.
+     */
+    public boolean anularVenta(int idVenta) {
+        ventaAplicacion ventaApp = obtenerVentaAplicacionPorId(idVenta);
+        if (ventaApp == null) {
+            System.err.println("[ANULACION] Venta no encontrada: #" + idVenta);
+            return false;
+        }
+
+        ventaRepositoryimpl.anularVenta(idVenta);
+
+        for (Producto p : ventaApp.getDetalleVentas()) {
+            try {
+                movimientoRepo.actualizarStockFisico(p.getId(), +1);
+                System.out.println("[ANULACION] Stock restaurado: " + p.getNombre() + " (+1)");
+            } catch (Exception e) {
+                System.err.println("[ANULACION] Error al restaurar stock de " + p.getNombre() + ": " + e.getMessage());
+            }
+        }
+
+        for (Platillo platillo : ventaApp.getDetallePlatillos()) {
+            try {
+                Platillo platilloConReceta = platilloService.obtenerPlatillosConRecetaCompleta().stream()
+                    .filter(p -> p.getId() == platillo.getId())
+                    .findFirst()
+                    .orElse(null);
+
+                if (platilloConReceta != null && platilloConReceta.getFabricados() > 0) {
+                    new PlatilloRepositoryImpl().actualizarFabricados(platillo.getId(), platilloConReceta.getFabricados() + 1);
+                    System.out.println("[ANULACION] Fabricado restaurado: " + platillo.getNombre() + " (+1)");
+                } else if (platilloConReceta != null) {
+                    restaurarIngredientesPlatillo(platilloConReceta);
+                }
+            } catch (Exception e) {
+                System.err.println("[ANULACION] Error al restaurar platillo " + platillo.getNombre() + ": " + e.getMessage());
+            }
+        }
+
+        auditoriaService.registrar("Ventas", "Venta", "Anulación",
+            "Se anuló la venta #" + idVenta);
+
+        return true;
+    }
+
+    /**
+     * Obtiene una venta individual en formato ventaAplicacion por su ID.
+     *
+     * @param idVenta ID de la venta a buscar.
+     * @return La venta encontrada, o {@code null} si no existe.
+     */
+    private ventaAplicacion obtenerVentaAplicacionPorId(int idVenta) {
+        List<ventaAplicacion> todas = detalleVentaImpl.obtenerTodasLasVentas();
+        return todas.stream()
+            .filter(v -> v.getVenta().getIdVenta() == idVenta)
+            .findFirst()
+            .orElse(null);
+    }
+
+    /**
+     * Restaura los ingredientes de un platillo al stock (inverso del descuento por venta).
+     *
+     * @param platillo Platillo con su receta completa cargada.
+     */
+    private void restaurarIngredientesPlatillo(Platillo platillo) {
+        if (platillo.getIngrediente() == null) return;
+
+        for (DetallePlatillo detalle : platillo.getIngrediente()) {
+            Producto prod = detalle.getProducto();
+            if (prod == null) continue;
+
+            try {
+                int idProducto = prod.getId();
+                if (prod.getUnidadMedida() == UnidadMedida.UNIDAD) {
+                    int cantidad = (int) detalle.getCantidadIngrediente();
+                    movimientoRepo.actualizarStockFisico(idProducto, +cantidad);
+                    System.out.println("[ANULACION] Ingrediente restaurado: " + prod.getNombre() + " (+" + cantidad + " unidades)");
+                } else {
+                    double cantidad = detalle.getCantidadIngrediente();
+                    movimientoRepo.actualizarCantidadFisica(idProducto, +cantidad);
+                    System.out.println("[ANULACION] Ingrediente restaurado: " + prod.getNombre() + " (+" + cantidad + "g/ml)");
+                }
+            } catch (Exception e) {
+                System.err.println("[ANULACION] Error al restaurar ingrediente " + prod.getNombre() + ": " + e.getMessage());
+            }
+        }
     }
 
     public record ResultadoValidacionStock(List<String> bloqueos, List<String> advertencias) {

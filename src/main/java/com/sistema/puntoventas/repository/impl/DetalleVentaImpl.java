@@ -93,7 +93,8 @@ public class DetalleVentaImpl implements IDetalleVenta {
                      "FROM venta v " +
                      "JOIN detalle_venta dv ON v.idVenta = dv.idVenta " +
                      "LEFT JOIN producto p ON dv.idProducto = p.id " +
-                     "LEFT JOIN platillo pl ON dv.idPlatillo = pl.id";
+                     "LEFT JOIN platillo pl ON dv.idPlatillo = pl.id " +
+                     "WHERE v.estado = 1";
 
         try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {
@@ -153,7 +154,7 @@ public class DetalleVentaImpl implements IDetalleVenta {
                      "JOIN detalle_venta dv ON v.idVenta = dv.idVenta " +
                      "LEFT JOIN producto p ON dv.idProducto = p.id " +
                      "LEFT JOIN platillo pl ON dv.idPlatillo = pl.id " +
-                     "WHERE v.fechaHora LIKE ?";
+                     "WHERE v.estado = 1 AND v.fechaHora LIKE ?";
 
         try (var conn = DatabaseConfig.getConnection();
              var pstmt = conn.prepareStatement(sql)) {

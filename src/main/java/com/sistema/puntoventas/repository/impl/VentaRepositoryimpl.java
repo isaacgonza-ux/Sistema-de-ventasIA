@@ -191,7 +191,7 @@ public class VentaRepositoryimpl implements IventaRepository {
     @Override
     public List<venta> obtenerVentas() {
         List<venta> listaVentas = new ArrayList<>();
-        String sql = "SELECT * FROM venta ORDER BY fechaHora DESC LIMIT 10";
+        String sql = "SELECT * FROM venta WHERE estado = 1 ORDER BY fechaHora DESC LIMIT 20 ";
         try (Connection conn = DatabaseConfig.getConnection();
              var stmt = conn.createStatement();
              var rs = stmt.executeQuery(sql)) {

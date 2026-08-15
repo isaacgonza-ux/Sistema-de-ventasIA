@@ -199,6 +199,26 @@ public class UsuarioService {
         return usuario;
     }
 
+
+    /**
+     * Verifica si la contraseña proporcionada coincide con la de algún usuario ADMIN activo.
+     *
+     * @param passwordPlano Contraseña en texto plano a verificar.
+     * @return true si coincide con algún admin activo.
+     */
+
+    public boolean verificarContrasenaAdmin(String passwordPlano){
+        List<Usuario> usuarios = usuarioRepository.obtenerUsuarios();
+        for(Usuario usuario: usuarios){
+            if(usuario.getRol() == Role.ADMIN && PasswordHasher.verificar(passwordPlano, usuario.getContraseña())){
+                System.out.println("Contraseña de administrador verificada correctamente.");
+                return true;
+            }
+        }
+        System.err.println("Contraseña de administrador no verificada.");
+        return false;
+    }
+
     /**
      * Obtiene la lista completa de usuarios registrados en el sistema.
      *

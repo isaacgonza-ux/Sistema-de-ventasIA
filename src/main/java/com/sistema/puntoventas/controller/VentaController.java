@@ -16,6 +16,7 @@ import com.sistema.puntoventas.service.hilo.VentaTask;
 import com.sistema.puntoventas.util.FormatUtil;
 import com.sistema.puntoventas.service.PlatilloService;
 import com.sistema.puntoventas.service.ProductoService;
+import com.sistema.puntoventas.service.UsuarioService;
 import com.sistema.puntoventas.service.VentaService;
 import com.sistema.puntoventas.util.AlertaCamposVacios;
 import com.sistema.puntoventas.util.MensajesAlerta;
@@ -41,9 +42,11 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -72,6 +75,7 @@ public class VentaController {
     @FXML private ComboBox<String> cmbTipoPago;
     @FXML private TextField textfieldTotal;
     @FXML private TextField textfieldCantidad;
+    @FXML private Button btnAnularVenta;
     @FXML private TableColumn<ventaAplicacion, String> ColTotalUnitario;
     @FXML private Label lblTotalVenta;
 
@@ -84,6 +88,7 @@ public class VentaController {
 
     // --- Servicios y Estado del Controlador ---
     private final VentaService ventaService = new VentaService();
+    private final UsuarioService usuarioService = new UsuarioService();
     private ProductoService productoService = new ProductoService();
     private final PlatilloService platilloService = new PlatilloService();
 
@@ -426,6 +431,60 @@ public class VentaController {
         // Limpiamos también el rastro manual al resetear la venta
         productosAgregados.clear();
         platillosAgregados.clear();
+    }
+
+    /**
+     * Anula la venta seleccionada del historial tras verificar contraseña de administrador.
+     * Restaura el stock y recarga la tabla de historial.
+     */
+    @FXML
+    void anularVentaSeleccionada(ActionEvent event) {
+        ventaAplicacion seleccionada = tablaHistorialVentas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            MensajesAlerta.mostrarMensaje("Anular Venta", "Seleccione una venta para anular.", Alert.AlertType.WARNING);
+            return;
+        }
+
+        Dialog<ButtonType> passwordDialog = new Dialog<>();
+        passwordDialog.setTitle("Anular Venta");
+        passwordDialog.setHeaderText("Ingrese contraseña de administrador para anular la venta #" + seleccionada.getVenta().getIdVenta());
+
+        PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Contraseña de administrador");
+        passwordField.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER) {
+                passwordDialog.setResult(ButtonType.OK);
+            }
+        });
+
+        passwordDialog.getDialogPane().setContent(passwordField);
+        passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        passwordDialog.setResultConverter(btn -> btn == ButtonType.OK ? ButtonType.OK : null);
+
+        Optional<ButtonType> resultado = passwordDialog.showAndWait();
+        if (resultado.isEmpty() || resultado.get() != ButtonType.OK) return;
+
+        String password = passwordField.getText();
+        if (password == null || password.isBlank()) {
+            MensajesAlerta.mostrarMensaje("Anular Venta", "La contraseña no puede estar vacía.", Alert.AlertType.WARNING);
+            return;
+        }
+
+        if (!usuarioService.verificarContrasenaAdmin(password)) {
+            MensajesAlerta.mostrarMensaje("Anular Venta", "Contraseña de administrador incorrecta.", Alert.AlertType.ERROR);
+            return;
+        }
+
+        boolean exito = ventaService.anularVenta(seleccionada.getVenta().getIdVenta());
+        if (exito) {
+            MensajesAlerta.mostrarMensaje("Venta Anulada",
+                "La venta #" + seleccionada.getVenta().getIdVenta() + " fue anulada y el stock restaurado.",
+                Alert.AlertType.INFORMATION);
+            String fecha = seleccionada.getVenta().getFechaHora().split(" ")[0];
+            cargarVentasTableView(fecha);
+        } else {
+            MensajesAlerta.mostrarMensaje("Error", "No se pudo anular la venta.", Alert.AlertType.ERROR);
+        }
     }
 
     /**

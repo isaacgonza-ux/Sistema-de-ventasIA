@@ -1,4 +1,4 @@
-# 🚀 MANUAL DE CONFIGURACIÓN: MÓDULO IA PREDICCIÓN STOCK
+#  MANUAL DE CONFIGURACIÓN: MÓDULO IA PREDICCIÓN STOCK
 
 **Versión:** 1.0  
 **Propósito:** Guía paso a paso para configurar y ejecutar el módulo de IA  
@@ -6,7 +6,7 @@
 
 ---
 
-## 📋 TABLA DE CONTENIDOS
+##  TABLA DE CONTENIDOS
 
 1. [Requisitos del Sistema](#requisitos-del-sistema)
 2. [Instalación Paso a Paso](#instalación-paso-a-paso)
@@ -16,7 +16,7 @@
 
 ---
 
-## ✅ Requisitos del Sistema
+##  Requisitos del Sistema
 
 ### Software Obligatorio
 
@@ -42,7 +42,7 @@ mvn --version
 
 ---
 
-## 🔧 Instalación Paso a Paso
+##  Instalación Paso a Paso
 
 ### Paso 1: Instalar Python (si no está instalado)
 
@@ -50,7 +50,7 @@ mvn --version
 
 1. Descargar desde: https://www.python.org/downloads/
 2. Ejecutar instalador
-3. ✅ Marcar: "Add Python to PATH"
+3.  Marcar: "Add Python to PATH"
 4. Instalar
 
 **Verificar:**
@@ -145,7 +145,7 @@ sqlite> .quit
 
 ---
 
-## ⚙️ Configuración del Proyecto
+##  Configuración del Proyecto
 
 ### 1. Archivo: pom.xml
 
@@ -240,7 +240,7 @@ $env:PYTHON_HOME = "C:\Users\isaac\AppData\Local\Programs\Python\Python311"
 
 ---
 
-## 🧪 Prueba de Funcionamiento
+##  Prueba de Funcionamiento
 
 ### Opción 1: Ejecutar Clase de Prueba (RECOMENDADO)
 
@@ -309,7 +309,7 @@ python "src/main/java/com/sistema/puntoventas/prediccion_stock.py"
 
 ---
 
-## 🐛 Solución de Problemas
+##  Solución de Problemas
 
 ### Problema 1: "No suitable driver found"
 
@@ -459,7 +459,7 @@ by JavaFX runtime of version 17.0.2-ea
 
 ---
 
-## ✅ Checklist de Verificación
+##  Checklist de Verificación
 
 Antes de ejecutar, verificar:
 
@@ -494,13 +494,6 @@ Antes de ejecutar, verificar:
 
 ---
 
-## 🚀 Próximos Pasos
-
-1. ✅ Configuración completada
-2. 🧪 Ejecutar `PruebaPrediccionStock`
-3. 📊 Integrar resultados en UI
-4. 📈 Monitorear en Dashboard
-5. 📚 Leer documentación completa
 
 ---
 

@@ -1,7 +1,15 @@
 # Sistema de punto de venta, control de inventario y presencia digital para la cafetería Eluney.
 
+<div align="center" style="width: 80%; max-width: 800px; margin: 0 auto 2rem auto; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);">
+  <img
+    src="https://github.com/user-attachments/assets/e0b1a933-9931-409a-9db3-410c408ffb13" 
+    alt="Portada del proyecto ELUNEY"
+    style="width: 80%; height: auto; display: block; object-fit: cover;"
+  />
+</div>
+
 ## Descripción
-ELUNEY es un ecosistema digital compuesto por una aplicación de escritorio (JavaFX + SQLite) para la gestión operativa del negocio y una página web informativa (carta digital) para los clientes. El sistema integra autenticación con roles, control de inventario en tiempo real, punto de venta, auditoría de movimientos, respaldos automáticos y un módulo de inteligencia artificial predictiva (Prophet) para proyectar demanda y stock crítico.
+ELUNEY es un ecosistema digital compuesto por una aplicación de escritorio (JavaFX + SQLite) para la gestión operativa del negocio y una página web informativa (carta digital) para los clientes. El sistema integra autenticación con roles, control de inventario en tiempo real, punto de venta, auditoría de movimientos, respaldos automáticos y un módulo de inteligencia artificial predictiva (Prophet) para proyectar demanda y stock crítico y una capa de Text-to-SQL que permite consultar la base de datos en lenguaje natural.
 
 El objetivo es resolver la falta de control de inventario y la pérdida de ventas por desabastecimiento o sobrestock, entregando al dueño visibilidad analítica del negocio.
 
@@ -12,7 +20,8 @@ Ventas registradas sin orden ni respaldo	Módulo POS con descuento automático d
 Sin visibilidad del negocio	Dashboard con estadísticas, ranking de productos y predicción con IA
 Personal sin separación de funciones	RBAC con roles Administrador y Vendedor
 Riesgo de pérdida de datos	Respaldos automáticos diarios con restauración < 2 horas
-Baja presencia digital	Página web Mobile-First con carta digital y contacto.
+Consultas a la BD requieren conocimiento técnico	Capa Text-to-SQL: consultas en lenguaje natural traducidas a SQL
+
 
 # Stack tecnológico
 Capa	Tecnología
@@ -21,7 +30,7 @@ Base de datos	SQLite
 Arquitectura	MVC + N-tier (Service / Repository)
 Seguridad	BCrypt (hash de contraseñas) + RBAC
 IA predictiva	Python + Prophet (integración vía script)
-Página web	Arquitectura basada en componentes, diseño Mobile-First
+Consultas en lenguaje natural	Text-to-SQL (LLM)
 Gestión	Scrum (Trello, dailys, registro de impedimentos)
 
 # Funcionalidades principales
@@ -39,13 +48,18 @@ Auditoría: registro de cada acción sensible (usuario, fecha, módulo, detalle)
 
 Respaldo automático: copias diarias de la base de datos.
 
-Página web: carta digital siempre actualizada, diseño 100% responsivo, enlaces a redes sociales y formulario de contacto con notificación al administrador.
+Consultas en lenguaje natural (Text-to-SQL): el administrador puede preguntar en español sobre ventas, stock o productos y el sistema traduce la consulta a SQL para ejecutarla sobre la base de datos.
 
 # Arquitectura
-text
-AppVentasInventario
-├── MVC (JavaFX)          → Vista / Controlador / Modelo
-└── N-tier                → Service (negocio) + Repository (acceso a datos)
+<div align="center" style="width: 70%; max-width: 400px; margin: 1rem auto;">
+  <img
+    src="https://github.com/user-attachments/assets/6a91889d-799e-40bd-9151-e4706165e682"
+    alt="Diagrama de arquitectura"
+    style="width: 70%; height: auto; display: block; border-radius: 8px;"
+  />
+</div>
+
+
 
 
 

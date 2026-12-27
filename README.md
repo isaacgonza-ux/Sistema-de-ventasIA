@@ -1,81 +1,58 @@
+# Sistema de punto de venta, control de inventario y presencia digital para la cafetería Eluney.
 
-<div align="center">
-  
-   # App Sistema Punto de Ventas e Inventario
-   Aplicacion de escritorio para gestion de ventas, control de inventario y prediccion de demanda con IA.
-   
-  <img src="Screenshoot(2).png" alt="Imagen del proyecto" width="70%">
-  <img src="Screenshoot.png" alt="Imagen del proyecto" width="70%">
-  
+## Descripción
+ELUNEY es un ecosistema digital compuesto por una aplicación de escritorio (JavaFX + SQLite) para la gestión operativa del negocio y una página web informativa (carta digital) para los clientes. El sistema integra autenticación con roles, control de inventario en tiempo real, punto de venta, auditoría de movimientos, respaldos automáticos y un módulo de inteligencia artificial predictiva (Prophet) para proyectar demanda y stock crítico.
 
- 
-</div>
+El objetivo es resolver la falta de control de inventario y la pérdida de ventas por desabastecimiento o sobrestock, entregando al dueño visibilidad analítica del negocio.
 
+# Problema y solución
+Problema	Solución
+Falta de control de stock (quiebres y sobrestock)	Inventario con trazabilidad completa y alertas de stock crítico
+Ventas registradas sin orden ni respaldo	Módulo POS con descuento automático de stock y anulación controlada
+Sin visibilidad del negocio	Dashboard con estadísticas, ranking de productos y predicción con IA
+Personal sin separación de funciones	RBAC con roles Administrador y Vendedor
+Riesgo de pérdida de datos	Respaldos automáticos diarios con restauración < 2 horas
+Baja presencia digital	Página web Mobile-First con carta digital y contacto.
 
+# Stack tecnológico
+Capa	Tecnología
+Aplicación de escritorio	Java 17 + JavaFX
+Base de datos	SQLite
+Arquitectura	MVC + N-tier (Service / Repository)
+Seguridad	BCrypt (hash de contraseñas) + RBAC
+IA predictiva	Python + Prophet (integración vía script)
+Página web	Arquitectura basada en componentes, diseño Mobile-First
+Gestión	Scrum (Trello, dailys, registro de impedimentos)
 
-## Funcionalidades
+# Funcionalidades principales
+Autenticación y roles (RBAC): login con RUT y contraseña cifrada, separación Administrador / Vendedor, sesiones con cierre por inactividad.
 
-- **Registro de Ventas** — Transacciones en tiempo real con detalle por producto/platillo
-- **Control de Inventario** — Gestion de stock, entradas/salidas, alertas de stock minimo
-- **Modulo de Productos y Platillos** — CRUD completo con categorias y recetas
-- **Prediccion de Demanda** — IA (Prophet) que proyecta agotamiento de stock y sugiere reabastecimiento
-- **Multiples Roles** — Admin y Vendedor con permisos diferenciados
-- **Sesion Persistente** — Inicio automatico sin re-login
-- **Dashboard y Estadisticas** — Metricas visuales, ranking de productos, balance financiero
-- **Auditoria** — Trazabilidad de eventos en el sistema
+Gestión de productos y platillos: CRUD completo, recetas con ingredientes, cálculo automático de costo de producción, borrado lógico cuando hay historial de ventas.
 
-## Stack Tecnologico
+Inventario: entradas de mercadería, ajustes manuales con motivo obligatorio, mermas, alertas de stock crítico y log de auditoría por cada movimiento.
 
-| Capa          | Tecnologia                          |
-|---------------|-------------------------------------|
-| UI            | JavaFX 17 + FXML + CSS              |
-| Lenguaje      | Java 17                             |
-| Base de Datos | SQLite (JDBC)                       |
-| Build         | Maven                               |
-| IA Predictiva | Python 3.8+ / Prophet               |
-| Testing       | JUnit 5 + Mockito                   |
+Punto de venta: registro de ventas con validación de stock en tiempo real, descuento automático de productos e ingredientes, anulación con reversa de inventario.
 
-## Requisitos
+Estadísticas e IA: ingresos, utilidad neta, ranking de productos y vendedores, análisis de riesgo de stock y predicción de demanda con Prophet.
 
-- JDK 17 o superior
-- Maven 3.6+
-- Python 3.8+ con `pip install prophet pandas`
-- (Opcional) SQLite CLI para depuracion
+Auditoría: registro de cada acción sensible (usuario, fecha, módulo, detalle).
 
-## Dependencias necesarias para la IA
-- pip install prophet
-- pip install pandas
-- pip install numpy
-- pip install -q -U google-genai (en linux usar venv:  python3 -m venv venv / source venv/bin/activate /pip install -q -U google-genai)
+Respaldo automático: copias diarias de la base de datos.
+
+Página web: carta digital siempre actualizada, diseño 100% responsivo, enlaces a redes sociales y formulario de contacto con notificación al administrador.
+
+# Arquitectura
+text
+AppVentasInventario
+├── MVC (JavaFX)          → Vista / Controlador / Modelo
+└── N-tier                → Service (negocio) + Repository (acceso a datos)
 
 
-## Testing
 
-```bash
-mvn test
-```
+Separación estricta de responsabilidades entre capa de negocio y acceso a datos.
 
-## Modulo de IA (Prediccion de Stock)
+Validaciones implementadas en dos capas (UI y Service) según matriz de validaciones.
 
-```bash
-mvn exec:java -Dexec.mainClass="com.sistema.puntoventas.pruebas.PruebaPrediccionStock"
-```
+Transaccionalidad en ventas: todo o nada.
 
-> Requiere librerias Python: `prophet` y `pandas`
-
-## Estructura del Proyecto
-
-```
-src/
-├── main/
-│   ├── java/com/sistema/puntoventas/
-│   │   ├── controller/       # Controladores JavaFX
-│   │   ├── service/          # Logica de negocio
-│   │   ├── repository/       # Acceso a datos
-│   │   ├── modelo/           # Entidades/DTOs
-│   │   ├── conexion/         # DbManager
-│   │   └── pruebas/          # Tests manuales
-│   ├── resources/
-│   │   ├── com/sistema/puntoventas/  # FXML + CSS
-│   │   └── Img/                      # Imagenes
-```
+Integración con IA mediante exportación de dataset (CSV/JSON) con estructura ds / y requerida por Prophet, con modo de respaldo local si falla la API externa.

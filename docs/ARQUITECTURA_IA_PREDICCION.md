@@ -1,4 +1,4 @@
-# 🤖 ARQUITECTURA: MÓDULO DE IA PARA PREDICCIÓN DE STOCK
+#  ARQUITECTURA: MÓDULO DE IA PARA PREDICCIÓN DE STOCK
 
 **Versión:** 1.0  
 **Fecha:** Mayo 2026  
@@ -7,7 +7,7 @@
 
 ---
 
-## 📋 TABLA DE CONTENIDOS
+##  TABLA DE CONTENIDOS
 
 1. [Descripción General](#descripción-general)
 2. [Componentes del Sistema](#componentes-del-sistema)
@@ -18,7 +18,7 @@
 
 ---
 
-## 🎯 Descripción General
+##  Descripción General
 
 El módulo de IA tiene dos funcionalidades principales:
 
@@ -29,7 +29,7 @@ El módulo de IA tiene dos funcionalidades principales:
 
 ---
 
-## 🏗️ Componentes del Sistema
+##  Componentes del Sistema
 
 ### 1. **Capa de Datos (Java)**
 
@@ -127,7 +127,7 @@ Proceso:
 
 ---
 
-## 📊 Flujo de Datos
+##  Flujo de Datos
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -203,7 +203,7 @@ Proceso:
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+##  Tecnologías Utilizadas
 
 | Componente | Tecnología | Versión | Propósito |
 |---|---|---|---|
@@ -215,7 +215,7 @@ Proceso:
 
 ---
 
-## ⚙️ Configuración y Requisitos
+##  Configuración y Requisitos
 
 ### Requisitos del Sistema
 
@@ -309,7 +309,7 @@ try {
 
 ---
 
-## 📈 Interpretación de Resultados
+##  Interpretación de Resultados
 
 ### PrediccionStock Output
 
@@ -336,7 +336,7 @@ try {
 
 ---
 
-## 🎓 Caso de Uso
+##  Caso de Uso
 
 ### Escenario: Predicción de Stock para Tomates
 
@@ -366,7 +366,7 @@ Acción del Gerente:
 
 ---
 
-## 📚 Recursos Adicionales
+##  Recursos Adicionales
 
 - [Documentación Prophet](https://facebook.github.io/prophet/docs/quick_start.html)
 - [Pandas Documentation](https://pandas.pydata.org/docs/)
